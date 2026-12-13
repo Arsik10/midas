@@ -56,7 +56,7 @@ header b{font-size:24px;letter-spacing:-.02em;flex:1}header a{font-weight:500;te
 .os li{display:grid;grid-template-columns:minmax(120px,.42fr) minmax(0,1fr) 190px;gap:10px 28px;align-items:center;padding-block:24px}.os li+li{border-top:1px solid #1b150822}
 .os h3 small{display:block;font-size:14px;font-weight:500;color:var(--soft);letter-spacing:0}.os .btn{justify-content:center}.os code{font:15px ui-monospace,Consolas,monospace;background:#f3ead2;border-radius:6px;padding:2px 6px}
 .key{margin-top:20px;background:var(--ink);color:var(--cream);border-radius:32px;padding:clamp(22px,3vw,36px);display:grid;gap:12px}.key p{max-width:70ch}.key a{color:var(--gold)}
-footer{padding-block:34px;font-size:15px}footer .in{display:flex;flex-wrap:wrap;gap:10px 28px}footer span{flex:1 1 300px}
+footer{padding-block:34px;font-size:15px}footer .in{display:flex;flex-wrap:wrap;gap:10px 28px}footer p{flex:1 1 300px}
 @media(max-width:860px){.hero .in:last-child,.looks .in,.red .in{grid-template-columns:minmax(0,1fr)}.what dl{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}.os li{grid-template-columns:minmax(0,1fr)}.os .btn{justify-self:start}.looks{padding-top:200px}.looks .in>div+div{display:none}header a{display:none}}
 @media(max-width:560px){.what dl{grid-template-columns:minmax(0,1fr);gap:26px}.phone{border-radius:44px;padding:9px}.phone iframe{border-radius:35px;height:640px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
@@ -86,7 +86,7 @@ footer{padding-block:34px;font-size:15px}footer .in{display:flex;flex-wrap:wrap;
  <ul class="os" id="os"></ul>
  <div class="key" id="key"><h3 data-t="kH"></h3><p data-t="kP"></p><p><a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">Claude</a>, <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">ChatGPT</a>, <a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener">Gemini</a></p></div>
 </div></section>
-<footer><div class="in"><span data-t="foot"></span><a href="https://github.com/__REPO__" data-t="src"></a></div></footer>
+<footer><div class="in"><p><b data-t="by"></b><br><span data-t="foot"></span></p><a href="https://github.com/__REPO__" data-t="src"></a></div></footer>
 <script>
 {
 /*__TEXT__*/
@@ -104,6 +104,7 @@ sweatP:['For sweats: the same Midas with a real AI inside.','Для задрот
 getH:['Download','Скачать'],simpleA:['Midas: no account, no keys, works without internet.','Midas: без регистрации, без ключей, работает без интернета.'],sweatA:['Midas Sweat: bring your own Claude, ChatGPT or Gemini key. Without one, it works like the regular Midas.','Midas Sweat: нужен свой ключ Claude, ChatGPT или Gemini. Без ключа работает как обычный Midas.'],
 file:['Download','Скачать'],web:['Open Midas','Открыть Midas'],yours:['This is what you’re on','Ты сейчас здесь'],
 kH:['What the AI costs','Сколько стоит ИИ'],kP:['Midas itself is free. The AI company charges you for what you actually use, through your own API key. A ChatGPT Plus, Gemini or Claude Pro subscription doesn’t cover it, but Gemini has a free tier. The key stays on your device and goes only to its own company. Get one here:','Сам Мидас бесплатный. За ответы платишь напрямую компании: сколько потратишь, столько и спишут. Подписки ChatGPT Plus, Gemini и Claude Pro тут не считаются, зато у Gemini есть бесплатный лимит. Ключ лежит только на твоём устройстве и уходит только своей компании. Взять его можно здесь:'],
+by:['Made by Xajiyev Arslan and Abduroximov Otabek','Авторы: Хажиев Арслан, Абдурохимов Отабек'],
 foot:['An independent project. Not made or endorsed by Anthropic, OpenAI or Google.','Независимый проект. Anthropic, OpenAI и Google не имеют к нему отношения.'],src:['Source code','Исходный код']};
 const SIMPLE=[['Write or say it like you’d tell a friend: “call mom tomorrow at 6”.','Пиши или говори как есть: «завтра в 6 позвонить маме».'],['Sorts out your day, tells you what to do next, yells when you ask for it.','Раскидает день, подскажет, за что браться, и наорёт, если попросишь.'],['There’s no AI in it, so it gets plans and to-dos but won’t talk philosophy.','ИИ внутри нет: он поймёт всё про дела, но о смысле жизни не поговорит.'],['Nothing you write leaves your device.','Всё, что ты пишешь, остаётся на устройстве.']];
 const SWEAT=[['Claude, ChatGPT or Gemini. Connect one or all three and switch right in the chat.','Claude, ChatGPT или Gemini. Подключи любой или все сразу и переключайся прямо в чате.'],['Talk about anything. It sees your schedule and changes it for you.','Говори о чём угодно. Он видит твоё расписание и сам его меняет.'],['Makes up fresh insults instead of repeating itself.','Каждый раз ругается по-новому.'],['Any other model works too, if you know its name.','Можно вписать и любую другую модель, если знаешь её название.']];
