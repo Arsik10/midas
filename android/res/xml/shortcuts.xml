@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="add" android:enabled="true" android:icon="@mipmap/icon" android:shortcutShortLabel="@string/add_task">
+        <intent android:action="app.midas.ADD" android:targetPackage="app.midas" android:targetClass="app.midas.MainActivity"/>
+    </shortcut>
+</shortcuts>

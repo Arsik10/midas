@@ -1,0 +1,8 @@
+{
+  "name": "midas",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node build.mjs" },
+  "dependencies": { "@anthropic-ai/sdk": "1.20.0" },
+  "devDependencies": { "esbuild": "0.28.2" }
+}

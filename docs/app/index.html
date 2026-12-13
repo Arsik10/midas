@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.anthropic.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Midas</title>
+<meta name="description" content="Midas, a personal assistant that plans your day and tells you off for slacking."><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Russo+One&family=Tektur:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="app">
+ <nav class="nav" id="nav" aria-label="Midas"></nav>
+ <main>
+  <section class="view" id="v-today">
+   <div class="wrap">
+    <div class="hero">
+     <canvas class="orb" data-orb role="button" tabindex="0" aria-label="Talk to Midas"></canvas>
+     <button class="ib gear" data-settings aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg></button>
+     <div class="tx">
+      <h1 id="greet">Midas</h1>
+      <p class="sum" id="sum"></p>
+      <form class="composer" data-composer></form>
+      <div class="scroll" id="acts"></div>
+     </div>
+    </div>
+    <div class="cols">
+     <div>
+      <div class="banner panel hide" id="banner" style="margin-bottom:16px"></div>
+      <div class="panel">
+       <div class="ph"><h2 id="dayTitle"></h2><button class="btn" id="dayAdd"></button></div>
+       <div class="scroll days" id="days"></div>
+       <div id="agenda"></div>
+      </div>
+     </div>
+     <div>
+      <div class="panel"><div class="ph"><h2 data-t="habits"></h2><button class="ib" data-new="habit" data-ta="newHabit"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div><ul class="list" id="habits"></ul></div>
+      <div class="panel"><div class="ph"><h2 data-t="projects"></h2><button class="ib" data-new="project" data-ta="newProject"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div><div id="projMini"></div></div>
+     </div>
+    </div>
+   </div>
+  </section>
+
+  <section class="view" id="v-chat">
+   <div class="ct"><h1 data-t="chat"></h1><select id="modelSel" data-ta="model"></select><button class="ib" id="clearChat" data-ta="clearChat"><svg class="i" viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button></div>
+   <div class="log" id="log"><div id="msgs" aria-live="polite"></div></div>
+   <div class="cf"><div class="cap" id="cap"></div><form class="composer" data-composer></form></div>
+  </section>
+
+  <section class="view" id="v-tasks">
+   <div class="wrap">
+    <div class="ph"><h1 data-t="tasks" style="flex:1"></h1><div class="seg" id="tseg"></div></div>
+    <div id="tasksPane">
+     <form class="quick" id="quick"><input id="quickT" data-tp="quickTask" data-ta="quickTask" enterkeyhint="done"><button class="btn pri" data-t="add"></button></form>
+     <div class="scroll" id="filters" style="margin-bottom:16px"></div>
+     <div id="groups"></div>
+    </div>
+    <div id="projPane" class="hide"><div class="projs" id="projs" style="margin-top:16px"></div></div>
+   </div>
+  </section>
+
+  <section class="view" id="v-focus">
+   <div class="wrap">
+    <h1 data-t="focus" style="margin-bottom:20px"></h1>
+    <div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))">
+     <div class="panel">
+      <div class="ring"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="90" fill="none" stroke="var(--sf2)" stroke-width="10"/><circle id="arc" cx="100" cy="100" r="90" fill="none" stroke="var(--o2)" stroke-width="10" stroke-linecap="round" transform="rotate(-90 100 100)" stroke-dasharray="565.5"/></svg><div><b id="fTime"></b><span class="mute small" id="fLabel"></span></div></div>
+      <div class="row center" id="mins"></div>
+      <div class="row center" style="margin:14px auto;max-width:340px"><input id="fWhat" data-tp="focusOn" data-ta="focusOn"></div>
+      <div class="row center"><button class="btn pri" id="fStart" style="min-width:130px"></button><button class="btn" id="fReset" data-t="reset"></button></div>
+     </div>
+     <div class="panel" style="margin:0"><div class="ph"><h2 data-t="week"></h2><span class="mute" id="fToday"></span></div><p class="small mute" data-t="weekHelp"></p><div class="week" id="week"></div></div>
+    </div>
+   </div>
+  </section>
+ </main>
+</div>
+<dialog id="sheet" aria-labelledby="shT"></dialog>
+<dialog id="settings" aria-labelledby="seT"></dialog>
+<div id="notes" popover="manual" aria-live="polite"></div>
+<script src="claude.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

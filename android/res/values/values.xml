@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Midas</string>
+    <string name="add_task">New task</string>
+    <string name="channel_reminders">Reminders</string>
+    <string name="channel_scold">Scolding</string>
+    <color name="ground">#FFFFFF</color>
+    <style name="Midas" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/ground</item>
+        <item name="android:colorAccent">#C98A0A</item>
+    </style>
+</resources>
