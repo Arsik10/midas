@@ -1,0 +1,10 @@
+{
+  "name": "midas-desktop",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Midas keeps track of your day",
+  "author": "Midas",
+  "main": "main.js",
+  "scripts": { "dist": "electron-builder --config builder.cjs --publish never" },
+  "devDependencies": { "electron": "45.7.0", "electron-builder": "26.18.0" }
+}

@@ -1,7 +1,8 @@
-// Talks to Claude straight from the browser or the Android app, with the person's own API key.
-// Not part of the claude.ai build: there, Claude answers through the page's own capability.
+// Talks to Claude straight from the app, with the person's own API key. ChatGPT and Gemini are in others.js.
+// Only the sweat edition has this: the simple one has no AI, and on claude.ai Claude answers through the page itself.
 import Anthropic from "@anthropic-ai/sdk";
 import { betaTool } from "@anthropic-ai/sdk/helpers/beta/json-schema";
+import { others } from "./others.js";
 
 const client = (key) => new Anthropic({ apiKey: key, dangerouslyAllowBrowser: true });
 
@@ -85,4 +86,5 @@ async function check(key) {
   }
 }
 
-window.MidasDirect = { ask, check };
+const all = { claude: { ask, check }, ...others };
+window.MidasDirect = { ask: ({ provider, ...o }) => all[provider].ask(o), check: (provider, key) => all[provider].check(key) };

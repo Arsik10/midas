@@ -1,0 +1,61 @@
+name: Desktop apps
+# Builds Midas and Midas Sweat for Windows, Mac and Linux, opens each finished app once to check it, and adds them to a release.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release to add the files to, such as v3.0.0. Leave empty to only build and check.
+        required: false
+        default: ""
+permissions:
+  contents: write
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+        edition: [simple, sweat]
+    runs-on: ${{ matrix.os }}
+    env:
+      EDITION: ${{ matrix.edition }}
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci && node build.mjs
+      - run: npm ci
+        working-directory: desktop
+      - run: npm run dist
+        working-directory: desktop
+      - name: Open the finished app and talk to it
+        working-directory: desktop
+        timeout-minutes: 5
+        run: |
+          out="$PWD/smoke.json"
+          case "$RUNNER_OS" in
+            Windows) "./$(ls -d dist/win-unpacked/Midas*.exe)" "--smoke=$(cygpath -w "$out")" ;;
+            macOS) app="$(ls -d dist/mac-universal/*.app)"; codesign --verify --deep --strict "$app"; "$app/Contents/MacOS/$(basename "$app" .app)" "--smoke=$out" ;;
+            Linux) xvfb-run -a "$(ls dist/linux-unpacked/midas*)" --no-sandbox "--smoke=$out" ;;
+          esac
+      - name: Show the result
+        if: always()
+        working-directory: desktop
+        run: cat smoke.json; ls -l dist | grep -E 'Midas.*\.(exe|dmg|AppImage)$'
+      - name: Add to the release
+        if: inputs.tag != ''
+        working-directory: desktop
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          for f in dist/Midas*.exe dist/Midas*.dmg dist/Midas*.AppImage; do
+            if [ -f "$f" ]; then gh release upload "$TAG" "$f" --clobber --repo "$GITHUB_REPOSITORY"; fi
+          done

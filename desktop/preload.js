@@ -1,0 +1,10 @@
+// The only things the page can ask of the computer.
+const { contextBridge, ipcRenderer } = require("electron");
+contextBridge.exposeInMainWorld("MidasDesktop", {
+  canLogin: process.platform !== "linux",
+  notify: ({ title, body }) => ipcRenderer.send("notify", { title, body }),
+  setLang: (lang) => ipcRenderer.send("lang", lang),
+  getLogin: () => ipcRenderer.invoke("login:get"),
+  setLogin: (on) => ipcRenderer.invoke("login:set", on),
+  onCommand: (run) => ipcRenderer.on("command", (_, name) => run(name)),
+});

@@ -1,7 +1,9 @@
-// Builds three things from src/:
-//   docs/           the website and the web app (GitHub Pages serves this folder)
-//   out/assets/     the same web app, packed into the Android app by build-apk.ps1
-//   out/artifact/   one self-contained page for claude.ai, where Claude needs no API key
+// Builds two editions from src/, each for the web and for the packaged apps, plus a page for claude.ai:
+//   simple  Midas: understands plain commands by itself. No AI, no keys, no connections.
+//   sweat   Midas Sweat: Claude, ChatGPT or Gemini, with the person's own API keys.
+//   docs/            the website, with the web apps in docs/app (simple) and docs/sweat. GitHub Pages serves this folder.
+//   out/assets/<ed>  the same apps for Android (build-apk.ps1) and for the desktop (desktop/)
+//   out/artifact/    one self-contained page for claude.ai, where Claude needs no API key
 import { build } from "esbuild";
 import { deflateSync } from "node:zlib";
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -16,7 +18,11 @@ for (const d of ["docs", "out"]) rmSync(d, { recursive: true, force: true });
 
 const css = read("src/app.css");
 const body = read("src/app.html");
-const js = read("src/text.js") + "\n" + read("src/app.js");
+const js = (ed) => `const ED=${JSON.stringify(ed)};\n` + ["text", "brain", "app"].map((f) => read(`src/${f}.js`)).join("\n");
+const EDITIONS = {
+  simple: { web: "app", name: "Midas", ground: [23, 23, 26], about: "Midas keeps track of your day, reminds you on time and swears at you when you slack." },
+  sweat: { web: "sweat", name: "Midas Sweat", ground: [92, 12, 20], about: "Midas with Claude, ChatGPT or Gemini inside, on your own API keys." },
+};
 const fonts =
   '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' +
   '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Russo+One&family=Tektur:wght@400;500;600&display=swap">';
@@ -41,33 +47,34 @@ ${body}<script type="text/plain" id="pysrc">
 ${read("src/listener.py")}</script>
 <script>
 {
-${js}}
+${js("claude")}}
 </script>
 </body>
 </html>
 `,
 );
 
-/* ---------- web app, also used inside the Android app ---------- */
-// The page holds the person's API key, so it runs only its own scripts and talks only to Anthropic.
-const csp =
+/* ---------- the two editions ---------- */
+// The page can hold API keys, so it runs only its own scripts and talks only to the AI companies. The simple edition talks to nobody.
+const AI_HOSTS = " https://api.anthropic.com https://api.openai.com https://generativelanguage.googleapis.com";
+const csp = (ed) =>
   "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; " +
-  "img-src 'self' data:; connect-src 'self' https://api.anthropic.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'";
-const page = (web) => `<!DOCTYPE html>
+  `img-src 'self' data:; connect-src 'self'${ed === "sweat" ? AI_HOSTS : ""}; ` +
+  "manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'";
+const page = (ed, web) => `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="${csp}">
+<meta http-equiv="Content-Security-Policy" content="${csp(ed)}">
 <meta name="referrer" content="no-referrer">
-<title>Midas</title>
-${web ? '<meta name="description" content="Midas, a personal assistant that plans your day and tells you off for slacking."><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">' : ""}
+<title>${EDITIONS[ed].name}</title>
+${web ? `<meta name="description" content="${EDITIONS[ed].about}"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="${EDITIONS[ed].name}">` : ""}
 ${fonts}
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
-${body}<script src="claude.js"></script>
-<script src="app.js"></script>
+${body}${ed === "sweat" ? '<script src="ai.js"></script>\n' : ""}<script src="app.js"></script>
 </body>
 </html>
 `;
@@ -81,15 +88,17 @@ const bundle = await build({
   legalComments: "eof",
   write: false,
 });
-for (const [dir, web] of [["docs/app", true], ["out/assets", false]]) {
-  write(dir + "/index.html", page(web));
-  write(dir + "/app.css", css);
-  write(dir + "/app.js", `{\n${js}}\n`);
-  write(dir + "/claude.js", bundle.outputFiles[0].text);
-}
+for (const ed in EDITIONS)
+  for (const web of [true, false]) {
+    const dir = web ? "docs/" + EDITIONS[ed].web : "out/assets/" + ed;
+    write(dir + "/index.html", page(ed, web));
+    write(dir + "/app.css", css);
+    write(dir + "/app.js", `{\n${js(ed)}}\n`);
+    if (ed === "sweat") write(dir + "/ai.js", bundle.outputFiles[0].text);
+  }
 
 /* ---------- icons ---------- */
-function png(n, pad) {
+function png(n, pad, ground) {
   const crc = (b) => {
     let c = ~0;
     for (const x of b) {
@@ -105,7 +114,7 @@ function png(n, pad) {
     return Buffer.concat([head, b, tail]);
   };
   const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
-  const ground = [23, 23, 26], s = [[0, [255, 246, 214]], [0.5, [242, 182, 50]], [1, [168, 95, 0]]];
+  const s = [[0, [255, 246, 214]], [0.5, [242, 182, 50]], [1, [168, 95, 0]]];
   const raw = Buffer.alloc(n * (n * 4 + 1)), c = n / 2, R = n * pad;
   for (let y = 0; y < n; y++)
     for (let x = 0; x < n; x++) {
@@ -122,16 +131,17 @@ function png(n, pad) {
   ihdr.set([8, 6, 0, 0, 0], 8);
   return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", ihdr), chunk("IDAT", deflateSync(raw)), chunk("IEND", Buffer.alloc(0))]);
 }
-write("docs/app/icon-192.png", png(192, 0.34));
-write("docs/app/icon-512.png", png(512, 0.34));
-
-/* ---------- installable web app ---------- */
+/* ---------- installable web apps, and icons for the desktop ---------- */
 const icon = (n) => ({ src: `icon-${n}.png`, sizes: `${n}x${n}`, type: "image/png", purpose: "any maskable" });
-write(
-  "docs/app/manifest.webmanifest",
-  JSON.stringify({ name: "Midas", short_name: "Midas", id: "./", start_url: "./", scope: "./", display: "standalone", background_color: "#17171a", theme_color: "#17171a", icons: [icon(192), icon(512)] }),
-);
-write("docs/app/sw.js", read("src/sw.js").replace("__VERSION__", version + "-" + Date.now().toString(36)));
+for (const [ed, { web, name, ground, about }] of Object.entries(EDITIONS)) {
+  const dir = "docs/" + web, files = ["./", "app.css", "app.js", "manifest.webmanifest", "icon-192.png", ...(ed === "sweat" ? ["ai.js"] : [])];
+  write(dir + "/icon-192.png", png(192, 0.34, ground));
+  write(dir + "/icon-512.png", png(512, 0.34, ground));
+  write("out/icons/" + ed + ".png", png(1024, 0.34, ground));
+  write("out/icons/" + ed + "-tray.png", png(64, 0.42, ground));
+  write(dir + "/manifest.webmanifest", JSON.stringify({ name, short_name: name, description: about, id: "./", start_url: "./", scope: "./", display: "standalone", background_color: "#17171a", theme_color: "#17171a", icons: [icon(192), icon(512)] }));
+  write(dir + "/sw.js", read("src/sw.js").replace("__EDITION__", ed).replace("__VERSION__", version + "-" + Date.now().toString(36)).replace('"__FILES__"', JSON.stringify(files)));
+}
 
 /* ---------- website ---------- */
 write("docs/index.html", read("site/index.html").replaceAll("__REPO__", repo).replaceAll("__VERSION__", version).replace("/*__TEXT__*/", read("src/text.js")));

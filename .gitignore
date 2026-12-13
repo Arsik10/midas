@@ -4,3 +4,5 @@ out/
 *.keystore
 *password*
 .env
+desktop/app/
+desktop/dist/
