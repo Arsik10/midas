@@ -10,7 +10,14 @@ PACKAGE = sys.argv[1]
 
 
 def adb(*args, check=True):
-    r = subprocess.run(["adb", *args], capture_output=True, text=True, errors="replace")
+    for attempt in range(3):
+        try:
+            r = subprocess.run(["adb", *args], capture_output=True, text=True, errors="replace", timeout=60)
+            if not r.returncode or not check:
+                break
+        except subprocess.TimeoutExpired:
+            r = subprocess.CompletedProcess(args, 1, "", "no answer in a minute")
+        time.sleep(4)
     if check and r.returncode:
         raise SystemExit(f"adb {' '.join(args)} failed: {r.stdout} {r.stderr}")
     return r.stdout
