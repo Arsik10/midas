@@ -1,5 +1,5 @@
 {
-const ED="simple",VER="3.5.0";
+const ED="simple",VER="3.5.1";
 /* Every word Midas says, as [English, Russian]. The Russian is written as Russian, not translated line by line.
    In it, [a|b] is a man's form and a woman's ("ты сделал", "ты сделала"), chosen in Settings. */
 const TEXT={
@@ -781,7 +781,7 @@ const hex6=h=>h.length===4?'#'+[...h.slice(1)].map(c=>c+c).join(''):h;
 /* ---------- the orb ---------- */
 const Orb={state:'idle',amp:.02,cv:[],col:[],still:matchMedia('(prefers-reduced-motion: reduce)').matches,
  look(){this.cv=$$('[data-orb],[data-mark]')},
- init(){this.look();this.recolor();let last=0;const loop=n=>{if(n-last>32&&!document.hidden){last=n;this.draw(n/1000)}if(!this.still)requestAnimationFrame(loop)};requestAnimationFrame(loop)},
+ init(){this.look();this.recolor();let last=0;const loop=n=>{if(n-last>32&&!document.hidden&&!this.away){last=n;this.draw(n/1000)}if(!this.still)requestAnimationFrame(loop)};requestAnimationFrame(loop)},
  recolor(){this.col=['--o1','--o2','--o3'].map(k=>hex6(css(k)));if(this.still)this.draw(1)},
  set(s){this.state=s;if(this.still)this.draw(1)},
  draw(T){const goal={idle:.022,listen:.075,think:.05,speak:.065}[this.state]||.022,sp={idle:.7,listen:3.2,think:2.2,speak:4}[this.state]||.7;this.amp+=((this.state==='listen'&&this.level||goal)-this.amp)*(this.level?.3:.12);this.ph=(this.ph||0)+sp*.033;
@@ -897,8 +897,8 @@ function itemRow({x,tm,end,sub,late},mode){const now=Date.now(),ev=x.kind==='eve
 let hi={k:'',s:''},gone=0;
 function greeting(){const h=new Date().getHours(),n=cfg.name?', '+cfg.name:'',part=h<5?'night':h<12?'morning':h<18?'day':'evening';if(!SWEAT)return t(h<5?'g0':h<12?'g1':h<18?'g2':'g3')+n;
  const k=[part,cfg.att,cfg.lang,cfg.sex,cfg.name].join();if(hi.k!==k){const g=GREET[cfg.att]||GREET.savage,L=cfg.lang==='ru'?1:0,a=[...g.any[L],...g[part][L],...g[part][L]],old=LS.get('greets',[]),b=a.filter(x=>!old.includes(x)),pool=b.length?b:a,x=pool[Math.floor(Math.random()*pool.length)];LS.set('greets',[x,...old].slice(0,6));hi={k,s:fill(sexed(x),{n})}}return hi.s}
-const left=()=>{gone=Date.now()};
-function cameBack(){followClock();if(gone&&Date.now()-gone>20*MIN){hi.k='';renderToday();if(!chat.length)renderChat()}gone=0;
+const left=()=>{gone=Date.now();Orb.away=true}; // Nobody sees the orb, so it rests.
+function cameBack(){Orb.away=false;followClock();if(gone&&Date.now()-gone>20*MIN){hi.k='';renderToday();if(!chat.length)renderChat()}gone=0;
  // With the voice on, Sweat also says hello out loud, at most once in three hours.
  if(SWEAT&&(DK||NAT)&&cfg.speak==='always'&&Date.now()-LS.get('hiAt',0)>3*HOUR){LS.set('hiAt',Date.now());sayLater(greeting())}}
 document.addEventListener('visibilitychange',()=>document.hidden?left():cameBack());
