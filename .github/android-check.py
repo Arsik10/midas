@@ -71,7 +71,11 @@ print("opened")
 
 tap(lambda n: words(n).strip() == "Settings")
 tap("Even when the app is closed", tries=25, scroll=True)
-on = [n.get("checked") for n in nodes() if "Even when the app is closed" in words(n) and n.get("checkable") == "true"]
+for _ in range(3):
+    on = [n.get("checked") for n in nodes() if "Even when the app is closed" in words(n) and n.get("checkable") == "true"]
+    if on == ["true"]:
+        break
+    tap("Even when the app is closed")
 print("speaks when closed:", on)
 tap(lambda n: words(n).strip() == "Done")
 
@@ -79,8 +83,8 @@ print("back on:", screen()[:12])
 tap(lambda n: n.get("class", "").endswith("EditText"))
 time.sleep(2)
 adb("shell", "input", "text", "remind%sme%sin%s1%sminute%sto%sstretch")
-time.sleep(2)
-print("typed:", [words(n) for n in nodes() if n.get("class", "").endswith("EditText")])
+assert find(lambda n: n.get("class", "").endswith("EditText") and words(n).startswith("remind me in 1 minute to stretch"), tries=25), "typing did not finish"
+print("typed")
 tap(lambda n: words(n).strip() == "Send")
 time.sleep(2)
 allow = find(lambda n: words(n) == "Allow", tries=4)
