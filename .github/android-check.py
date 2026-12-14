@@ -44,10 +44,14 @@ def find(test, tries=10, scroll=False):
     return None
 
 
+def screen():
+    return [f"{n.get('class', '').split('.')[-1]}:{words(n)[:80]}" for n in nodes() if words(n)]
+
+
 def tap(what, **more):
     at = find(what if callable(what) else lambda n: what in words(n), **more)
     if not at:
-        print("on screen:", [words(n) for n in nodes() if words(n)])
+        print("on screen:", screen())
         raise SystemExit(f"could not find {what}")
     adb("shell", "input", "tap", str(at[0]), str(at[1]))
     time.sleep(1.5)
@@ -64,16 +68,21 @@ on = [n.get("checked") for n in nodes() if "Even when the app is closed" in word
 print("speaks when closed:", on)
 tap(lambda n: words(n).strip() == "Done")
 
+print("back on:", screen()[:12])
 tap(lambda n: n.get("class", "").endswith("EditText"))
+time.sleep(2)
 adb("shell", "input", "text", "remind%sme%sin%s1%sminute%sto%sstretch")
-adb("shell", "input", "keyevent", "66")
-time.sleep(3)
+time.sleep(2)
+print("typed:", [words(n) for n in nodes() if n.get("class", "").endswith("EditText")])
+tap(lambda n: words(n).strip() == "Send")
+time.sleep(2)
 allow = find(lambda n: words(n) == "Allow", tries=4)
 if allow:
     print("asked for notifications")
     adb("shell", "input", "tap", str(allow[0]), str(allow[1]))
     time.sleep(1)
-assert find(lambda n: "Stretch" in words(n)), "the chat did not answer"
+if not find(lambda n: "Stretch" in words(n)):
+    raise SystemExit(f"the chat did not answer. On screen: {screen()}")
 print("chat:", [words(n) for n in nodes() if "Stretch" in words(n)][:2])
 
 adb("shell", "input", "keyevent", "3")
