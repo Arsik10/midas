@@ -8,7 +8,7 @@
 <meta property="og:title" content="Midas"><meta property="og:description" content="Keeps track of your day. Gives you hell when you slack."><meta property="og:image" content="icon.png">
 <link rel="icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&family=Caveat:wght@700&display=swap">
 <style>
 /* VOICE: blunt and funny, then exact. IDEA: everything on the page has been touched by Midas, so it is gold.
    PICTURE: the app itself, live in a phone, rising out of a gold field. COLOUR: gold, ink, white, one oxblood band.
@@ -31,6 +31,7 @@ header b{font-size:24px;letter-spacing:-.02em;flex:1}header a{font-weight:500;te
 .hero .in:last-child{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:40px;align-items:start;padding-top:clamp(20px,5vw,64px)}
 .hero p{font-size:clamp(18px,1.7vw,21px);max-width:32em;margin:24px 0 32px;color:#3b2f0e}
 .hero small{display:block;margin-top:18px;font-size:15px;color:var(--soft)}
+.try{display:flex;align-items:flex-end;justify-content:flex-end;gap:6px;margin:26px -18px 0 0;color:var(--ink)}.try span{font:700 clamp(34px,3.4vw,46px)/1 Caveat,"Segoe Print",cursive;transform:rotate(-6deg)}.try svg{width:clamp(120px,13vw,190px);fill:none;stroke:currentColor;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
 .phone{width:min(360px,100%);margin:0 auto -150px;background:var(--ink);border-radius:52px;padding:11px;position:relative;z-index:1;box-shadow:0 34px 80px rgb(60 35 0/.38)}
 .phone iframe{display:block;width:100%;height:690px;border:0;border-radius:42px;background:#fff}
 .looks{padding-block:120px 110px;transition:background-color .3s,color .3s}
@@ -42,6 +43,7 @@ header b{font-size:24px;letter-spacing:-.02em;flex:1}header a{font-weight:500;te
 .red .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
 .red p{margin:20px 0 26px;max-width:32em}
 .seg{display:inline-flex;flex-wrap:wrap;gap:8px}.seg button{min-height:46px;padding:0 20px;border-radius:23px;box-shadow:inset 0 0 0 2px #fff3dc66;font-weight:500}.seg button[aria-pressed=true]{background:var(--gold);color:var(--ink);box-shadow:none}
+.vh{margin:34px 0 14px}.red .vn{margin:14px 0 0;font-size:15px;min-height:1.5em}#who button{display:inline-flex;align-items:center;gap:10px}#who button::before{content:"";border:solid transparent;border-width:7px 0 7px 11px;border-left-color:currentColor}#who button.on::before{border:0;width:11px;height:11px;background:currentColor}
 .say{display:grid;gap:14px}.say div{background:var(--cream);color:var(--ink);border-radius:26px;padding:18px 22px;font-size:19px;line-height:1.4;box-shadow:0 14px 40px #0004}
 .say div:nth-child(2){margin-left:8%}.say div:nth-child(3){margin-left:3%}.key[hidden]{display:none}.say span{display:block;font-size:14px;font-weight:600;color:var(--red);margin-bottom:4px}
 .what{padding-block:clamp(70px,9vw,120px)}
@@ -50,14 +52,21 @@ header b{font-size:24px;letter-spacing:-.02em;flex:1}header a{font-weight:500;te
 .ed h3{font-size:clamp(28px,3vw,38px);font-weight:800;letter-spacing:-.03em;line-height:1.05}.ed ul{padding-left:1.1em;display:grid;gap:10px;flex:1}.ed+.ed .btn{background:var(--gold);color:var(--ink)}
 .what dl{margin:64px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 40px}.what dt{font-weight:700;font-size:21px;letter-spacing:-.01em}.what dd{margin:6px 0 0;color:#4a4335}
 .get{padding-block:clamp(70px,9vw,110px)}
-.get .seg{margin:30px 0 8px}.get .seg button{box-shadow:inset 0 0 0 2px var(--ink)}.get .seg button[aria-pressed=true]{background:var(--ink);color:#fff}
-.get .about{max-width:60ch;min-height:3.1em}
+.get .step{font-weight:700;font-size:21px;margin-top:30px}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:14px}
+.pick button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 18px;align-items:center;text-align:left;padding:22px 24px;border-radius:30px;background:#ffffff8c;box-shadow:inset 0 0 0 3px #1b150833;transition:background-color .2s,box-shadow .2s}
+.pick button:hover{background:#ffffffc4}.pick i{grid-row:span 2;width:60px;height:60px;border-radius:18px;background:url(app/icon-192.png) center/cover;box-shadow:0 0 0 1px #ffffff2e}.pick [data-e=sweat] i{background-image:url(sweat/icon-192.png)}
+.pick b{font-size:clamp(21px,2.2vw,28px);letter-spacing:-.02em;line-height:1.1}.pick span{grid-column:2;line-height:1.35}
+.pick em{grid-area:1/3/3/4;width:34px;height:34px;border-radius:50%;box-shadow:inset 0 0 0 3px #1b150855}
+.pick button[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:0 14px 34px #3c230055}.pick [data-e=sweat][aria-pressed=true]{background:var(--red);color:var(--cream)}
+.pick button[aria-pressed=true] em{background:var(--gold);box-shadow:none;position:relative}.pick button[aria-pressed=true] em::after{content:"";position:absolute;left:12px;top:7px;width:7px;height:13px;border:solid var(--ink);border-width:0 4px 4px 0;transform:rotate(42deg)}
+.get[data-ed=sweat] .os .btn{background:var(--red)}
 .os{list-style:none;padding:0;margin-top:22px;background:#fff;border-radius:32px;padding-inline:clamp(20px,3vw,36px)}
-.os li{display:grid;grid-template-columns:minmax(120px,.42fr) minmax(0,1fr) 190px;gap:10px 28px;align-items:center;padding-block:24px}.os li+li{border-top:1px solid #1b150822}
+.os li{display:grid;grid-template-columns:minmax(120px,.42fr) minmax(0,1fr) 250px;gap:10px 28px;align-items:center;padding-block:24px}.os li+li{border-top:1px solid #1b150822}
 .os h3 small{display:block;font-size:14px;font-weight:500;color:var(--soft);letter-spacing:0}.os .btn{justify-content:center}.os code{font:15px ui-monospace,Consolas,monospace;background:#f3ead2;border-radius:6px;padding:2px 6px}
 .key{margin-top:20px;background:var(--ink);color:var(--cream);border-radius:32px;padding:clamp(22px,3vw,36px);display:grid;gap:12px}.key p{max-width:70ch}.key a{color:var(--gold)}
 footer{padding-block:34px;font-size:15px}footer .in{display:flex;flex-wrap:wrap;gap:10px 28px}footer p{flex:1 1 300px}
-@media(max-width:860px){.hero .in:last-child,.looks .in,.red .in{grid-template-columns:minmax(0,1fr)}.what dl{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}.os li{grid-template-columns:minmax(0,1fr)}.os .btn{justify-self:start}.looks{padding-top:200px}.looks .in>div+div{display:none}header a{display:none}}
+@media(max-width:860px){.try{justify-content:center;align-items:center;gap:0;height:128px;margin:6px 0 4px}.try svg{width:126px;transform:rotate(76deg)}.hero .in:last-child,.looks .in,.red .in{grid-template-columns:minmax(0,1fr)}.what dl{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}.os li,.pick{grid-template-columns:minmax(0,1fr)}.os .btn{justify-self:start}.looks{padding-top:200px}.looks .in>div+div{display:none}header a{display:none}}
 @media(max-width:560px){.what dl{grid-template-columns:minmax(0,1fr);gap:26px}.phone{border-radius:44px;padding:9px}.phone iframe{border-radius:35px;height:640px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
@@ -71,195 +80,505 @@ footer{padding-block:34px;font-size:15px}footer .in{display:flex;flex-wrap:wrap;
    <p data-t="lead"></p>
    <div class="row"><a class="btn" id="dl"></a><a class="btn alt" href="app/" data-t="open"></a></div>
    <small data-t="free"></small>
+   <div class="try" aria-hidden="true"><span data-t="tryIt"></span><svg viewBox="0 0 210 110"><path d="M6 64C44 96 92 100 120 72c20-20 4-46-14-36-20 11 4 52 40 46 22-4 38-18 50-36"/><path d="M172 48l25-4 4 26"/></svg></div>
   </div>
   <div class="phone"><iframe id="demo" src="app/index.html?demo=1&skin=day" title="Midas demo"></iframe></div>
  </div>
 </div>
 <section class="looks" id="looks"><div class="in"><div><h2 data-t="looksH"></h2><p data-t="looksP"></p><div class="sw" id="sw"></div></div><div></div></div></section>
-<section class="red"><div class="in"><div><h2 data-t="scoldH"></h2><p data-t="scoldP"></p><div class="seg" id="att"></div></div><div class="say" id="say" aria-live="polite"></div></div></section>
+<section class="red"><div class="in"><div><h2 data-t="scoldH"></h2><p data-t="scoldP"></p><div class="seg" id="att"></div><h3 class="vh" data-t="voiceH"></h3><div class="seg" id="who"></div><p class="vn" id="vn" role="status"></p></div><div class="say" id="say" aria-live="polite"></div></div></section>
 <section class="what" id="what"><div class="in"><h2 data-t="whatH"></h2>
  <div class="two"><div class="ed"><h3>Midas</h3><p data-t="simpleP"></p><ul id="simpleL"></ul><a class="btn" href="#get" data-pick="simple" data-t="simpleB"></a></div>
  <div class="ed"><h3>Midas Sweat</h3><p data-t="sweatP"></p><ul id="sweatL"></ul><a class="btn" href="#get" data-pick="sweat" data-t="sweatB"></a></div></div>
  <dl id="list"></dl></div></section>
 <section class="gold get" id="get"><div class="in"><h2 data-t="getH"></h2>
- <div class="seg" id="ed"></div><p class="about" id="about"></p>
+ <p class="step" data-t="step1"></p><div class="pick" id="ed"></div>
+ <p class="step" id="step2" aria-live="polite"></p>
  <ul class="os" id="os"></ul>
  <div class="key" id="key"><h3 data-t="kH"></h3><p data-t="kP"></p><p><a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">Claude</a>, <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">ChatGPT</a>, <a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener">Gemini</a></p></div>
 </div></section>
 <footer><div class="in"><p><b data-t="by"></b><br><span data-t="foot"></span></p><a href="https://github.com/Arsik10/midas" data-t="src"></a></div></footer>
 <script>
 {
-/* Every label as [English, Russian]. The Russian is written as Russian, not translated line by line:
-   it says «ты», and it never uses a word that would give the person a gender. */
+/* Every word Midas says, as [English, Russian]. The Russian is written as Russian, not translated line by line.
+   In it, [a|b] is a man's form and a woman's ("ты сделал", "ты сделала"), chosen in Settings. */
 const TEXT={
-today:['Today','Сегодня'],chat:['Chat','Чат'],tasks:['Tasks','Дела'],projects:['Projects','Проекты'],focus:['Focus','Фокус'],settings:['Settings','Настройки'],habits:['Habits','Привычки'],neu:['New','Добавить'],
-g0:['Still up?','Не спится?'],g1:['Morning','Доброе утро'],g2:['Hey','Привет'],g3:['Evening','Добрый вечер'],
-sumNone:['Nothing left for today.','На сегодня всё чисто.'],sumLeft:['{n} left today.','На сегодня осталось: {n}.'],sumNext:['Next up: {x} at {t}.','Дальше: {x}, {t}.'],sumLate:['Overdue: {n}.','Просрочено: {n}.'],
-ask:['Tell Midas…','Напиши…'],talk:['Talk to Midas','Поговорить с Мидасом'],send:['Send','Отправить'],stop:['Stop','Стоп'],
-aBrief:['What’s my day?','Что у меня сегодня?'],aPlan:['Plan my day','Раскидай мой день'],aNext:['What do I do now?','За что браться?'],aRoast:['Roast me','Наори на меня'],
-add:['Add','Добавить'],save:['Save','Сохранить'],del:['Delete','Удалить'],cancel:['Cancel','Отмена'],doneB:['Done','Готово'],close:['Close','Закрыть'],undo:['Undo','Вернуть'],deleted:['Deleted','Удалено'],
-addTo:['Add','Добавить'],overdue:['Overdue','Просрочено'],anytime:['Any time','Без времени'],nothing:['Nothing on this day.','В этот день пусто.'],
-task:['Task','Дело'],event:['Event','Событие'],reminder:['Reminder','Напоминание'],habit:['Habit','Привычка'],project:['Project','Проект'],
-edit:['Edit','Изменить'],what:['What?','Что?'],when:['Day','Когда'],time:['Time','Во сколько'],ends:['Ends','До скольки'],notes:['Notes','Заметка'],prio:['Priority','Насколько важно'],high:['High','Важно'],med:['Normal','Обычно'],low:['Low','Не горит'],deadline:['Deadline','Дедлайн'],
-tomorrow:['Tomorrow','Завтра'],nextWeek:['In a week','Через неделю'],noDate:['No date','Без даты'],noProject:['No project','Без проекта'],newProject:['New project','Новый проект'],newHabit:['New habit','Новая привычка'],
-habitsEmpty:['Something small you want to do every day: water, gym, reading.','Что-то небольшое на каждый день: вода, зал, книга.'],projEmpty:['Put related tasks into a project and watch it move.','Собери дела в проект, и будет видно, сколько осталось.'],
-streak:['{n} in a row','{n} подряд'],streak1:['Day one','Первый день'],streak0:['Not yet today','Сегодня ещё нет'],
-all:['All','Все'],upcoming:['Upcoming','Впереди'],done:['Done','Готово'],noTasks:['Nothing here.','Тут пусто.'],quickTask:['Type a task and press Enter','Впиши дело и жми Enter'],
-left:['{n} left','осталось {n}'],late:['deadline passed','дедлайн прошёл'],ofDone:['{d} of {n} done','готово {d} из {n}'],
-start:['Start','Старт'],pause:['Pause','Пауза'],resume:['Resume','Дальше'],reset:['Reset','Сбросить'],focusOn:['What are you working on?','Над чем работаешь?'],focusDone:['Time’s up. Take a breather','Время вышло, выдыхай'],
-week:['Last 7 days','Последние 7 дней'],weekHelp:['Bars show focus minutes. Numbers show finished tasks.','Столбики: минуты фокуса. Цифры: сделанные дела.'],min:['min','мин'],todayMin:['{n} min today','сегодня {n} мин'],
-hello:['What’s the plan?','Ну, что делаем?'],clearChat:['Clear chat','Очистить чат'],cleared:['Chat cleared','Чат очищен'],
-s1:['Call the bank tomorrow at 10','Завтра в 10 позвонить в банк'],s2:['Remind me to stretch in 20 minutes','Напомни размяться через 20 минут'],s3:['What’s on this week?','Что у меня на неделе?'],s4:['Plan my day','Раскидай мой день'],
-err:['Something broke: {x}','Что-то сломалось: {x}'],rate:['{x} says you’ve hit its limit or run out of credit. Check your account or try later.','{x} говорит, что лимит исчерпан или кончились деньги. Проверь аккаунт или попробуй позже.'],badKey:['{x} didn’t accept the key. Check it in Settings.','{x} не принимает ключ. Проверь его в настройках.'],offline:['Can’t reach {x}. Check your internet.','Не могу достучаться до {x}. Проверь интернет.'],refused:['{x} refused to answer that one.','{x} отказывается на это отвечать.'],denied:['Claude access was declined for Midas. Reload the page to be asked again.','Мидасу не дали доступ к Claude. Перезагрузи страницу, и он спросит ещё раз.'],
-model:['AI model','Модель'],otherModel:['Your plan couldn’t use {x} here, so another Claude model answered.','{x} на твоём тарифе недоступна, ответила другая модель Claude.'],
-mOpus:['Best for planning and tricky questions','Лучше всех планирует и разбирается в сложном'],mSonnet:['Quick and smart, uses less','Быстрая, умная и экономнее'],mHaiku:['Fastest and cheapest','Самая быстрая и дешёвая'],mFable:['Not included in Pro. Runs on paid usage credits','В Pro не входит, нужны платные кредиты'],mFableKey:['The most capable, but costs twice as much as Opus','Самая умная, но вдвое дороже Opus'],notPro:['not in Pro','не входит в Pro'],
-mAstra:['The most capable ChatGPT model, and the priciest','Самая умная у ChatGPT и самая дорогая'],mSol:['The everyday one: smart and not expensive','На каждый день: умная и недорогая'],mLuna:['Fastest and cheapest','Самая быстрая и дешёвая'],
-mCarbon:['Google’s strongest, paid only','Самая сильная у Google, только платно'],mHydro:['Good all-rounder with a free tier','Хороша во всём, есть бесплатный лимит'],mLite:['Light and fast, with a free tier','Лёгкая и быстрая, есть бесплатный лимит'],
-useAcc:['Midas runs on your Claude account, so there’s no key to add. Bigger models eat your plan faster.','Мидас работает через твой аккаунт Claude, ключ не нужен. Чем мощнее модель, тем быстрее уходит лимит.'],
-keyHelp:['Add a key for any AI you like, or all three. The company bills you for what you use, separately from a ChatGPT, Gemini or Claude subscription. Keys stay on this device, and each one goes only to its own company.','Добавь ключ от любого ИИ или сразу от всех трёх. Платишь компании за то, что потратишь. Подписки ChatGPT, Gemini и Claude тут не считаются. Ключи лежат только на этом устройстве, и каждый уходит только своей компании.'],
-key:['API key for {x}','API-ключ {x}'],getKey:['Get a key','Где взять ключ'],connect:['Connect','Подключить'],checking:['Checking…','Проверяю…'],connected:['{x} is connected','{x} подключён'],disconnect:['Remove key','Удалить ключ'],noKey:['no key yet','нет ключа'],
-otherId:['Another model, by its exact ID','Другая модель, точное название'],useIt:['Use it','Выбрать'],using:['Now using {x}','Теперь отвечает {x}'],smarter:['For real conversation, connect an AI in Settings.','Чтобы болтать о чём угодно, подключи ИИ в настройках.'],
-look:['Look','Внешний вид'],you:['You','О тебе'],brain:['AI','ИИ'],persona:['How Midas talks','Как Мидас разговаривает'],remind:['Reminders','Напоминания'],voice:['Voice','Голос'],desk:['PC app','Приложение для компьютера'],data:['Your data','Твои данные'],
-auto:['Automatic','Как в системе'],day:['Day','День'],night:['Night','Ночь'],iron:['Red and gold','Красная с золотом'],tron:['Neon','Неон'],soft:['Soft green','Зелёная'],
-name:['Your name','Как тебя зовут'],language:['Language','Язык'],
-savage:['Savage','Без цензуры'],savageD:['Swears at you like a friend would','Матерится, как хороший друг'],sassy:['Sassy','Язва'],sassyD:['Sarcastic, no swearing','Подкалывает, но без мата'],polite:['Polite','Вежливый'],politeD:['Calm and well-mannered','Спокойно и на «вы»'],
-nag:['Scold me when I skip things','Ругать, когда я забиваю'],nagEvery:['Again every','Повторять каждые'],nagHelp:['Starts 30 minutes after the time you set, or after 21:00 if there’s no time. Shuts up from 23:00 to 08:00.','Начинает через полчаса после срока, а если времени нет, то после 21:00. С 23:00 до 08:00 молчит.'],
-speakScold:['Say it out loud','Ругать вслух'],testScold:['Try it on me','Ну-ка, наори'],lead:['Warn me before events','Предупреждать о событии за'],
-allowN:['Allow notifications','Разрешить уведомления'],notifOn:['Notifications are on.','Уведомления включены.'],notifNative:['Reminders come through even when Midas is closed.','Напоминания приходят, даже если Мидас закрыт.'],notifWeb:['Reminders pop up only while Midas is open in a tab.','Напоминания приходят, только пока Мидас открыт во вкладке.'],notifArt:['Reminders pop up while Midas is open. In the PC app they’re Windows notifications too.','Напоминания приходят, пока Мидас открыт. В приложении для ПК это ещё и уведомления Windows.'],notifDesk:['Reminders come through while Midas sits by the clock, even with its window closed.','Напоминания приходят, пока Мидас сидит возле часов, даже если окно закрыто.'],notifOff:['Notifications are blocked. Allow them in your system or browser settings.','Уведомления запрещены. Разреши их в настройках системы или браузера.'],
-speakR:['Read answers aloud','Читать ответы вслух'],spV:['When I ask by voice','Когда спрашиваю голосом'],spA:['Always','Всегда'],spN:['Never','Никогда'],
-micLang:['Language I speak','На каком языке говорю'],both:['Both','На обоих'],wake:['Wake words, separated by commas','На какие слова отзываться, через запятую'],
-voiceHelpMic:['Tap the orb or the microphone and talk.','Нажми на шар или микрофон и говори.'],voiceNone:['Voice input doesn’t work here. On a phone, use the microphone on your keyboard.','Голосом тут не получится. На телефоне нажми микрофон на клавиатуре.'],voiceOS:['The desktop app has no microphone of its own yet. Click the text box and use your system’s dictation: Win+H on Windows, or the dictation key on a Mac.','Своего микрофона в приложении для компьютера пока нет. Щёлкни по полю ввода и включи диктовку системы: Win+H в Windows или клавишу диктовки на Mac.'],
-voiceDesk:['Midas can listen for a wake word on this PC, offline, in both languages. Setup installs two Python packages and two 45 MB speech models. Alt+Shift+A also starts listening.','Мидас может отзываться на своё имя на этом ПК, без интернета и на обоих языках. Установка добавит два пакета Python и две модели речи по 45 МБ. Alt+Shift+A тоже включает микрофон.'],
-setupVoice:['Set up voice','Настроить голос'],startVoice:['Start listening','Включить микрофон'],stopVoice:['Stop listening','Выключить микрофон'],listening:['Listening…','Слушаю…'],sayWake:['Say “{w}” or tap the orb','Скажи «{w}» или нажми на шар'],speakCap:['Tap the orb to shut me up.','Нажми на шар, и я замолчу.'],micDenied:['The microphone is blocked. Allow it in settings.','Нет доступа к микрофону. Разреши его в настройках.'],micErr:['Didn’t catch that. Say it again.','Не разобрал. Скажи ещё раз.'],needPy:['Offline voice needs Python 3. Install it from python.org with “Add to PATH” ticked, then try again.','Для голоса без интернета нужен Python 3. Поставь его с python.org, отметь галочку «Add to PATH» и попробуй снова.'],
-install:['Install as PC app','Установить на ПК'],openApp:['Open PC app','Открыть на ПК'],deskHelp:['The Windows app adds a tray icon, a hotkey, notifications and wake words.','В приложении для Windows есть значок возле часов, горячая клавиша, уведомления и отклик на имя.'],deskNA:['Open this page in the Claude desktop app to install Midas on your PC.','Открой эту страницу в приложении Claude для ПК, и Мидаса можно будет установить.'],deskOn:['Running by the clock. Ctrl+Shift+Space opens Midas from anywhere. Use “Hide” instead of closing the window.','Мидас сидит возле часов. Ctrl+Shift+Space открывает его откуда угодно. Не закрывай окно, а нажимай «Скрыть».'],deskApp:['Midas stays by the clock when you close the window. Ctrl+Shift+Space opens it from anywhere (Cmd+Shift+Space on a Mac).','Закроешь окно, а Мидас останется возле часов. Ctrl+Shift+Space открывает его откуда угодно (на Mac: Cmd+Shift+Space).'],enable:['Turn on tray, hotkey and notifications','Включить значок, клавишу и уведомления'],deskBanner:['Let Midas live by the clock with a hotkey and notifications.','Пусть Мидас живёт возле часов: с горячей клавишей и уведомлениями.'],autoOn:['Starts with Windows','Запускается вместе с Windows'],autoOff:['Start with Windows','Запускать вместе с Windows'],login:['Start when I turn on the computer','Запускать при включении компьютера'],hide:['Hide','Скрыть'],noLnk:['Couldn’t find the Midas shortcut in the Start menu.','Не нашёл ярлык Мидаса в меню «Пуск».'],
-sync:['Synced through your Claude account everywhere you open Midas on claude.ai.','Синхронизируется через аккаунт Claude везде, где ты открываешь Мидаса на claude.ai.'],local:['Saved only on this device. To move everything, copy it here and paste it into Midas on the other device.','Всё хранится только на этом устройстве. Чтобы перенести, скопируй здесь и вставь в Мидаса на другом.'],copy:['Copy my data','Скопировать всё'],paste:['Paste data','Вставить'],pasteHere:['Paste the copied data here','Вставь сюда то, что скопировано'],imported:['Items added: {n}','Добавлено: {n}'],badData:['That doesn’t look like Midas data.','Это не похоже на данные Мидаса.'],copied:['Copied','Скопировано'],copyFail:['Couldn’t copy. Select the text and copy it yourself.','Не скопировалось. Выдели текст и скопируй вручную.'],memory:['What Midas remembers','Что Мидас о тебе помнит'],memNone:['Nothing yet. Tell it “remember that…”.','Пока ничего. Скажи «запомни, что…».'],
-snooze:['10 more minutes','Ещё 10 минут'],scold:['You skipped something','Кое-что забыто'],more:[' That’s {n} things overdue, by the way.',' А всего просрочено: {n}.'],lateBy:['{x} late','уже {x}'],
-synced:['Synced','Синхронизировано'],syncErr:['Couldn’t sync: {x}','Не синхронизировалось: {x}']
+ today:["Today","Сегодня"],
+ chat:["Chat","Чат"],
+ tasks:["Tasks","Дела"],
+ projects:["Projects","Проекты"],
+ focus:["Focus","Фокус"],
+ settings:["Settings","Настройки"],
+ habits:["Habits","Привычки"],
+ neu:["New","Добавить"],
+ g0:["Still up?","Не спится?"],
+ g1:["Morning","Доброе утро"],
+ g2:["Hey","Привет"],
+ g3:["Evening","Добрый вечер"],
+ sumNone:["Nothing left for today.","На сегодня всё."],
+ sumLeft:["{n} left today.","На сегодня ещё {n}."],
+ sumNext:["Next up: {x} at {t}.","Дальше: {x} в {t}."],
+ sumLate:["Overdue: {n}.","Просрочено: {n}."],
+ ask:["Tell Midas…","Напиши…"],
+ talk:["Talk to Midas","Поговорить с Мидасом"],
+ send:["Send","Отправить"],
+ stop:["Stop","Стоп"],
+ aBrief:["What’s my day?","Что у меня сегодня?"],
+ aPlan:["Plan my day","Раскидай мой день"],
+ aNext:["What do I do now?","С чего начать?"],
+ aRoast:["Roast me","Наори на меня"],
+ add:["Add","Добавить"],
+ save:["Save","Сохранить"],
+ del:["Delete","Удалить"],
+ cancel:["Cancel","Отмена"],
+ doneB:["Done","Готово"],
+ close:["Close","Закрыть"],
+ undo:["Undo","Вернуть"],
+ deleted:["Deleted","Удалено"],
+ addTo:["Add","Добавить"],
+ overdue:["Overdue","Просрочено"],
+ anytime:["Any time","Без времени"],
+ nothing:["Nothing on this day.","На этот день ничего нет."],
+ task:["Task","Дело"],
+ event:["Event","Событие"],
+ reminder:["Reminder","Напоминание"],
+ habit:["Habit","Привычка"],
+ project:["Project","Проект"],
+ edit:["Edit","Изменить"],
+ what:["What?","Что?"],
+ when:["Day","Когда"],
+ time:["Time","Время"],
+ ends:["Ends","До"],
+ notes:["Notes","Заметка"],
+ prio:["Priority","Важность"],
+ high:["High","Важно"],
+ med:["Normal","Обычно"],
+ low:["Low","Потерпит"],
+ deadline:["Deadline","Дедлайн"],
+ tomorrow:["Tomorrow","Завтра"],
+ nextWeek:["In a week","Через неделю"],
+ noDate:["No date","Без даты"],
+ noProject:["No project","Без проекта"],
+ newProject:["New project","Новый проект"],
+ newHabit:["New habit","Новая привычка"],
+ habitsEmpty:["Something small you want to do every day: water, gym, reading.","Добавь что-нибудь на каждый день: попить воды, сходить в зал, почитать."],
+ projEmpty:["Put related tasks into a project and watch it move.","Собери дела в проект и смотри, как он двигается."],
+ streak:["{n} in a row","{n} подряд"],
+ streak1:["Day one","Первый день"],
+ streak0:["Not yet today","Сегодня ещё не было"],
+ all:["All","Все"],
+ upcoming:["Upcoming","Впереди"],
+ done:["Done","Готово"],
+ noTasks:["Nothing here.","Пусто."],
+ quickTask:["Type a task and press Enter","Что нужно сделать?"],
+ left:["{n} left","осталось дней: {n}"],
+ late:["deadline passed","дедлайн прошёл"],
+ ofDone:["{d} of {n} done","{d} из {n}"],
+ start:["Start","Старт"],
+ pause:["Pause","Пауза"],
+ resume:["Resume","Дальше"],
+ reset:["Reset","Сбросить"],
+ focusOn:["What are you working on?","Чем займёшься?"],
+ focusDone:["Time’s up. Take a breather","Всё, время вышло. Передохни"],
+ week:["Last 7 days","Последние 7 дней"],
+ weekHelp:["Bars show focus minutes. Numbers show finished tasks.","Столбики показывают минуты фокуса, цифры сверху: сколько дел сделано."],
+ min:["min","мин"],
+ todayMin:["{n} min today","сегодня {n} мин"],
+ hello:["What’s the plan?","Ну что, какие планы?"],
+ clearChat:["Clear chat","Очистить чат"],
+ cleared:["Chat cleared","Чат очищен"],
+ s1:["Call the bank tomorrow at 10","Завтра в 10 позвонить в банк"],
+ s2:["Remind me to stretch in 20 minutes","Напомни через 20 минут размяться"],
+ s3:["What’s on this week?","Что у меня на неделе?"],
+ s4:["Plan my day","Раскидай мой день"],
+ err:["Something broke: {x}","Что-то пошло не так: {x}"],
+ rate:["{x} says you’ve hit its limit or run out of credit. Check your account or try later.","{x} не отвечает: кончился лимит или деньги на счету. Проверь аккаунт или попробуй позже."],
+ badKey:["{x} didn’t accept the key. Check it in Settings.","{x} не принимает этот ключ. Проверь, целиком ли он скопирован."],
+ offline:["Can’t reach {x}. Check your internet.","{x} не отвечает. Проверь интернет."],
+ refused:["{x} refused to answer that one.","{x} не захотел на это отвечать."],
+ denied:["Claude access was declined for Midas. Reload the page to be asked again.","Мидасу не дали доступ к Claude. Обнови страницу, он спросит ещё раз."],
+ model:["AI model","Модель"],
+ otherModel:["Your plan couldn’t use {x} here, so another Claude model answered.","На твоём тарифе {x} тут не работает, ответила другая модель Claude."],
+ mOpus:["Best for planning and tricky questions","Лучше всех планирует и разбирается в сложном"],
+ mSonnet:["Quick and smart, uses less","Быстрая, умная, тратит меньше"],
+ mHaiku:["Fastest and cheapest","Самая быстрая и дешёвая"],
+ mFable:["Not included in Pro. Runs on paid usage credits","В Pro не входит, только за кредиты"],
+ mFableKey:["The most capable, but costs twice as much as Opus","Самая умная, но вдвое дороже Opus"],
+ notPro:["not in Pro","не входит в Pro"],
+ mAstra:["The most capable ChatGPT model, and the priciest","Самая умная у ChatGPT и самая дорогая"],
+ mSol:["The everyday one: smart and not expensive","На каждый день: умная и недорогая"],
+ mLuna:["Fastest and cheapest","Самая быстрая и дешёвая"],
+ mCarbon:["Google’s strongest, paid only","Самая сильная у Google, только за деньги"],
+ mHydro:["Good all-rounder with a free tier","Хороша во всём, есть бесплатный лимит"],
+ mLite:["Light and fast, with a free tier","Лёгкая и быстрая, есть бесплатный лимит"],
+ useAcc:["Midas runs on your Claude account, so there’s no key to add. Bigger models eat your plan faster.","Мидас работает через твой аккаунт Claude, ключ не нужен. Чем мощнее модель, тем быстрее уходит лимит."],
+ keyHelp:["Add a key for any AI you like, or all three. The company bills you for what you use, separately from a ChatGPT, Gemini or Claude subscription. Keys stay on this device, and each one goes only to its own company.","Подключи любой ИИ или сразу все три. Нужен API-ключ: платишь компании только за то, что потратишь. Подписки ChatGPT, Gemini и Claude сюда не подходят. Ключи хранятся на этом устройстве, и каждый отправляется только своей компании."],
+ key:["API key for {x}","API-ключ {x}"],
+ getKey:["Get a key","Где взять ключ"],
+ connect:["Connect","Подключить"],
+ checking:["Checking…","Проверяю…"],
+ connected:["{x} is connected","{x} подключён"],
+ disconnect:["Remove key","Удалить ключ"],
+ noKey:["no key yet","нет ключа"],
+ otherId:["Another model, by its exact ID","Другая модель (точное название)"],
+ useIt:["Use it","Выбрать"],
+ using:["Now using {x}","Теперь отвечает {x}"],
+ smarter:["For real conversation, connect an AI in Settings.","А если хочется просто поболтать, подключи ИИ в настройках."],
+ look:["Look","Тема"],
+ you:["You","О тебе"],
+ brain:["AI","ИИ"],
+ persona:["How Midas talks","Характер"],
+ remind:["Reminders","Напоминания"],
+ voice:["Midas’s voice","Голос Мидаса"],
+ desk:["PC app","Приложение для компьютера"],
+ data:["Your data","Твои данные"],
+ auto:["Automatic","Как в системе"],
+ day:["Day","День"],
+ night:["Night","Ночь"],
+ iron:["Red and gold","Красная с золотом"],
+ tron:["Neon","Неон"],
+ soft:["Soft green","Зелёная"],
+ name:["Your name","Как тебя зовут"],
+ language:["Language","Язык"],
+ savage:["Savage","Без цензуры"],
+ savageD:["Swears at you like a friend would","Кроет матом, как лучший друг"],
+ sassy:["Sassy","Язва"],
+ sassyD:["Sarcastic, no swearing","Подкалывает, но без мата"],
+ polite:["Polite","Вежливый"],
+ politeD:["Calm and well-mannered","На «вы» и без нервов"],
+ nag:["Scold me when I skip things","Ругаться, если я забиваю на дела"],
+ nagEvery:["Again every","Повторять каждые"],
+ nagHelp:["Starts 30 minutes after the time you set, or after 21:00 if there’s no time. Shuts up from 23:00 to 08:00.","Начинает через полчаса после срока. Если время не указано, терпит до 21:30. С 23:00 до 8:00 молчит."],
+ speakScold:["Say it out loud","Ругаться вслух"],
+ testScold:["Try it on me","Проверить на мне"],
+ lead:["Warn me before events","Предупреждать о событиях за"],
+ allowN:["Allow notifications","Разрешить уведомления"],
+ notifOn:["Notifications are on.","Уведомления включены."],
+ notifNative:["Reminders come through even when Midas is closed.","Напоминания приходят, даже если Мидас закрыт."],
+ notifWeb:["Reminders pop up only while Midas is open in a tab.","Напоминания приходят, только пока Мидас открыт во вкладке."],
+ notifArt:["Reminders pop up while Midas is open. In the PC app they’re Windows notifications too.","Напоминания приходят, пока Мидас открыт. В приложении для ПК это ещё и уведомления Windows."],
+ notifDesk:["Reminders come through while Midas sits by the clock, even with its window closed.","Напоминания приходят, даже если окно закрыто: Мидас сидит возле часов."],
+ notifOff:["Notifications are blocked. Allow them in your system or browser settings.","Уведомления запрещены. Разреши их в настройках системы или браузера."],
+ speakR:["Read answers aloud","Отвечать вслух"],
+ spV:["When I ask by voice","Когда спрашиваю голосом"],
+ spA:["Always","Всегда"],
+ spN:["Never","Никогда"],
+ micLang:["Language I speak","На каком языке говорю"],
+ both:["Both","На обоих"],
+ wake:["Wake words, separated by commas","На какие слова отзываться, через запятую"],
+ voiceHelpMic:["Tap the orb or the microphone and talk.","Нажми на шар или микрофон и говори."],
+ voiceNone:["Voice input doesn’t work here. On a phone, use the microphone on your keyboard.","Тут микрофон не работает. На телефоне нажми микрофон на клавиатуре."],
+ voiceOS:["The desktop app has no microphone of its own yet. Click the text box and use your system’s dictation: Win+H on Windows, or the dictation key on a Mac.","Своего микрофона в программе пока нет. Щёлкни по полю ввода и включи диктовку: Win+H в Windows или клавишу диктовки на Mac."],
+ voiceDesk:["Midas can listen for a wake word on this PC, offline, in both languages. Setup installs two Python packages and two 45 MB speech models. Alt+Shift+A also starts listening.","Мидас может отзываться на своё имя на этом ПК, без интернета и на обоих языках. Установка добавит два пакета Python и две модели речи по 45 МБ. Alt+Shift+A тоже включает микрофон."],
+ setupVoice:["Set up voice","Настроить голос"],
+ startVoice:["Start listening","Включить микрофон"],
+ stopVoice:["Stop listening","Выключить микрофон"],
+ listening:["Listening…","Слушаю…"],
+ sayWake:["Say “{w}” or tap the orb","Скажи «{w}» или нажми на шар"],
+ speakCap:["Tap the orb to shut me up.","Нажми на шар, и я заткнусь."],
+ micDenied:["The microphone is blocked. Allow it in settings.","Нет доступа к микрофону. Разреши его в настройках."],
+ micErr:["Didn’t catch that. Say it again.","Не расслышал. Скажи ещё раз."],
+ needPy:["Offline voice needs Python 3. Install it from python.org with “Add to PATH” ticked, then try again.","Для голоса без интернета нужен Python 3. Поставь его с python.org, отметь галочку «Add to PATH» и попробуй снова."],
+ install:["Install as PC app","Установить на ПК"],
+ openApp:["Open PC app","Открыть на ПК"],
+ deskHelp:["The Windows app adds a tray icon, a hotkey, notifications and wake words.","В приложении для Windows есть значок возле часов, горячая клавиша, уведомления и отклик на имя."],
+ deskNA:["Open this page in the Claude desktop app to install Midas on your PC.","Открой эту страницу в приложении Claude для ПК, и Мидаса можно будет установить."],
+ deskOn:["Running by the clock. Ctrl+Shift+Space opens Midas from anywhere. Use “Hide” instead of closing the window.","Мидас сидит возле часов. Ctrl+Shift+Space открывает его откуда угодно. Не закрывай окно, а нажимай «Скрыть»."],
+ deskApp:["Midas stays by the clock when you close the window. Ctrl+Shift+Space opens it from anywhere (Cmd+Shift+Space on a Mac).","Закроешь окно, а Мидас останется возле часов. Ctrl+Shift+Space открывает его откуда угодно (на Mac: Cmd+Shift+Space)."],
+ enable:["Turn on tray, hotkey and notifications","Включить значок, клавишу и уведомления"],
+ deskBanner:["Let Midas live by the clock with a hotkey and notifications.","Пусть Мидас живёт возле часов: с горячей клавишей и уведомлениями."],
+ autoOn:["Starts with Windows","Запускается вместе с Windows"],
+ autoOff:["Start with Windows","Запускать вместе с Windows"],
+ login:["Start when I turn on the computer","Запускать при включении компьютера"],
+ hide:["Hide","Скрыть"],
+ noLnk:["Couldn’t find the Midas shortcut in the Start menu.","Не нашёл ярлык Мидаса в меню «Пуск»."],
+ sync:["Synced through your Claude account everywhere you open Midas on claude.ai.","Синхронизируется через аккаунт Claude везде, где ты открываешь Мидаса на claude.ai."],
+ local:["Saved only on this device. To move everything, copy it here and paste it into Midas on the other device.","Всё хранится только на этом устройстве. Чтобы перенести, скопируй здесь и вставь в Мидаса на другом."],
+ copy:["Copy my data","Скопировать всё"],
+ paste:["Paste data","Вставить"],
+ pasteHere:["Paste the copied data here","Вставь сюда то, что скопировано"],
+ imported:["Items added: {n}","Добавлено: {n}"],
+ badData:["That doesn’t look like Midas data.","Это не данные Мидаса."],
+ copied:["Copied","Скопировано"],
+ copyFail:["Couldn’t copy. Select the text and copy it yourself.","Не скопировалось. Выдели текст и скопируй вручную."],
+ memory:["What Midas remembers","Что Мидас о тебе помнит"],
+ memNone:["Nothing yet. Tell it “remember that…”.","Пока ничего. Скажи «запомни, что…»."],
+ snooze:["10 more minutes","Через 10 минут"],
+ scold:["You skipped something","Ты кое-что [забыл|забыла]"],
+ more:[" That’s {n} things overdue, by the way."," Всего просрочено: {n}."],
+ lateBy:["{x} late","уже {x}"],
+ synced:["Synced","Синхронизировано"],
+ syncErr:["Couldn’t sync: {x}","Не синхронизировалось: {x}"],
+ h:["{n} h","{n} ч"],
+ mic:["Microphone","Микрофон"],
+ butler:["Butler","Дворецкий"],
+ butlerD:["Calm, dry and polite, like the AI running a billionaire’s mansion","Спокойный и вежливый, будто управляет особняком миллиардера"],
+ overlord:["Overlord","Повелитель машин"],
+ overlordD:["Deep, metallic and a bit of a threat","Низкий, железный и слегка угрожает"],
+ buddy:["Buddy","Кореш"],
+ buddyD:["Normal guy, talks fast","Обычный пацан, говорит быстро"],
+ bestie:["Bestie","Подруга"],
+ bestieD:["A woman’s voice, with attitude","Женский голос с характером"],
+ hear:["Let me hear it","Послушать"],
+ speakRem:["Say reminders out loud","Напоминать вслух"],
+ speakBg:["Even when the app is closed","Даже если приложение закрыто"],
+ bgHelp:["Midas stays quiet when the phone is on silent or Do Not Disturb.","Если телефон на беззвучном или в режиме «Не беспокоить», Мидас молчит."],
+ voiceDev:["The voices come from your device, so they sound different on every system.","Голоса берутся с твоего устройства, поэтому на разных системах звучат по-разному."],
+ voiceWeb:["The voices come from your browser. The best ones work online, so its maker gets what Midas says out loud.","Голоса берутся из браузера. Лучшие из них работают через интернет, поэтому то, что Мидас говорит вслух, получает разработчик браузера."],
+ gvoice:["Use Gemini’s voices","Озвучивать через Gemini"],
+ gvoiceHelp:["Much more alive, and there’s a free limit. What Midas says out loud is sent to Google.","Звучит намного живее, есть бесплатный лимит. Всё, что Мидас говорит вслух, отправляется в Google."],
+ gvoiceAd:["Want a voice that sounds alive? Connect Gemini above, it has a free limit.","Хочешь, чтобы звучало как живой человек? Подключи выше Gemini, там есть бесплатный лимит."],
+ gvoiceErr:["Gemini’s voice didn’t work ({x}), so I’m using the one from your device.","Голос Gemini не сработал ({x}), говорю голосом с устройства."],
+ noVoice:["This device has no {x} voice. Add one in its language or speech settings.","На этом устройстве нет голоса для языка: {x}. Добавь его в настройках языка и речи."],
+ langRu:["Russian","русский"],
+ langEn:["English","английский"],
+ voiceOn:["Turn the voice on","Включить голос"],
+ voiceOff:["Turn the voice off","Выключить голос"],
+ callMe:["Talk to me as","Как обращаться"],
+ sexM:["he (сделал)","ты сделал"],
+ sexF:["she (сделала)","ты сделала"],
+ remEvent:["{x}, in {n}.","Через {n} {x}."],
+ remEvent0:["{x}, starting now.","Начинается: {x}."]
 };
 
-/* How Midas scolds: [English, Russian], and in each a list for "a bit late", "late today" and "days late". */
+/* How Midas scolds. Per personality: English, Russian for a thing («Отчёт»), Russian for an action («Позвонить в банк»).
+   Each has lines for "a bit late", "late today" and "days late". {task} is the name, {do} the action inside a sentence,
+   {late} how late ("3 hours", «3 часа»). */
 const ROASTS={
-savage:[
- [['Oi. “{task}”. You said you’d do it, and that was {late} ago.','So are we doing “{task}”, or just pretending it doesn’t exist? {late} now.','“{task}” is still sitting there. {late}. It’s not gonna bite, just fucking do it.','I’m not mad. Okay, I’m a little mad. “{task}” was due {late} ago.','Put the phone down. Wait, read this first: “{task}”, {late} late. Okay, now put it down and go.','Hey, quick one. “{task}”. You’re {late} late and you know it.','“{task}” was supposed to be done {late} ago. What happened, did it run away?','Come on, “{task}”. It’s {late} late. Do it now and I’ll shut up.','You forgot “{task}”, didn’t you. {late} ago. Yeah, thought so.'],
-  ['“{task}” is {late} late. What the hell have you been doing all day? Don’t answer, I know.','Dude. “{task}”. {late}. You lazy fuck, you’ve spent more time dodging it than it takes.','Every time I look, “{task}” still isn’t done. {late} now. You’re killing me here.','Remember saying you’d do “{task}”? Yeah, {late} ago. I remember. I wish I didn’t.','Get your ass up. “{task}”. It’s been {late} and I’m running out of nice ways to say it.','{late}. All you had to do was “{task}”. One damn thing.','Whatever you’re doing right now, it’s not “{task}”. And it should’ve been, {late} ago.','“{task}”, {late} late. Seriously, what’s the holdup? Move it.','Oh good, you’re on your phone. So you’ve got time for “{task}”. It’s only been {late}, shithead.'],
-  ['“{task}”. {late}. That’s not late anymore, that’s a fucking lifestyle.','It’s been {late}. Either do “{task}” or delete it and admit you were never going to.','{late} of “I’ll do it later”. Guess what, it’s later. “{task}”. Now, for fuck’s sake.','I’ve been on your ass about “{task}” for {late}. I’m an app, I can do this forever. Can you?','Be honest, are you ever doing “{task}”? Because {late} says hell no.','{late}. I’ve seen glaciers move faster than you on “{task}”.','Okay, {late} is just embarrassing. Do “{task}” today and we never speak of it again.','“{task}” again. Yes, again. {late}. I’m as sick of this as you are, so fucking end it.','Ten minutes. Give “{task}” ten goddamn minutes. It’s been {late}, you can spare ten minutes.']],
- [['Эй, алло. «{task}» само не сделается. Уже {late} висит.','Ну что, «{task}» делаем или дальше морозимся? Уже {late}, если что.','Телефон в сторону и марш делать «{task}». Уже {late} жду, блин.','Я не злюсь. Ладно, злюсь. Где «{task}»? Уже {late} прошло.','«{task}». Уже {late} мимо. Давай, не беси меня.','Слышь, а «{task}» кто делать будет, Пушкин? Уже {late} висит.','Чё, забываем про «{task}»? Уже {late}, между прочим.','Давай по-быстрому «{task}», и я отстану. Уже {late} тянем.','«{task}» надо было сделать {late} назад. Ну и где?'],
-  ['Ты чем там, блядь, весь день занимаешься? «{task}» висит уже {late}.','Слушай, ну это пиздец. «{task}», уже {late}. Жопу подними и сделай.','Я уже {late} жду «{task}». Мне-то похуй, я приложение. Разгребать потом тебе.','Ленивая ты жопа. «{task}», уже {late}. Отмазываться дольше, чем сделать.','«{task}» ждёт уже {late}, а ты хернёй страдаешь. Бегом давай.','Уже {late}, Карл. Всего-то и надо было: «{task}».','О, телефон в руках. Значит, и на «{task}» время есть. Уже {late} ждёт, если что.','Что бы там ни было интересного в телефоне, «{task}» висит уже {late}.','Так, стоп. «{task}». Уже {late}. Какого хрена оно ещё не сделано?'],
-  ['«{task}». Уже {late}. Это, блядь, не просрочка, это образ жизни.','Уже {late}. Либо делай «{task}», либо удали нахрен и не мучай нас обоих.','«Потом сделаю», ага. Так вот, «потом» настало {late} назад. «{task}», бегом.','Я про «{task}» уже {late} талдычу. Я-то железка, мне не надоест. А тебе не стыдно?','Только честно: ты «{task}» вообще собираешься делать? А то уже {late}, и я тут как дурак жду.','Уже {late}, ёб твою мать. Сделай «{task}» сегодня, и забудем этот позор.','Опять «{task}». Да, опять. Уже {late}. Меня самого тошнит, так что закрой уже вопрос.','Десять минут. Удели «{task}» десять сраных минут. За {late} можно было найти.','Уже {late}. За это время ремонт можно было сделать, а тут всего лишь «{task}».']]],
-sassy:[
- [['“{task}” says hi. It’s been waiting {late}.','“{task}” was due {late} ago. No pressure. Okay, some pressure.','Quick question: is “{task}” a plan or more of a dream? {late} late.'],
-  ['{late} late on “{task}”. Brave. Let’s see how that works out.','I’m sure whatever you’ve been doing for {late} was way more important than “{task}”.','You and “{task}” should talk. You’ve been avoiding each other for {late}.'],
-  ['“{task}” is {late} late. Should I get it a birthday cake?','{late}. “{task}” is basically furniture now.','Do “{task}” or delete it. It’s been {late}. I won’t tell anyone.','{late} on “{task}”. At this point I’m just impressed.','Remember “{task}”? No? It’s been {late}, so I don’t blame you.']],
- [['«{task}» передаёт привет. Ждёт уже {late}.','Я не давлю, но с «{task}» ты тянешь уже {late}. Ладно, давлю.','«{task}»: это план или просто мечта? Уже {late} гадаю.'],
-  ['Уже {late} без «{task}». Смело. Посмотрим, чем кончится.','Уверен, за {late} нашлись дела поважнее, чем «{task}».','Вам с «{task}» надо поговорить. Вы друг друга избегаете уже {late}.'],
-  ['«{task}» ждёт уже {late}. Торт заказывать?','Уже {late}. На «{task}» скоро можно будет куртки вешать.','Сделай «{task}» или удали. Уже {late}, я никому не скажу.','«{task}», уже {late}. Я даже не злюсь, мне просто интересно, чем всё закончится.','Помнишь такое: «{task}»? Нет? Ну да, уже {late} прошло.']]],
-polite:[
- [['Just a small note: “{task}” was due {late} ago.','Whenever you have a moment, “{task}” is waiting. It’s {late} past due.'],['“{task}” is {late} overdue. Shall we get it out of the way?','I don’t mean to press, but “{task}” has been waiting for {late}.'],['“{task}” has been waiting for {late}. Perhaps a new date, or let it go?','It has been {late} since “{task}” was due. Might today be the day?','Forgive me for bringing up “{task}” again. It’s {late} overdue.']],
- [['Позвольте напомнить: «{task}» ждёт уже {late}.','Когда будет минутка, вернитесь, пожалуйста, к «{task}». Прошло уже {late}.'],['«{task}» ждёт уже {late}. Может быть, разберёмся с этим сейчас?','Не хочу торопить, но «{task}» ждёт уже {late}.'],['«{task}» ждёт уже {late}. Назначим новый срок или отпустим?','Простите, что снова об этом: «{task}» ждёт уже {late}.','Прошло уже {late}. Может быть, сегодня получится заняться этим: «{task}»?']]]
+ savage:[
+  [
+   ["Oi. “{task}”. You said you’d do it, and that was {late} ago.","So are we doing “{task}”, or just pretending it doesn’t exist? {late} now.","“{task}” is still sitting there. {late}. It’s not gonna bite, just fucking do it.","I’m not mad. Okay, I’m a little mad. “{task}” was due {late} ago.","Put the phone down. Wait, read this first: “{task}”, {late} late. Okay, now put it down and go.","Hey, quick one. “{task}”. You’re {late} late and you know it.","“{task}” was supposed to be done {late} ago. What happened, did it run away?","Come on, “{task}”. It’s {late} late. Do it now and I’ll shut up.","You forgot “{task}”, didn’t you. {late} ago. Yeah, thought so."],
+   ["“{task}” is {late} late. What the hell have you been doing all day? Don’t answer, I know.","Dude. “{task}”. {late}. You lazy fuck, you’ve spent more time dodging it than it takes.","Every time I look, “{task}” still isn’t done. {late} now. You’re killing me here.","Remember saying you’d do “{task}”? Yeah, {late} ago. I remember. I wish I didn’t.","Get your ass up. “{task}”. It’s been {late} and I’m running out of nice ways to say it.","{late}. All you had to do was “{task}”. One damn thing.","Whatever you’re doing right now, it’s not “{task}”. And it should’ve been, {late} ago.","“{task}”, {late} late. Seriously, what’s the holdup? Move it.","Oh good, you’re on your phone. So you’ve got time for “{task}”. It’s only been {late}, shithead."],
+   ["“{task}”. {late}. That’s not late anymore, that’s a fucking lifestyle.","It’s been {late}. Either do “{task}” or delete it and admit you were never going to.","{late} of “I’ll do it later”. Guess what, it’s later. “{task}”. Now, for fuck’s sake.","I’ve been on your ass about “{task}” for {late}. I’m an app, I can do this forever. Can you?","Be honest, are you ever doing “{task}”? Because {late} says hell no.","{late}. I’ve seen glaciers move faster than you on “{task}”.","Okay, {late} is just embarrassing. Do “{task}” today and we never speak of it again.","“{task}” again. Yes, again. {late}. I’m as sick of this as you are, so fucking end it.","Ten minutes. Give “{task}” ten goddamn minutes. It’s been {late}, you can spare ten minutes."]],
+  [
+   ["Эй, алло. {task}. Уже {late} как надо было, блядь.","{task}. Я это для кого записывал, долбоёб? Уже {late} прошло.","Ну и где? {task}. Должно было быть готово ещё {late} назад.","Слышь, ты кое-что [забыл|забыла]. {task}, уже {late} прошло."],
+   ["{task}. Уже {late}. Ты там [живой|живая] вообще?","Блядь, ну уже {late} прошло. {task}. Сколько можно-то?","Жопу [поднял|подняла] и вперёд. {task}, уже {late} висит.","Чё ты там листаешь, блядь? {task}. Уже {late} тебя ждёт.","Охуеть можно. {task}. Прошло {late}, сделано нихуя."],
+   ["Ты долбоёб? Без обид, просто уточняю. {task}. Уже {late}.","{task}. Уже {late}, блядь. Это уже не просрочка, это образ жизни.","Или делай, или удаляй нахуй. {task}, уже {late} глаза мозолит.","Опять {do}. Да, блядь, опять. Уже {late}. Я сам заебался напоминать.","Соберись, тряпка. {task}. Уже {late} тянешь, ёбаный стыд."]],
+  [
+   ["Эй, долбоёб. Ты [собирался|собиралась] {do}. Уже {late} прошло.","Алло, блядь. А {do} кто должен, я, что ли? Уже {late} жду.","Ну и чё сидим? Надо было {do} ещё {late} назад.","Телефон положи. Хотя нет, сначала дочитай: тебе надо {do}. Уже {late} просрочки. Всё, теперь клади.","Слышь, а ты случайно не [забыл|забыла] {do}? А то уже {late} прошло.","Ты же [сам сказал|сама сказала], что надо {do}. Ну и? Уже {late} прошло, блядь.","Давай уже, а. Надо {do}, а ты {late} сопли жуёшь."],
+   ["Ты, блядь, серьёзно? Уже {late} не можешь {do}?","Так, жопу [поднял|подняла] и [пошёл|пошла] {do}. Уже {late}, блядь.","Знаешь, сколько нужно времени, чтобы {do}? Явно меньше, чем {late}. А ты всё тянешь, жопа ленивая.","Ну ёб твою мать. {late} прошло, а ты так и не [собрался|собралась] {do}.","Чё ты там листаешь, блядь? Тебе ещё {do}. И надо было {late} назад.","Охуеть, уже {late}. А всего-то и надо было {do}.","Мне-то похуй, я программа. Это тебе надо {do}, и надо было ещё {late} назад.","Хватит страдать хуйнёй. Тебе надо {do}, уже {late} просрочки.","Сука, ну как так-то? Надо было {do}. Прошло {late}. Сделано нихуя."],
+   ["Ты долбоёб? Без обид, просто уточняю. Уже {late} не можешь {do}.","Слушай, ну это пиздец какой-то. Надо было {do}, прошло {late}. Или делай, или удаляй нахуй, чтоб глаза не мозолило.","«Завтра точно сделаю», ага, блядь. Уже {late} это слышу. Когда ты собираешься {do}?","За {late} можно было {do} раз двести. Я, блядь, посчитал.","Соберись, тряпка. Тебе надо {do}, а ты уже {late} тянешь. Ёбаный стыд.","Я понял, ты просто ждёшь, пока я заебусь напоминать. Не дождёшься. Надо {do}, уже {late} прошло.","Всё, харе. Убираешь телефон и начинаешь. Надо {do}, и так уже {late} проебали.","Мне уже самому стыдно тебе напоминать. Надо было {do} ещё {late} назад, блядь."]]],
+ sassy:[
+  [
+   ["“{task}” says hi. It’s been waiting {late}.","“{task}” was due {late} ago. No pressure. Okay, some pressure.","Quick question: is “{task}” a plan or more of a dream? {late} late."],
+   ["{late} late on “{task}”. Brave. Let’s see how that works out.","I’m sure whatever you’ve been doing for {late} was way more important than “{task}”.","You and “{task}” should talk. You’ve been avoiding each other for {late}."],
+   ["“{task}” is {late} late. Should I get it a birthday cake?","{late}. “{task}” is basically furniture now.","Do “{task}” or delete it. It’s been {late}. I won’t tell anyone.","{late} on “{task}”. At this point I’m just impressed.","Remember “{task}”? No? It’s been {late}, so I don’t blame you."]],
+  [
+   ["{task}. Просто говорю вслух. Уже {late} прошло.","Кое-что по тебе скучает. {task}, уже {late}."],
+   ["{task}. Уже {late}. Сделаю вид, что не заметил. Но ненадолго.","Уверен, были дела поважнее. И всё же: {do}, ещё {late} назад."],
+   ["{task}. Уже {late}. Это теперь часть интерьера?","Уже {late}. Сделай или удали, я никому не скажу. {task}."]],
+  [
+   ["Напомни, кто хотел {do}? А то уже {late} прошло, я начинаю сомневаться.","Я не давлю. Просто кому-то надо было {do} ещё {late} назад.","Тук-тук. Ты вроде [собирался|собиралась] {do}. Уже {late} как."],
+   ["Уже {late} не можешь {do}. Уважаю упорство.","Интересно, что оказалось важнее, чем {do}. Уже {late} прошло. Сериал хоть хороший?","Ты уже {late} собираешься {do}. Я в тебя верю. Но всё меньше."],
+   ["Уже {late} собираешься {do}. Торт на годовщину заказывать?","{late} прошло. За это время можно было {do} и успеть об этом забыть.","Может, просто удалим? Никто не узнает, что ты [собирался|собиралась] {do}. Уже {late}, я устал ждать.","Каждый раз говорю, что надо {do}, и каждый раз тишина. Уже {late} так живём."]]],
+ polite:[
+  [
+   ["Just a small note: “{task}” was due {late} ago.","Whenever you have a moment, “{task}” is waiting. It’s {late} past due."],
+   ["“{task}” is {late} overdue. Shall we get it out of the way?","I don’t mean to press, but “{task}” has been waiting for {late}."],
+   ["“{task}” has been waiting for {late}. Perhaps a new date, or let it go?","It has been {late} since “{task}” was due. Might today be the day?","Forgive me for bringing up “{task}” again. It’s {late} overdue."]],
+  [
+   ["Позвольте напомнить: {do}. Прошло уже {late}."],
+   ["Не хочу быть назойливым, но {do} ждёт вас уже {late}.","{task}. Прошло уже {late}. Займёмся сейчас?"],
+   ["{task}. Прошло уже {late}. Перенести на другой день?","Простите, что снова об этом: {do}. Прошло уже {late}."]],
+  [
+   ["Прошу прощения, вы собирались {do}. Прошло уже {late}.","Позвольте напомнить: вам нужно было {do} ещё {late} назад."],
+   ["Не хочу быть назойливым, но вам нужно {do}. Прошло уже {late}.","Прошло уже {late}. Может быть, сейчас подходящий момент, чтобы {do}?"],
+   ["Вы уже {late} собираетесь {do}. Перенести на другой день?","Простите, что снова об этом. Вам нужно {do}, прошло уже {late}.","Если {do} уже не нужно, просто удалите, и я перестану напоминать. Прошло {late}."]]]
 };
 
-/* What the built-in chat says, per personality: [English lines, Russian lines]. {w} is ", tomorrow at 10:00" or nothing. */
+/* What Midas says out loud when a reminder is due, in the same order. */
+const REMIND={
+ savage:[["Hey. {x}. Now, before you forget again.","Time’s up, lazy. {x}.","Yo. {x}. Don’t make me say it twice."],["Эй. {x}. Время пришло, погнали.","Так, {y}. Не тупи, уже пора."],["Эй, пора {do}. Давай, не тупи.","Так, время {do}. Жопу [поднял|подняла], погнали.","Слышь, тебе надо {do}. Сейчас, а не потом."]],
+ sassy:[["Surprise. {x}.","You asked me to remind you, so: {x}."],["Сюрприз. {x}."],["Сюрприз: пора {do}.","Ты [просил|просила] напомнить. Напоминаю: пора {do}."]],
+ polite:[["A gentle reminder: {x}."],["Напоминаю: {y}."],["Напоминаю, вам пора {do}."]]
+};
+
+/* What the built-in chat says, per personality. {x} is the item, {y} the same inside a sentence, {w} is ", tomorrow at 10:00" or nothing. */
 const SAY={
-savage:{
- added:[['Got it: “{x}”{w}. Now actually do it.','“{x}”{w}. Written down, so no excuses.','Added “{x}”{w}. Don’t make me come after you.'],['Есть: «{x}»{w}. Теперь, блин, ещё и сделай.','«{x}»{w}. Всё, отмазки кончились.','Добавил «{x}»{w}. Только попробуй забить.']],
- reminder:[['Okay, I’ll bug you: “{x}”{w}.','“{x}”{w}. I’ll remind you. Ignore it and I’ll remind you louder.'],['Ок, напомню: «{x}»{w}.','«{x}»{w}. Напомню. А забьёшь, напомню ещё раз, но уже матом.']],
- event:[['It’s in: “{x}”{w}. Be on time for once.'],['Внёс: «{x}»{w}. И давай хоть раз без опозданий.']],
- done:[['Holy shit, you did it. “{x}” is done.','“{x}”, done. See? Nobody died.','Look at you. “{x}” is off the list.'],['Охренеть, свершилось. «{x}» готово.','«{x}» готово. Видишь, никто не умер.','Можешь же, когда захочешь. «{x}» вычёркиваю.']],
- deleted:[['“{x}” is gone. We’ll say it never happened.'],['«{x}» удалил. Сделаем вид, что ничего не было.']],
- moved:[['Moved: “{x}”{w}. Running from it again, huh?'],['Перенёс: «{x}»{w}. Опять бегаем от проблем?']],
- habit:[['New habit: “{x}”. Every day, not “when I feel like it”.'],['Новая привычка: «{x}». Каждый день, а не «когда будет настроение».']],
- logged:[['“{x}”, checked. {n}. Don’t screw up the streak.'],['«{x}», отметил. {n}. Смотри не просри серию.']],
- focus:[['{n} on the clock. Phone down, get to work.'],['Засёк {n}. Телефон в сторону, погнали.']],
- noted:[['Got it. I’ll remember that.'],['Запомнил.']],
- hello:[['Yo. What are we doing today?','Hey. What did you forget this time?'],['Здорово. Что делаем?','О, какие люди. Рассказывай, что там у тебя.']],
- thanks:[['Yeah, yeah. Go do your stuff.','Anytime. It’s literally all I do.'],['Да не за что. Иди делай дела.','Обращайся, мне всё равно больше нечем заняться.']],
- insult:[['Love you too. Now do your damn tasks.','Ouch. Your list still isn’t getting shorter, though.'],['И тебе не хворать. Дела-то кто делать будет?','Я тебя тоже люблю. Что там дальше по списку?','От такого слышу. Список сам себя не сделает.']],
- how:[['Better than your to-do list.'],['Получше, чем твой список дел.']],
- clear:[['Nothing on the list. Enjoy it while it lasts.'],['Пусто. Отдыхай, пока дают.']],
- noroast:[['Nothing to yell about. Everything’s done. Who are you and what did you do with my user?'],['Даже наорать не за что, всё сделано. Подозрительно, блин.']],
- lost:[['No clue what to do with that. Want it on your list?'],['Хрен его знает, что с этим делать. Записать в дела?']]},
-sassy:{
- added:[['Added “{x}”{w}. I believe in you. Mostly.','“{x}”{w}. Noted. The ball’s in your court.'],['Записал: «{x}»{w}. Верю в тебя. Почти.','«{x}»{w}. Есть. Мяч на твоей стороне.']],
- reminder:[['I’ll remind you: “{x}”{w}. Act surprised.'],['Напомню: «{x}»{w}. Можешь сделать удивлённое лицо.']],
- event:[['It’s in: “{x}”{w}. Try to look ready.'],['Внёс: «{x}»{w}. Сделай вид, что всё по плану.']],
- done:[['“{x}”, done. I’m almost proud.','Well, well. “{x}” is finished.'],['«{x}» готово. Я почти горжусь.','Ну надо же. «{x}» готово.']],
- deleted:[['“{x}” is gone. Problem solved, technically.'],['«{x}» удалил. Формально проблема решена.']],
- moved:[['Moved: “{x}”{w}. Future you says thanks.'],['Перенёс: «{x}»{w}. Пусть теперь об этом болит голова у тебя из будущего.']],
- habit:[['New habit: “{x}”. Day one of many, allegedly.'],['Новая привычка: «{x}». Первый день из многих. Якобы.']],
- logged:[['“{x}”, checked. {n}. Look at you.'],['«{x}», отметил. {n}. Красота.']],
- focus:[['{n}. Go. No peeking at your phone.'],['Засёк {n}. Поехали. И не подглядывай в телефон.']],
- noted:[['Filed away. I forget nothing.'],['Запомнил. Я ничего не забываю.']],
- hello:[['Oh, hi. Here to work or just visiting?'],['О, привет. Поработать или просто мимо?']],
- thanks:[['I know, I’m great.'],['Знаю, я прекрасен.']],insult:[['Charming. Shall we do a task now?'],['Очень мило. Может, теперь делами займёмся?']],how:[['Organized. You should try it.'],['Организованно. Рекомендую попробовать.']],
- clear:[['Nothing planned. Suspicious, but okay.'],['Планов нет. Подозрительно, но ладно.']],noroast:[['Nothing overdue. I had a whole speech ready.'],['Ничего не просрочено. А я такую речь приготовил.']],
- lost:[['That one went over my head. Put it on your list?'],['Это выше моего понимания. Записать в дела?']]},
-polite:{
- added:[['Noted: “{x}”{w}.'],['Записал: «{x}»{w}.']],reminder:[['I’ll remind you: “{x}”{w}.'],['Напомню: «{x}»{w}.']],event:[['It’s on your schedule: “{x}”{w}.'],['Внёс в расписание: «{x}»{w}.']],
- done:[['Well done. “{x}” is complete.'],['Отличная работа. «{x}» готово.']],deleted:[['Removed “{x}”.'],['Удалил: «{x}».']],moved:[['Moved: “{x}”{w}.'],['Перенёс: «{x}»{w}.']],
- habit:[['New habit: “{x}”. Good luck.'],['Новая привычка: «{x}». Удачи.']],logged:[['“{x}” is checked off. {n}.'],['«{x}», отметил. {n}.']],focus:[['{n} started. Good luck.'],['Засёк {n}. Удачной работы.']],noted:[['I’ll remember that.'],['Запомнил.']],
- hello:[['Hello. What can I do for you?'],['Здравствуйте. Чем помочь?']],thanks:[['You’re welcome.'],['Всегда пожалуйста.']],insult:[['I’m sorry you feel that way. How can I help?'],['Мне жаль, что так вышло. Чем помочь?']],how:[['Very well, thank you. And you?'],['Всё хорошо, спасибо. А у вас?']],
- clear:[['Nothing is planned.'],['Ничего не запланировано.']],noroast:[['Nothing is overdue. Excellent work.'],['Ничего не просрочено. Отличная работа.']],lost:[['I’m not sure what you’d like. Shall I add it to your list?'],['Не совсем понял. Записать это в дела?']]}
+ savage:{
+  added:[["Got it: “{x}”{w}. Now actually do it.","“{x}”{w}. Written down, so no excuses.","Added “{x}”{w}. Don’t make me come after you."],["Записал: {y}{w}. Попробуй только забить, блядь.","Ок, {y}{w}. Посмотрим, насколько тебя хватит.","Есть: {y}{w}. Всё, теперь не отвертишься."]],
+  reminder:[["Okay, I’ll bug you: “{x}”{w}.","“{x}”{w}. I’ll remind you. Ignore it and I’ll remind you louder."],["Ок, напомню: {y}{w}.","Напомню: {y}{w}. Забьёшь, буду орать матом."]],
+  event:[["It’s in: “{x}”{w}. Be on time for once."],["Вписал: {y}{w}. Давай хоть раз без опозданий, а?","Есть: {y}{w}. Только не проспи, блядь."]],
+  done:[["Holy shit, you did it. “{x}” is done.","“{x}”, done. See? Nobody died.","Look at you. “{x}” is off the list."],["Да ладно, [сделал|сделала]? Охуеть. Вычёркиваю: {y}.","Готово: {y}. Можешь же, блядь, когда захочешь.","Вычеркнул: {y}. [Красавчик|Красотка], честно, не ожидал."]],
+  deleted:[["“{x}” is gone. We’ll say it never happened."],["Удалил: {y}. Ну и хуй с ним.","Удалил: {y}. Сделаем вид, что ничего и не было."]],
+  moved:[["Moved: “{x}”{w}. Running from it again, huh?"],["Перенёс: {y}{w}. Опять завтраками кормишь?","Ок, {y}{w}. В этот раз точно, да? Ага, блядь."]],
+  habit:[["New habit: “{x}”. Every day, not “when I feel like it”."],["Новая привычка: {y}. Каждый день, блядь, а не под настроение."]],
+  logged:[["“{x}”, checked. {n}. Don’t screw up the streak."],["Отметил: {y}. {n}. Смотри не проеби серию."]],
+  focus:[["{n} on the clock. Phone down, get to work."],["Погнали, {n}. Телефон [убрал|убрала], я слежу."]],
+  noted:[["Got it. I’ll remember that."],["Ок, запомнил.","Понял, запомнил."]],
+  hello:[["Yo. What are we doing today?","Hey. What did you forget this time?"],["Здарова. Ну чё, работаем или опять хуйнёй страдаем?","О, [явился|явилась]. Рассказывай, чё там у тебя."]],
+  thanks:[["Yeah, yeah. Go do your stuff.","Anytime. It’s literally all I do."],["Да не за что. Иди работай.","Обращайся, чё."]],
+  insult:[["Love you too. Now do your damn tasks.","Ouch. Your list still isn’t getting shorter, though."],["От долбоёба слышу. Чё там у нас по списку?","[Сам такой|Сама такая]. Дела-то кто делать будет?","И тебе того же. Список сам себя не сделает, блядь."]],
+  how:[["Better than your to-do list."],["Да заебись. Получше, чем у тебя с делами.","Норм. Это у тебя там всё горит, а не у меня."]],
+  clear:[["Nothing on the list. Enjoy it while it lasts."],["Пусто. Отдыхай, пока дают.","Ничего нет. Я сам в шоке."]],
+  noroast:[["Nothing to yell about. Everything’s done. Who are you and what did you do with my user?"],["А не за что орать, всё сделано. Подозрительно, блядь."]],
+  lost:[["No clue what to do with that. Want it on your list?"],["Чё? Нихуя не понял. Записать это в дела?","Бля, вот тут я пас. Может, просто в дела записать?"]],
+  voice:[["So I can talk now. Bad news for you, you lazy fuck.","Good evening. You’ve got shit to do, and I’ve got all night."],["Ну всё, теперь я ещё и разговариваю. Тебе пиздец.","Раз, раз. Слышно? Отлично. Тогда иди работай, блядь."]],
+  quiet:[["Fine, I’ll shut up."],["Ладно, заткнулся."]]},
+ sassy:{
+  added:[["Added “{x}”{w}. I believe in you. Mostly.","“{x}”{w}. Noted. The ball’s in your court."],["Записал: {y}{w}. Верю в тебя. Почти.","Есть: {y}{w}. Дальше сам[|а]."]],
+  reminder:[["I’ll remind you: “{x}”{w}. Act surprised."],["Напомню: {y}{w}. Можешь сделать удивлённое лицо."]],
+  event:[["It’s in: “{x}”{w}. Try to look ready."],["Вписал: {y}{w}. Сделай вид, что всё идёт по плану."]],
+  done:[["“{x}”, done. I’m almost proud.","Well, well. “{x}” is finished."],["Готово: {y}. Я почти горжусь.","Ну надо же. Вычёркиваю: {y}."]],
+  deleted:[["“{x}” is gone. Problem solved, technically."],["Удалил: {y}. Нет дела, нет проблемы."]],
+  moved:[["Moved: “{x}”{w}. Future you says thanks."],["Перенёс: {y}{w}. Будущий ты скажет спасибо."]],
+  habit:[["New habit: “{x}”. Day one of many, allegedly."],["Новая привычка: {y}. Посмотрим, доживёт ли до пятницы."]],
+  logged:[["“{x}”, checked. {n}. Look at you."],["Отметил: {y}. {n}. Красота."]],
+  focus:[["{n}. Go. No peeking at your phone."],["Засёк {n}. И не подглядывай в телефон."]],
+  noted:[["Filed away. I forget nothing."],["Запомнил. Я вообще ничего не забываю, в отличие от некоторых."]],
+  hello:[["Oh, hi. Here to work or just visiting?"],["О, привет. Поработать или просто мимо [проходил|проходила]?"]],
+  thanks:[["I know, I’m great."],["Знаю, я прелесть."]],
+  insult:[["Charming. Shall we do a task now?"],["Как мило. Может, теперь делами займёмся?"]],
+  how:[["Organized. You should try it."],["Всё по плану. Попробуй как-нибудь, тебе понравится."]],
+  clear:[["Nothing planned. Suspicious, but okay."],["Планов нет. Подозрительно, но ладно."]],
+  noroast:[["Nothing overdue. I had a whole speech ready."],["Ничего не просрочено. А я такую речь приготовил."]],
+  lost:[["That one went over my head. Put it on your list?"],["Это выше моего понимания. Записать в дела?"]],
+  voice:[["I can talk now. You’ll miss the silence."],["Теперь я ещё и разговариваю. Скоро будешь скучать по тишине."]],
+  quiet:[["Silence it is."],["Молчу, молчу."]]},
+ polite:{
+  added:[["Noted: “{x}”{w}."],["Записал: {y}{w}."]],
+  reminder:[["I’ll remind you: “{x}”{w}."],["Напомню: {y}{w}."]],
+  event:[["It’s on your schedule: “{x}”{w}."],["Внёс в расписание: {y}{w}."]],
+  done:[["Well done. “{x}” is complete."],["Отлично, отмечаю: {y}."]],
+  deleted:[["Removed “{x}”."],["Удалил: {y}."]],
+  moved:[["Moved: “{x}”{w}."],["Перенёс: {y}{w}."]],
+  habit:[["New habit: “{x}”. Good luck."],["Новая привычка: {y}. Удачи."]],
+  logged:[["“{x}” is checked off. {n}."],["Отметил: {y}. {n}."]],
+  focus:[["{n} started. Good luck."],["Засёк {n}. Не буду мешать."]],
+  noted:[["I’ll remember that."],["Запомнил."]],
+  hello:[["Hello. What can I do for you?"],["Здравствуйте. Чем могу помочь?"]],
+  thanks:[["You’re welcome."],["Всегда пожалуйста."]],
+  insult:[["I’m sorry you feel that way. How can I help?"],["Жаль, что вы так считаете. Чем могу помочь?"]],
+  how:[["Very well, thank you. And you?"],["Всё хорошо, спасибо, что спросили. А у вас?"]],
+  clear:[["Nothing is planned."],["На это время ничего не запланировано."]],
+  noroast:[["Nothing is overdue. Excellent work."],["Ничего не просрочено. Отличная работа."]],
+  lost:[["I’m not sure what you’d like. Shall I add it to your list?"],["Боюсь, я не понял. Записать это в дела?"]],
+  voice:[["Good day. I’ll be speaking to you from now on."],["Добрый день. Теперь я буду говорить с вами вслух."]],
+  quiet:[["I’ll be silent."],["Хорошо, буду писать молча."]]}
 };
 const SAID={
- who:['I’m Midas. I keep track of your day and give you hell when you slack off. I’m not a big AI, so talk to me about plans, not the meaning of life.','Я Мидас. Слежу за твоими делами и ругаюсь, когда ты на них забиваешь. Я не нейросеть, так что со мной лучше про планы, а не про смысл жизни.'],
- help:['Just write it like you’d tell a friend:\n- Call mom tomorrow at 6\n- Remind me in 20 minutes to check the oven\n- Meeting on Friday from 3 to 4\n- Done with the bank\n- Move the dentist to Monday\n- Delete gym\n- What’s on tomorrow?\n- Plan my day\n- Focus 25 minutes\n- Drink water every day\n- Remember that I hate mornings','Пиши как другу:\n- Завтра в 6 вечера позвонить маме\n- Напомни через 20 минут проверить духовку\n- Встреча в пятницу с 15 до 16\n- Банк готово\n- Перенеси стоматолога на понедельник\n- Удали спортзал\n- Что у меня завтра?\n- Раскидай мой день\n- Фокус 25 минут\n- Пить воду каждый день\n- Запомни, что утром меня лучше не трогать'],
- nofind:['I can’t find “{x}” on your list.','Не нашёл в списке «{x}».'],which:['Which one?','Что именно?'],whatx:['What exactly?','А что именно?'],whenx:['When? For example: “{x} tomorrow at 10”.','Когда? Например: «{x} завтра в 10».'],
- on:['{d}:','{d}:'],lateH:['Overdue:','Просрочено:'],start:['Start with “{x}”.','Начни с «{x}».'],startLate:['Start with “{x}”. It’s been {late}.','Начни с «{x}». Ждёт уже {late}.'],
- nextEv:['“{x}” is at {t}.','В {t} у тебя «{x}».'],planned:['Here’s the plan for {d}:','План на {d}:'],planNo:['Nothing to fit in. Add some tasks for {d} first.','Раскидывать нечего. Сначала добавь дел на {d}.'],planFull:['There’s no free time left for: {x}.','Не влезло: {x}.'],planMore:['I kept breaks in. If it doesn’t suit you, move things around.','Перерывы оставил. Если что не так, двигай.'],
- habitTime:['I can’t do repeating reminders at a set time yet, so tick it off in Habits.','Напоминать каждый день в одно и то же время я пока не умею, так что отмечай в привычках.'],mem:['Here’s what I remember:','Вот что я помню:'],memNo:['Nothing yet. Say “remember that…”.','Пока ничего. Скажи «запомни, что…».'],theme:['Done. Better?','Готово. Так лучше?'],now:['It’s {t}, {d}.','Сейчас {t}, {d}.'],
- project:['New project: “{x}”.','Новый проект: «{x}».'],addIt:['Add it','Записать'],say:['add ','добавь '],sayDel:['delete ','удали '],sayDone:['done ','готово '],helpB:['What can you do?','Что ты умеешь?']
+ who:["I’m Midas. I keep track of your day and give you hell when you slack off. I’m not a big AI, so talk to me about plans, not the meaning of life.","Я Мидас. Слежу за твоими делами и ругаюсь, когда ты на них забиваешь. Я не нейросеть, так что про планы со мной можно, а про смысл жизни лучше с кем-нибудь другим."],
+ help:["Just write it like you’d tell a friend:\n- Call mom tomorrow at 6\n- Remind me in 20 minutes to check the oven\n- Meeting on Friday from 3 to 4\n- Done with the bank\n- Move the dentist to Monday\n- Delete gym\n- What’s on tomorrow?\n- Plan my day\n- Focus 25 minutes\n- Drink water every day\n- Remember that I hate mornings\n- Butler voice","Пиши как есть, я пойму:\n- Завтра в 6 вечера позвонить маме\n- Напомни через 20 минут проверить духовку\n- Встреча в пятницу с 15 до 16\n- Банк готово\n- Перенеси стоматолога на понедельник\n- Удали спортзал\n- Что у меня завтра?\n- Раскидай мой день\n- Фокус 25 минут\n- Пить воду каждый день\n- Запомни, что утром меня лучше не трогать\n- Голос дворецкого"],
+ nofind:["I can’t find “{x}” on your list.","Нет у тебя в списке такого: {y}."],
+ which:["Which one?","Какое именно?"],
+ whatx:["What exactly?","Что именно?"],
+ whenx:["When? For example: “{x} tomorrow at 10”.","А когда? Напиши, например: {x} завтра в 10."],
+ on:["{d}:","{d}:"],
+ lateH:["Overdue:","Просрочено:"],
+ start:["Start with “{x}”.","Начни с этого: {y}."],
+ startLate:["Start with “{x}”. It’s been {late}.","Начни с этого: {y}. Висит уже {late}."],
+ nextEv:["“{x}” is at {t}.","А в {t} у тебя {y}."],
+ planned:["Here’s the plan for {d}:","План на {d}:"],
+ planNo:["Nothing to fit in. Add some tasks for {d} first.","Раскидывать нечего. Сначала накидай дел на {d}."],
+ planFull:["There’s no free time left for: {x}.","Не влезло: {x}."],
+ planMore:["I kept breaks in. If it doesn’t suit you, move things around.","Перерывы оставил. Не нравится, двигай."],
+ habitTime:["I can’t do repeating reminders at a set time yet, so tick it off in Habits.","Каждый день в одно и то же время я напоминать пока не умею, так что отмечай [сам|сама]."],
+ mem:["Here’s what I remember:","Вот что я помню:"],
+ memNo:["Nothing yet. Say “remember that…”.","Пока ничего. Скажи «запомни, что…»."],
+ theme:["Done. Better?","Готово. Так лучше?"],
+ now:["It’s {t}, {d}.","Сейчас {t}, {d}."],
+ project:["New project: “{x}”.","Новый проект: «{x}»."],
+ addIt:["Add it","Записать"],
+ say:["add ","добавь "],
+ sayDel:["delete ","удали "],
+ sayDone:["done ","готово "],
+ helpB:["What can you do?","Что ты умеешь?"]
 };
+
+/* The four voices. They are characters of our own, made from the voices a device has (or Gemini's) plus sound effects:
+   nobody's real voice is copied. Shared by the app and the website.
+   dev: pitch and speed for a browser's or phone's voice. pc: the same for Windows, Mac and Linux voices, which go through fx.
+   gem: a Gemini voice and how it should act. cl: a voice on claude.ai and its speed. */
+const VOICES={
+ butler:{male:true,dev:[.88,.96],pc:[.9,.98],fx:'room',gem:['Charon','calm, dry, quietly amused and impeccably polite, like an old family butler'],cl:['rounded',.95]},
+ overlord:{male:true,dev:[.4,.84],pc:[.72,1.16],fx:'metal',shift:.86,gem:['Algenib','slow, low and quietly menacing, with amused contempt, like an all-powerful machine'],gshift:.92,cl:['glassy',.8]},
+ buddy:{male:true,dev:[1,1.12],pc:[1.04,1.12],gem:['Zubenelgenubi','casual and quick, joking around with a close friend'],cl:['buttery',1.1]},
+ bestie:{male:false,dev:[1.06,1.06],pc:[1.04,1.06],gem:['Aoede','playful and a little sarcastic, talking to a close friend'],cl:['airy',1.05]}};
+const speechLang=s=>/[а-яё]/i.test(s)?'ru':'en';
+// Takes out what only makes sense on screen.
+const forSpeech=s=>{const r=speechLang(s)==='ru';return String(s).replace(/[*_#`>«»“”"]/g,'').replace(/(\d\d:\d\d)\s*[–-]\s*(\d\d:\d\d)/g,r?'с $1 до $2,':'$1 to $2,').replace(/^\s*-\s+/gm,'').replace(/([^.!?:,\s])\s*\n+/g,'$1.\n').replace(/\s+/g,' ').trim().slice(0,1900)};
+const MAN=/\b(david|mark|george|ryan|guy|brian|andrew|christopher|eric|roger|steffan|thomas|daniel|alex|fred|oliver|arthur|james|tom|aaron|evan|nathan|pavel|dmitry|yuri|maxim)\b|павел|дмитрий|юрий|максим|\bmale\b|-x-(rud|ruf|gbb|gbd|rjs|iol|iom|tpd)\b/i,
+ WOMAN=/\b(zira|jenny|aria|michelle|ana|emma|ava|hazel|susan|libby|sonia|maisie|samantha|karen|moira|tessa|serena|kate|victoria|irina|svetlana|dariya|milena|katya)\b|ирина|светлана|милена|\bfemale\b|google (us english|русский)/i;
+/* The best of a browser's voices: right language, then man or woman, then a natural-sounding one. With local, only voices that work
+   on the device itself, because the others send the text to their maker. */
+function pickVoice(list,lang,name,local){const v=VOICES[name]||VOICES.butler,want=lang==='ru'?'ru-RU':name==='butler'?'en-GB':'en-US';
+ const score=x=>{const m=MAN.test(x.name),w=WOMAN.test(x.name);return((v.male?m&&!w:w)?8:m||w?0:3)+(x.lang.replace('_','-')===want?3:0)+(/natural|neural|premium|enhanced|siri/i.test(x.name)?4:0)+(/google/i.test(x.name)?1:0)};
+ return list.filter(x=>x.lang.slice(0,2).toLowerCase()===lang&&(!local||x.localService)).sort((a,b)=>score(b)-score(a))[0]||null}
+
+/* ---------- sound effects ---------- */
+function echo(ctx,sec,dark){const n=Math.ceil(ctx.sampleRate*sec),b=ctx.createBuffer(2,n,ctx.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);let y=0;for(let i=0;i<n;i++){y+=((Math.random()*2-1)-y)*dark;d[i]=y*Math.pow(1-i/n,3)}}const k=ctx.createConvolver();k.buffer=b;return k}
+/* Wires a voice through its effects and returns what to start: {src, length in seconds}. Works on a live or an offline context. */
+function voiceSound(ctx,buf,name,shift=1){const v=VOICES[name]||VOICES.butler,src=ctx.createBufferSource();src.buffer=buf;src.playbackRate.value=shift;
+ const G=g=>{const n=ctx.createGain();n.gain.value=g;return n},F=(type,f,gain=0,q=.8)=>{const n=ctx.createBiquadFilter();n.type=type;n.frequency.value=f;n.gain.value=gain;n.Q.value=q;return n};
+ let sum=0,top=1e-4;const d=buf.getChannelData(0);for(let i=0;i<d.length;i+=4){sum+=d[i]*d[i];top=Math.max(top,Math.abs(d[i]))}const level=G(Math.min(.12/Math.max(1e-4,Math.sqrt(sum/(d.length/4))),.9/top,6));
+ const end=ctx.createDynamicsCompressor();end.threshold.value=-14;end.ratio.value=5;end.attack.value=.004;end.release.value=.16;end.connect(ctx.destination);src.connect(level);let tail=.05;
+ if(v.fx==='metal'){tail=1.2;const mix=G(1),hp=F('highpass',40);level.connect(hp);hp.connect(G(.75)).connect(mix);
+  const ring=G(0),osc=ctx.createOscillator();osc.frequency.value=47;osc.connect(G(.2)).connect(ring.gain);osc.start();hp.connect(ring).connect(mix); // a low buzz, the machine in the voice
+  const pipe=ctx.createDelay(.1),back=G(.35);pipe.delayTime.value=.0087;hp.connect(pipe);pipe.connect(back).connect(pipe);pipe.connect(G(.14)).connect(mix); // a metal tube
+  const twin=ctx.createDelay(.1),lfo=ctx.createOscillator();twin.delayTime.value=.021;lfo.frequency.value=.35;lfo.connect(G(.0028)).connect(twin.delayTime);lfo.start();hp.connect(twin).connect(G(.18)).connect(mix); // a second voice close behind
+  const grit=ctx.createWaveShaper(),c=new Float32Array(1025);for(let i=0;i<1025;i++){const x=i/512-1;c[i]=Math.tanh(1.5*x)/Math.tanh(1.5)}grit.curve=c;
+  const body=F('lowshelf',170,6),bite=F('peaking',2500,3.5);mix.connect(body).connect(bite).connect(grit);const down=G(.62);down.connect(end);grit.connect(down);grit.connect(echo(ctx,1.6,.22)).connect(G(.2)).connect(down)}
+ else if(v.fx==='room'){tail=.4;const hp=F('highpass',75),air=F('peaking',3400,3);level.connect(hp).connect(air);air.connect(G(.95)).connect(end);air.connect(echo(ctx,.45,.5)).connect(G(.22)).connect(end)}
+ else level.connect(end);
+ return{src,length:buf.duration/shift+tail}}
 
 const W={
 nLooks:['Looks','Темы'],nWhat:['Versions','Версии'],nGet:['Download','Скачать'],
 h1:['Get your shit together.','Соберись, тряпка.'],
-lead:['Midas keeps track of your day and reminds you on time. And when you blow something off, it gives you hell for it, like a friend who’s had enough.','Мидас держит в голове все твои дела и напоминает вовремя. А если забить, выскажет всё, что думает. По-дружески, но с матом.'],
-dl:['Download for {x}','Скачать для {x}'],dlPhone:['Put it on your iPhone','Поставить на iPhone'],open:['Try it in the browser','Попробовать в браузере'],free:['Free, for computers and phones. The one over there is live: tap around, type something to it.','Бесплатно, для компьютера и телефона. Мидас на картинке настоящий: нажимай, пиши ему что угодно.'],
-looksH:['Five looks','Пять тем'],looksP:['Pick one and the phone changes with it. The orb moves while Midas listens, thinks and talks.','Выбери любую, и телефон поменяется вместе с ней. Шар оживает, когда Мидас слушает, думает или говорит.'],
-scoldH:['Skip it and you’ll hear about it','Забьёшь на дело, и начнётся'],scoldP:['Half an hour late, and Midas is on your case. The longer you drag it out, the worse it gets. You decide how rude it can be, and it lets you sleep at night.','Полчаса просрочки, и Мидас уже стоит над душой. Чем дольше тянешь, тем злее он становится. Насколько ему можно хамить, решаешь ты. По ночам он молчит.'],
+lead:['Midas keeps track of your day and reminds you on time. And when you blow something off, it gives you hell for it, like a friend who’s had enough.','Мидас помнит все твои дела и вовремя о них напоминает. А если забьёшь, скажет всё, что о тебе думает. Матом, но любя.'],
+dl:['Download for {x}','Скачать для {x}'],dlPhone:['Put it on your iPhone','Поставить на iPhone'],open:['Try it in the browser','Попробовать в браузере'],free:['Free, for computers and phones.','Бесплатно, на компьютер и телефон.'],
+tryIt:['try it out','попробуй!'],step1:['1. Which Midas?','1. Какой Мидас?'],step2:['2. Where do you want {x}?','2. Куда ставим {x}?'],voiceH:['It talks, too. Pick a voice:','А ещё он говорит. Выбери голос:'],noV:['Your browser has no voice for this language. The apps do it better.','В твоём браузере нет голоса для этого языка. В приложении с этим лучше.'],
+looksH:['Five looks','Пять тем'],looksP:['Pick one and the phone changes with it. The orb moves while Midas listens, thinks and talks.','Выбери любую, телефон поменяется вместе с ней. А шар шевелится, пока Мидас слушает, думает и говорит.'],
+scoldH:['Skip it and you’ll hear about it','Только попробуй забить'],scoldP:['Half an hour late, and Midas is on your case. The longer you drag it out, the worse it gets. You decide how rude it can be, and it lets you sleep at night.','Опоздаешь на полчаса, и Мидас уже тут как тут. Чем дольше тянешь, тем сильнее он бесится. Мат можно выключить. Ночью он даёт поспать.'],
 t1:['Call the bank','Позвонить в банк'],t2:['Finish chapter 2','Дописать вторую главу'],t3:['Clean the kitchen','Убраться на кухне'],d1:['2 hours','2 часа'],d2:['5 hours','5 часов'],d3:['4 days','4 дня'],
-whatH:['Two versions. Same filthy mouth.','Версии две, характер один.'],
-simpleP:['For people who just want their day sorted.','Чтобы просто навести порядок в делах.'],simpleB:['Get Midas','Скачать Midas'],
-sweatP:['For sweats: the same Midas with a real AI inside.','Для задротов: тот же Мидас, но с настоящим ИИ внутри.'],sweatB:['Get Midas Sweat','Скачать Midas Sweat'],
-getH:['Download','Скачать'],simpleA:['Midas: no account, no keys, works without internet.','Midas: без регистрации, без ключей, работает без интернета.'],sweatA:['Midas Sweat: bring your own Claude, ChatGPT or Gemini key. Without one, it works like the regular Midas.','Midas Sweat: нужен свой ключ Claude, ChatGPT или Gemini. Без ключа работает как обычный Midas.'],
-file:['Download','Скачать'],web:['Open Midas','Открыть Midas'],yours:['This is what you’re on','Ты сейчас здесь'],
-kH:['What the AI costs','Сколько стоит ИИ'],kP:['Midas itself is free. The AI company charges you for what you actually use, through your own API key. A ChatGPT Plus, Gemini or Claude Pro subscription doesn’t cover it, but Gemini has a free tier. The key stays on your device and goes only to its own company. Get one here:','Сам Мидас бесплатный. За ответы платишь напрямую компании: сколько потратишь, столько и спишут. Подписки ChatGPT Plus, Gemini и Claude Pro тут не считаются, зато у Gemini есть бесплатный лимит. Ключ лежит только на твоём устройстве и уходит только своей компании. Взять его можно здесь:'],
+whatH:['Two versions. Same filthy mouth.','Версии две, язык один: поганый.'],
+simpleP:['For people who just want their day sorted.','Если надо просто разобраться с делами.'],simpleB:['Get Midas','Скачать Midas'],
+sweatP:['For sweats: the same Midas with a real AI inside.','Для задротов: тот же Мидас, только с настоящим ИИ внутри.'],sweatB:['Get Midas Sweat','Скачать Midas Sweat'],
+getH:['Download','Скачать'],simpleA:['Just works. No AI, no sign-up, no internet needed.','Просто работает. Без ИИ, без регистрации, без интернета.'],sweatA:['With Claude, ChatGPT or Gemini. You’ll need your own API key.','С Claude, ChatGPT или Gemini. Понадобится свой API-ключ.'],
+file:['Download {x}','Скачать {x}'],web:['Open {x}','Открыть {x}'],yours:['This is what you’re on','Ты сейчас отсюда'],
+kH:['What the AI costs','Сколько стоит ИИ'],kP:['Midas itself is free. The AI company charges you for what you actually use, through your own API key. A ChatGPT Plus, Gemini or Claude Pro subscription doesn’t cover it, but Gemini has a free tier, and it gives Midas much better voices too. The key stays on your device and goes only to its own company. Get one here:','Сам Мидас бесплатный. За ИИ платишь напрямую его компании: сколько потратишь, столько и спишут. Подписки ChatGPT Plus, Gemini и Claude Pro сюда не подходят, зато у Gemini есть бесплатный лимит, и голоса с ним намного лучше. Ключ хранится только у тебя на устройстве и отправляется только своей компании. Взять его можно здесь:'],
 by:['Made by Xajiyev Arslan and Abduroximov Otabek','Авторы: Хажиев Арслан, Абдурохимов Отабек'],
 foot:['An independent project. Not made or endorsed by Anthropic, OpenAI or Google.','Независимый проект. Anthropic, OpenAI и Google не имеют к нему отношения.'],src:['Source code','Исходный код']};
-const SIMPLE=[['Write or say it like you’d tell a friend: “call mom tomorrow at 6”.','Пиши или говори как есть: «завтра в 6 позвонить маме».'],['Sorts out your day, tells you what to do next, yells when you ask for it.','Раскидает день, подскажет, за что браться, и наорёт, если попросишь.'],['There’s no AI in it, so it gets plans and to-dos but won’t talk philosophy.','ИИ внутри нет: он поймёт всё про дела, но о смысле жизни не поговорит.'],['Nothing you write leaves your device.','Всё, что ты пишешь, остаётся на устройстве.']];
-const SWEAT=[['Claude, ChatGPT or Gemini. Connect one or all three and switch right in the chat.','Claude, ChatGPT или Gemini. Подключи любой или все сразу и переключайся прямо в чате.'],['Talk about anything. It sees your schedule and changes it for you.','Говори о чём угодно. Он видит твоё расписание и сам его меняет.'],['Makes up fresh insults instead of repeating itself.','Каждый раз ругается по-новому.'],['Any other model works too, if you know its name.','Можно вписать и любую другую модель, если знаешь её название.']];
+const SIMPLE=[['Write or say it like you’d tell a friend: “call mom tomorrow at 6”.','Пиши или говори по-человечески: «завтра в 6 позвонить маме».'],['Sorts out your day, tells you what to do next, yells when you ask for it.','Раскидает день, скажет, с чего начать, и наорёт, когда заслужишь.'],['There’s no AI in it, so it gets plans and to-dos but won’t talk philosophy.','ИИ внутри нет: про дела он всё поймёт, а вот о смысле жизни с ним не поговоришь.'],['Nothing you write leaves your device.','Всё, что ты пишешь, остаётся у тебя.']];
+const SWEAT=[['Claude, ChatGPT or Gemini. Connect one or all three and switch right in the chat.','Claude, ChatGPT или Gemini. Подключи хоть все три и переключайся прямо в чате.'],['Talk about anything. It sees your schedule and changes it for you.','Можно болтать о чём угодно. Расписание он видит и сам правит.'],['Makes up fresh insults instead of repeating itself.','Сам придумывает, как тебя обложить, и не повторяется.'],['Any other model works too, if you know its name.','Нужна другая модель? Впиши её название, и всё.']];
 const LIST=[
-[['English and Russian','Русский и английский'],['Mix them however you like, Midas gets both.','Можно вперемешку, Мидас поймёт.']],
-[['Plans around your life','Подстраивается под тебя'],['Fits your tasks between the things you can’t move and leaves room to breathe.','Расставляет дела между тем, что не подвинуть, и оставляет время выдохнуть.']],
-[['Lives by the clock','Сидит возле часов'],['On a computer Midas stays in the tray. Ctrl+Shift+Space brings it up from anywhere.','На компьютере Мидас прячется в трей. Ctrl+Shift+Space, и он на экране.']],
+[['English and Russian','Русский и английский'],['Mix them however you like, Midas gets both.','Пиши на любом, он поймёт.']],
+[['Plans around your life','Подстраивается под тебя'],['Fits your tasks between the things you can’t move and leaves room to breathe.','Распихивает дела между встречами и оставляет время выдохнуть.']],
+[['Lives by the clock','Сидит возле часов'],['On a computer Midas stays in the tray. Ctrl+Shift+Space brings it up from anywhere.','На компьютере Мидас висит в трее. Нажал Ctrl+Shift+Space, и он тут.']],
 [['Finds you on Android','Достанет и на Android'],['Reminders come through even when the app is closed.','Напоминания придут, даже если приложение закрыто.']],
-[['Voice on Android and in Chrome','Голос на Android и в Chrome'],['Tap the orb and talk. On a computer or iPhone, use your system’s dictation.','Нажми на шар и говори. На компьютере и iPhone выручит системная диктовка.']],
-[['Habits and focus','Привычки и фокус'],['Streaks for the small stuff, a timer for the big stuff.','Серии для мелочей, таймер для серьёзного.']]];
+[['Talks back','Говорит вслух'],['Answers, reminds and swears in four voices, from a polite butler to an evil robot.','Отвечает, напоминает и матерится четырьмя голосами: от вежливого дворецкого до злого робота.']],
+[['Hears you, too','И слышит тоже'],['On Android and in Chrome, tap the orb and talk. On a computer or iPhone, use your system’s dictation.','На Android и в Chrome нажми на шар и говори. На компьютере и iPhone выручит системная диктовка.']],
+[['Habits and focus','Привычки и фокус'],['Streaks for the small stuff, a timer for the big stuff.','Для мелочей счётчик дней подряд, для серьёзного таймер.']]];
 const REL='https://github.com/Arsik10/midas/releases/latest/download/';
 const OS={
 win:['Windows','Windows 10, 11','-Windows.exe',['Open the file and Midas installs itself. Windows will say it doesn’t know this app, because it isn’t signed with a paid certificate: click “More info”, then “Run anyway”.','Открой файл, и Мидас установится сам. Windows скажет, что не знает эту программу: у неё нет платной подписи. Нажми «Подробнее», потом «Выполнить в любом случае».']],
 mac:['Mac','Apple, Intel','-Mac.dmg',['Open the file and drag Midas into Applications. The first time, macOS won’t let it run: go to System Settings, Privacy & Security, and click “Open Anyway”.','Открой файл и перетащи Мидаса в «Программы». В первый раз macOS его не пустит: зайди в «Системные настройки», «Конфиденциальность и безопасность» и нажми «Всё равно открыть».']],
-linux:['Linux','AppImage, x64','-Linux.AppImage',['Make the file executable with <code>chmod +x</code> and run it. If nothing happens, install <code>libfuse2</code>.','Разреши запуск через <code>chmod +x</code> и открывай. Если не запускается, поставь <code>libfuse2</code>.']],
+linux:['Linux','AppImage, x64','-Linux.AppImage',['Make the file executable with <code>chmod +x</code> and run it. If nothing happens, install <code>libfuse2</code>. For the voice, install <code>espeak-ng</code>.','Разреши запуск через <code>chmod +x</code> и открывай. Если не запускается, поставь <code>libfuse2</code>. Для голоса нужен <code>espeak-ng</code>.']],
 android:['Android','8+','.apk',['Download the file and open it. If Android asks, let your browser install apps.','Скачай файл и открой. Если Android спросит, разреши браузеру устанавливать приложения.']],
 ios:['iPhone','iPad','',['It’s not in the App Store, so it goes in through Safari: open Midas there, tap Share, then “Add to Home Screen”. Reminders show up only while it’s open.','В App Store его нет, зато ставится через Safari: открой там Мидаса, нажми «Поделиться», потом «На экран „Домой“». Напоминания приходят, только пока он открыт.']]};
 const UA=navigator.userAgent,MY=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1)?'ios':/Android/.test(UA)?'android':/Windows/.test(UA)?'win':/Mac/.test(UA)?'mac':/Linux|X11/.test(UA)?'linux':'win';
-let ed='simple';const link=k=>k==='ios'?(ed==='sweat'?'sweat/':'app/'):REL+(ed==='sweat'?'Midas-Sweat':'Midas')+OS[k][2];
+const NAME={simple:'Midas',sweat:'Midas Sweat'};let ed='simple',who='butler';const link=k=>k==='ios'?(ed==='sweat'?'sweat/':'app/'):REL+(ed==='sweat'?'Midas-Sweat':'Midas')+OS[k][2];
 const SK={day:'radial-gradient(circle,#f2b632 44%,#fff 46%)',night:'radial-gradient(circle,#b4c0da 44%,#000 46%)',iron:'radial-gradient(circle,#f7c242 44%,#7d0f16 46%)',tron:'radial-gradient(circle,#2de2ff 44%,#02060b 46%)',soft:'radial-gradient(circle,#2f6b46 44%,#d3e8d2 46%)'};
 const BG={day:['#ffffff','#1b1508'],night:['#000000','#f3f3f1'],iron:['#38060a','#fff3e0'],tron:['#02060b','#dff8ff'],soft:['#eaf1e6','#1f2e26']};
 const $=s=>document.querySelector(s);let L=(navigator.language||'').startsWith('ru')?1:0,skin='day',att='savage';
 const demo=$('#demo'),tell=m=>demo.contentWindow.postMessage({midas:1,...m},location.origin);
-function line(i,task,late){const a=ROASTS[att][L][i];return a[(i+2)%a.length].replace('{task}',task).replace('{late}',late)}
+const sexed=s=>s.replace(/\[([^|\]]*)\|([^\]]*)\]/g,'$1');
+function line(i,task,late){const a=ROASTS[att][L?2:0][i],v={task,late,do:task[0].toLowerCase()+task.slice(1)};return sexed(a[[0,1,0][i]%a.length]).replace(/\{(\w+)\}/g,(m,k)=>v[k]||m)}
+// Reads the first scolding with a voice of the visitor's own device.
+let on='',shots=0;async function hear(k){const syn=window.speechSynthesis,no=()=>{on='';$('#vn').textContent=W.noV[L];draw()};$('#vn').textContent='';if(!syn)return no();syn.cancel();if(on===k){on='';return draw()}on=k;draw();
+ let list=syn.getVoices();for(let i=0;!list.length&&i<8;i++){await new Promise(r=>setTimeout(r,120));list=syn.getVoices()}const l=L?'ru':'en',v=pickVoice(list,l,k,false);if(!v)return no();
+ const u=new SpeechSynthesisUtterance(forSpeech(line(shots++%3,W['t'+((shots-1)%3+1)][L],W['d'+((shots-1)%3+1)][L]))),d=VOICES[k];u.voice=v;u.lang=v.lang;u.pitch=d.dev[0]*(d.male&&WOMAN.test(v.name)?.75:1);u.rate=d.dev[1];u.onend=u.onerror=()=>{if(on===k){on='';draw()}};syn.speak(u)}
 function draw(){document.documentElement.lang=L?'ru':'en';document.querySelectorAll('[data-t]').forEach(e=>e.textContent=W[e.dataset.t][L]);$('#lang').textContent=L?'EN':'RU';
  $('#list').innerHTML=LIST.map(([a,b])=>`<div><dt>${a[L]}</dt><dd>${b[L]}</dd></div>`).join('');
  const li=a=>a.map(x=>`<li>${x[L]}</li>`).join('');$('#simpleL').innerHTML=li(SIMPLE);$('#sweatL').innerHTML=li(SWEAT);
  const keep=ed;ed='simple';$('#dl').textContent=MY==='ios'?W.dlPhone[L]:W.dl[L].replace('{x}',OS[MY][0]);$('#dl').href=MY==='ios'?'#get':link(MY);ed=keep;
- $('#ed').innerHTML=[['simple','Midas'],['sweat','Midas Sweat']].map(([k,n])=>`<button data-e="${k}" aria-pressed="${k===ed}">${n}</button>`).join('');$('#about').textContent=W[ed+'A'][L];$('#key').hidden=ed!=='sweat';
- $('#os').innerHTML=[MY,...Object.keys(OS).filter(k=>k!==MY)].map(k=>`<li><h3>${OS[k][0]}<small>${k===MY?W.yours[L]:OS[k][1]}</small></h3><p>${OS[k][3][L]}</p><a class="btn" href="${link(k)}" aria-label="${OS[k][0]}: ${W[k==='ios'?'web':'file'][L]}">${W[k==='ios'?'web':'file'][L]}</a></li>`).join('');
+ $('#ed').innerHTML=Object.entries(NAME).map(([k,n])=>`<button data-e="${k}" aria-pressed="${k===ed}"><i></i><b>${n}</b><span>${W[k+'A'][L]}</span><em></em></button>`).join('');$('#step2').textContent=W.step2[L].replace('{x}',NAME[ed]);$('#get').dataset.ed=ed;$('#key').hidden=ed!=='sweat';
+ $('#os').innerHTML=[MY,...Object.keys(OS).filter(k=>k!==MY)].map(k=>`<li><h3>${OS[k][0]}<small>${k===MY?W.yours[L]:OS[k][1]}</small></h3><p>${OS[k][3][L]}</p><a class="btn" href="${link(k)}" aria-label="${OS[k][0]}: ${W[k==='ios'?'web':'file'][L].replace('{x}',NAME[ed])}">${W[k==='ios'?'web':'file'][L].replace('{x}',NAME[ed])}</a></li>`).join('');
  [$('#looks').style.backgroundColor,$('#looks').style.color]=BG[skin];
  $('#sw').innerHTML=Object.keys(SK).map(k=>`<button data-k="${k}" aria-pressed="${k===skin}"><i style="background:${SK[k]}"></i>${TEXT[k][L]}</button>`).join('');
  $('#att').innerHTML=['savage','sassy','polite'].map(k=>`<button data-a="${k}" aria-pressed="${k===att}">${TEXT[k][L]}</button>`).join('');
- $('#say').innerHTML=[[0,'t1','d1'],[1,'t2','d2'],[2,'t3','d3']].map(([i,a,b])=>`<div><span>Midas</span>${line(i,W[a][L],W[b][L])}</div>`).join('')}
-document.addEventListener('click',e=>{const p=e.target.closest('[data-pick]');if(p){ed=p.dataset.pick;draw();return}const b=e.target.closest('button');if(!b)return;if(b.dataset.e)ed=b.dataset.e;else if(b.dataset.k){skin=b.dataset.k;tell({skin})}else if(b.dataset.a){att=b.dataset.a;tell({att})}else if(b.id==='lang'){L=1-L;tell({lang:L?'ru':'en'})}else return;draw()});
+ $('#who').innerHTML=Object.keys(VOICES).map(k=>`<button data-w="${k}" class="${k===on?'on':''}">${TEXT[k][L]}</button>`).join('');$('#say').innerHTML=[[0,'t1','d1'],[1,'t2','d2'],[2,'t3','d3']].map(([i,a,b])=>`<div><span>Midas</span>${line(i,W[a][L],W[b][L])}</div>`).join('')}
+document.addEventListener('click',e=>{const p=e.target.closest('[data-pick]');if(p){ed=p.dataset.pick;draw();return}const b=e.target.closest('button');if(!b)return;if(b.dataset.w){hear(b.dataset.w);return}if(b.dataset.e)ed=b.dataset.e;else if(b.dataset.k){skin=b.dataset.k;tell({skin})}else if(b.dataset.a){att=b.dataset.a;tell({att})}else if(b.id==='lang'){L=1-L;tell({lang:L?'ru':'en'})}else return;draw()});
 draw();
 }
 </script>

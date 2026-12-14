@@ -113,7 +113,7 @@ if not shown:
 print("notification arrived while closed")
 time.sleep(25)
 log = adb("logcat", "-d")
-speech = [l for l in log.splitlines() if "Synthesis request" in l]
+speech = [l for l in log.splitlines() if "Synthesis request" in l and "-x-" in l]  # Midas names a voice; the system's own warm-up does not.
 print("spoken:", len(speech), *speech, sep="\n  ")
 if on == ["true"]:
     assert len(speech) == 1, "the reminder should be said exactly once"

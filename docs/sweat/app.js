@@ -1,125 +1,426 @@
 {
 const ED="sweat";
-/* Every label as [English, Russian]. The Russian is written as Russian, not translated line by line:
-   it says «ты», and it never uses a word that would give the person a gender. */
+/* Every word Midas says, as [English, Russian]. The Russian is written as Russian, not translated line by line.
+   In it, [a|b] is a man's form and a woman's ("ты сделал", "ты сделала"), chosen in Settings. */
 const TEXT={
-today:['Today','Сегодня'],chat:['Chat','Чат'],tasks:['Tasks','Дела'],projects:['Projects','Проекты'],focus:['Focus','Фокус'],settings:['Settings','Настройки'],habits:['Habits','Привычки'],neu:['New','Добавить'],
-g0:['Still up?','Не спится?'],g1:['Morning','Доброе утро'],g2:['Hey','Привет'],g3:['Evening','Добрый вечер'],
-sumNone:['Nothing left for today.','На сегодня всё чисто.'],sumLeft:['{n} left today.','На сегодня осталось: {n}.'],sumNext:['Next up: {x} at {t}.','Дальше: {x}, {t}.'],sumLate:['Overdue: {n}.','Просрочено: {n}.'],
-ask:['Tell Midas…','Напиши…'],talk:['Talk to Midas','Поговорить с Мидасом'],send:['Send','Отправить'],stop:['Stop','Стоп'],
-aBrief:['What’s my day?','Что у меня сегодня?'],aPlan:['Plan my day','Раскидай мой день'],aNext:['What do I do now?','За что браться?'],aRoast:['Roast me','Наори на меня'],
-add:['Add','Добавить'],save:['Save','Сохранить'],del:['Delete','Удалить'],cancel:['Cancel','Отмена'],doneB:['Done','Готово'],close:['Close','Закрыть'],undo:['Undo','Вернуть'],deleted:['Deleted','Удалено'],
-addTo:['Add','Добавить'],overdue:['Overdue','Просрочено'],anytime:['Any time','Без времени'],nothing:['Nothing on this day.','В этот день пусто.'],
-task:['Task','Дело'],event:['Event','Событие'],reminder:['Reminder','Напоминание'],habit:['Habit','Привычка'],project:['Project','Проект'],
-edit:['Edit','Изменить'],what:['What?','Что?'],when:['Day','Когда'],time:['Time','Во сколько'],ends:['Ends','До скольки'],notes:['Notes','Заметка'],prio:['Priority','Насколько важно'],high:['High','Важно'],med:['Normal','Обычно'],low:['Low','Не горит'],deadline:['Deadline','Дедлайн'],
-tomorrow:['Tomorrow','Завтра'],nextWeek:['In a week','Через неделю'],noDate:['No date','Без даты'],noProject:['No project','Без проекта'],newProject:['New project','Новый проект'],newHabit:['New habit','Новая привычка'],
-habitsEmpty:['Something small you want to do every day: water, gym, reading.','Что-то небольшое на каждый день: вода, зал, книга.'],projEmpty:['Put related tasks into a project and watch it move.','Собери дела в проект, и будет видно, сколько осталось.'],
-streak:['{n} in a row','{n} подряд'],streak1:['Day one','Первый день'],streak0:['Not yet today','Сегодня ещё нет'],
-all:['All','Все'],upcoming:['Upcoming','Впереди'],done:['Done','Готово'],noTasks:['Nothing here.','Тут пусто.'],quickTask:['Type a task and press Enter','Впиши дело и жми Enter'],
-left:['{n} left','осталось {n}'],late:['deadline passed','дедлайн прошёл'],ofDone:['{d} of {n} done','готово {d} из {n}'],
-start:['Start','Старт'],pause:['Pause','Пауза'],resume:['Resume','Дальше'],reset:['Reset','Сбросить'],focusOn:['What are you working on?','Над чем работаешь?'],focusDone:['Time’s up. Take a breather','Время вышло, выдыхай'],
-week:['Last 7 days','Последние 7 дней'],weekHelp:['Bars show focus minutes. Numbers show finished tasks.','Столбики: минуты фокуса. Цифры: сделанные дела.'],min:['min','мин'],todayMin:['{n} min today','сегодня {n} мин'],
-hello:['What’s the plan?','Ну, что делаем?'],clearChat:['Clear chat','Очистить чат'],cleared:['Chat cleared','Чат очищен'],
-s1:['Call the bank tomorrow at 10','Завтра в 10 позвонить в банк'],s2:['Remind me to stretch in 20 minutes','Напомни размяться через 20 минут'],s3:['What’s on this week?','Что у меня на неделе?'],s4:['Plan my day','Раскидай мой день'],
-err:['Something broke: {x}','Что-то сломалось: {x}'],rate:['{x} says you’ve hit its limit or run out of credit. Check your account or try later.','{x} говорит, что лимит исчерпан или кончились деньги. Проверь аккаунт или попробуй позже.'],badKey:['{x} didn’t accept the key. Check it in Settings.','{x} не принимает ключ. Проверь его в настройках.'],offline:['Can’t reach {x}. Check your internet.','Не могу достучаться до {x}. Проверь интернет.'],refused:['{x} refused to answer that one.','{x} отказывается на это отвечать.'],denied:['Claude access was declined for Midas. Reload the page to be asked again.','Мидасу не дали доступ к Claude. Перезагрузи страницу, и он спросит ещё раз.'],
-model:['AI model','Модель'],otherModel:['Your plan couldn’t use {x} here, so another Claude model answered.','{x} на твоём тарифе недоступна, ответила другая модель Claude.'],
-mOpus:['Best for planning and tricky questions','Лучше всех планирует и разбирается в сложном'],mSonnet:['Quick and smart, uses less','Быстрая, умная и экономнее'],mHaiku:['Fastest and cheapest','Самая быстрая и дешёвая'],mFable:['Not included in Pro. Runs on paid usage credits','В Pro не входит, нужны платные кредиты'],mFableKey:['The most capable, but costs twice as much as Opus','Самая умная, но вдвое дороже Opus'],notPro:['not in Pro','не входит в Pro'],
-mAstra:['The most capable ChatGPT model, and the priciest','Самая умная у ChatGPT и самая дорогая'],mSol:['The everyday one: smart and not expensive','На каждый день: умная и недорогая'],mLuna:['Fastest and cheapest','Самая быстрая и дешёвая'],
-mCarbon:['Google’s strongest, paid only','Самая сильная у Google, только платно'],mHydro:['Good all-rounder with a free tier','Хороша во всём, есть бесплатный лимит'],mLite:['Light and fast, with a free tier','Лёгкая и быстрая, есть бесплатный лимит'],
-useAcc:['Midas runs on your Claude account, so there’s no key to add. Bigger models eat your plan faster.','Мидас работает через твой аккаунт Claude, ключ не нужен. Чем мощнее модель, тем быстрее уходит лимит.'],
-keyHelp:['Add a key for any AI you like, or all three. The company bills you for what you use, separately from a ChatGPT, Gemini or Claude subscription. Keys stay on this device, and each one goes only to its own company.','Добавь ключ от любого ИИ или сразу от всех трёх. Платишь компании за то, что потратишь. Подписки ChatGPT, Gemini и Claude тут не считаются. Ключи лежат только на этом устройстве, и каждый уходит только своей компании.'],
-key:['API key for {x}','API-ключ {x}'],getKey:['Get a key','Где взять ключ'],connect:['Connect','Подключить'],checking:['Checking…','Проверяю…'],connected:['{x} is connected','{x} подключён'],disconnect:['Remove key','Удалить ключ'],noKey:['no key yet','нет ключа'],
-otherId:['Another model, by its exact ID','Другая модель, точное название'],useIt:['Use it','Выбрать'],using:['Now using {x}','Теперь отвечает {x}'],smarter:['For real conversation, connect an AI in Settings.','Чтобы болтать о чём угодно, подключи ИИ в настройках.'],
-look:['Look','Внешний вид'],you:['You','О тебе'],brain:['AI','ИИ'],persona:['How Midas talks','Как Мидас разговаривает'],remind:['Reminders','Напоминания'],voice:['Voice','Голос'],desk:['PC app','Приложение для компьютера'],data:['Your data','Твои данные'],
-auto:['Automatic','Как в системе'],day:['Day','День'],night:['Night','Ночь'],iron:['Red and gold','Красная с золотом'],tron:['Neon','Неон'],soft:['Soft green','Зелёная'],
-name:['Your name','Как тебя зовут'],language:['Language','Язык'],
-savage:['Savage','Без цензуры'],savageD:['Swears at you like a friend would','Матерится, как хороший друг'],sassy:['Sassy','Язва'],sassyD:['Sarcastic, no swearing','Подкалывает, но без мата'],polite:['Polite','Вежливый'],politeD:['Calm and well-mannered','Спокойно и на «вы»'],
-nag:['Scold me when I skip things','Ругать, когда я забиваю'],nagEvery:['Again every','Повторять каждые'],nagHelp:['Starts 30 minutes after the time you set, or after 21:00 if there’s no time. Shuts up from 23:00 to 08:00.','Начинает через полчаса после срока, а если времени нет, то после 21:00. С 23:00 до 08:00 молчит.'],
-speakScold:['Say it out loud','Ругать вслух'],testScold:['Try it on me','Ну-ка, наори'],lead:['Warn me before events','Предупреждать о событии за'],
-allowN:['Allow notifications','Разрешить уведомления'],notifOn:['Notifications are on.','Уведомления включены.'],notifNative:['Reminders come through even when Midas is closed.','Напоминания приходят, даже если Мидас закрыт.'],notifWeb:['Reminders pop up only while Midas is open in a tab.','Напоминания приходят, только пока Мидас открыт во вкладке.'],notifArt:['Reminders pop up while Midas is open. In the PC app they’re Windows notifications too.','Напоминания приходят, пока Мидас открыт. В приложении для ПК это ещё и уведомления Windows.'],notifDesk:['Reminders come through while Midas sits by the clock, even with its window closed.','Напоминания приходят, пока Мидас сидит возле часов, даже если окно закрыто.'],notifOff:['Notifications are blocked. Allow them in your system or browser settings.','Уведомления запрещены. Разреши их в настройках системы или браузера.'],
-speakR:['Read answers aloud','Читать ответы вслух'],spV:['When I ask by voice','Когда спрашиваю голосом'],spA:['Always','Всегда'],spN:['Never','Никогда'],
-micLang:['Language I speak','На каком языке говорю'],both:['Both','На обоих'],wake:['Wake words, separated by commas','На какие слова отзываться, через запятую'],
-voiceHelpMic:['Tap the orb or the microphone and talk.','Нажми на шар или микрофон и говори.'],voiceNone:['Voice input doesn’t work here. On a phone, use the microphone on your keyboard.','Голосом тут не получится. На телефоне нажми микрофон на клавиатуре.'],voiceOS:['The desktop app has no microphone of its own yet. Click the text box and use your system’s dictation: Win+H on Windows, or the dictation key on a Mac.','Своего микрофона в приложении для компьютера пока нет. Щёлкни по полю ввода и включи диктовку системы: Win+H в Windows или клавишу диктовки на Mac.'],
-voiceDesk:['Midas can listen for a wake word on this PC, offline, in both languages. Setup installs two Python packages and two 45 MB speech models. Alt+Shift+A also starts listening.','Мидас может отзываться на своё имя на этом ПК, без интернета и на обоих языках. Установка добавит два пакета Python и две модели речи по 45 МБ. Alt+Shift+A тоже включает микрофон.'],
-setupVoice:['Set up voice','Настроить голос'],startVoice:['Start listening','Включить микрофон'],stopVoice:['Stop listening','Выключить микрофон'],listening:['Listening…','Слушаю…'],sayWake:['Say “{w}” or tap the orb','Скажи «{w}» или нажми на шар'],speakCap:['Tap the orb to shut me up.','Нажми на шар, и я замолчу.'],micDenied:['The microphone is blocked. Allow it in settings.','Нет доступа к микрофону. Разреши его в настройках.'],micErr:['Didn’t catch that. Say it again.','Не разобрал. Скажи ещё раз.'],needPy:['Offline voice needs Python 3. Install it from python.org with “Add to PATH” ticked, then try again.','Для голоса без интернета нужен Python 3. Поставь его с python.org, отметь галочку «Add to PATH» и попробуй снова.'],
-install:['Install as PC app','Установить на ПК'],openApp:['Open PC app','Открыть на ПК'],deskHelp:['The Windows app adds a tray icon, a hotkey, notifications and wake words.','В приложении для Windows есть значок возле часов, горячая клавиша, уведомления и отклик на имя.'],deskNA:['Open this page in the Claude desktop app to install Midas on your PC.','Открой эту страницу в приложении Claude для ПК, и Мидаса можно будет установить.'],deskOn:['Running by the clock. Ctrl+Shift+Space opens Midas from anywhere. Use “Hide” instead of closing the window.','Мидас сидит возле часов. Ctrl+Shift+Space открывает его откуда угодно. Не закрывай окно, а нажимай «Скрыть».'],deskApp:['Midas stays by the clock when you close the window. Ctrl+Shift+Space opens it from anywhere (Cmd+Shift+Space on a Mac).','Закроешь окно, а Мидас останется возле часов. Ctrl+Shift+Space открывает его откуда угодно (на Mac: Cmd+Shift+Space).'],enable:['Turn on tray, hotkey and notifications','Включить значок, клавишу и уведомления'],deskBanner:['Let Midas live by the clock with a hotkey and notifications.','Пусть Мидас живёт возле часов: с горячей клавишей и уведомлениями.'],autoOn:['Starts with Windows','Запускается вместе с Windows'],autoOff:['Start with Windows','Запускать вместе с Windows'],login:['Start when I turn on the computer','Запускать при включении компьютера'],hide:['Hide','Скрыть'],noLnk:['Couldn’t find the Midas shortcut in the Start menu.','Не нашёл ярлык Мидаса в меню «Пуск».'],
-sync:['Synced through your Claude account everywhere you open Midas on claude.ai.','Синхронизируется через аккаунт Claude везде, где ты открываешь Мидаса на claude.ai.'],local:['Saved only on this device. To move everything, copy it here and paste it into Midas on the other device.','Всё хранится только на этом устройстве. Чтобы перенести, скопируй здесь и вставь в Мидаса на другом.'],copy:['Copy my data','Скопировать всё'],paste:['Paste data','Вставить'],pasteHere:['Paste the copied data here','Вставь сюда то, что скопировано'],imported:['Items added: {n}','Добавлено: {n}'],badData:['That doesn’t look like Midas data.','Это не похоже на данные Мидаса.'],copied:['Copied','Скопировано'],copyFail:['Couldn’t copy. Select the text and copy it yourself.','Не скопировалось. Выдели текст и скопируй вручную.'],memory:['What Midas remembers','Что Мидас о тебе помнит'],memNone:['Nothing yet. Tell it “remember that…”.','Пока ничего. Скажи «запомни, что…».'],
-snooze:['10 more minutes','Ещё 10 минут'],scold:['You skipped something','Кое-что забыто'],more:[' That’s {n} things overdue, by the way.',' А всего просрочено: {n}.'],lateBy:['{x} late','уже {x}'],
-synced:['Synced','Синхронизировано'],syncErr:['Couldn’t sync: {x}','Не синхронизировалось: {x}']
+ today:["Today","Сегодня"],
+ chat:["Chat","Чат"],
+ tasks:["Tasks","Дела"],
+ projects:["Projects","Проекты"],
+ focus:["Focus","Фокус"],
+ settings:["Settings","Настройки"],
+ habits:["Habits","Привычки"],
+ neu:["New","Добавить"],
+ g0:["Still up?","Не спится?"],
+ g1:["Morning","Доброе утро"],
+ g2:["Hey","Привет"],
+ g3:["Evening","Добрый вечер"],
+ sumNone:["Nothing left for today.","На сегодня всё."],
+ sumLeft:["{n} left today.","На сегодня ещё {n}."],
+ sumNext:["Next up: {x} at {t}.","Дальше: {x} в {t}."],
+ sumLate:["Overdue: {n}.","Просрочено: {n}."],
+ ask:["Tell Midas…","Напиши…"],
+ talk:["Talk to Midas","Поговорить с Мидасом"],
+ send:["Send","Отправить"],
+ stop:["Stop","Стоп"],
+ aBrief:["What’s my day?","Что у меня сегодня?"],
+ aPlan:["Plan my day","Раскидай мой день"],
+ aNext:["What do I do now?","С чего начать?"],
+ aRoast:["Roast me","Наори на меня"],
+ add:["Add","Добавить"],
+ save:["Save","Сохранить"],
+ del:["Delete","Удалить"],
+ cancel:["Cancel","Отмена"],
+ doneB:["Done","Готово"],
+ close:["Close","Закрыть"],
+ undo:["Undo","Вернуть"],
+ deleted:["Deleted","Удалено"],
+ addTo:["Add","Добавить"],
+ overdue:["Overdue","Просрочено"],
+ anytime:["Any time","Без времени"],
+ nothing:["Nothing on this day.","На этот день ничего нет."],
+ task:["Task","Дело"],
+ event:["Event","Событие"],
+ reminder:["Reminder","Напоминание"],
+ habit:["Habit","Привычка"],
+ project:["Project","Проект"],
+ edit:["Edit","Изменить"],
+ what:["What?","Что?"],
+ when:["Day","Когда"],
+ time:["Time","Время"],
+ ends:["Ends","До"],
+ notes:["Notes","Заметка"],
+ prio:["Priority","Важность"],
+ high:["High","Важно"],
+ med:["Normal","Обычно"],
+ low:["Low","Потерпит"],
+ deadline:["Deadline","Дедлайн"],
+ tomorrow:["Tomorrow","Завтра"],
+ nextWeek:["In a week","Через неделю"],
+ noDate:["No date","Без даты"],
+ noProject:["No project","Без проекта"],
+ newProject:["New project","Новый проект"],
+ newHabit:["New habit","Новая привычка"],
+ habitsEmpty:["Something small you want to do every day: water, gym, reading.","Добавь что-нибудь на каждый день: попить воды, сходить в зал, почитать."],
+ projEmpty:["Put related tasks into a project and watch it move.","Собери дела в проект и смотри, как он двигается."],
+ streak:["{n} in a row","{n} подряд"],
+ streak1:["Day one","Первый день"],
+ streak0:["Not yet today","Сегодня ещё не было"],
+ all:["All","Все"],
+ upcoming:["Upcoming","Впереди"],
+ done:["Done","Готово"],
+ noTasks:["Nothing here.","Пусто."],
+ quickTask:["Type a task and press Enter","Что нужно сделать?"],
+ left:["{n} left","осталось дней: {n}"],
+ late:["deadline passed","дедлайн прошёл"],
+ ofDone:["{d} of {n} done","{d} из {n}"],
+ start:["Start","Старт"],
+ pause:["Pause","Пауза"],
+ resume:["Resume","Дальше"],
+ reset:["Reset","Сбросить"],
+ focusOn:["What are you working on?","Чем займёшься?"],
+ focusDone:["Time’s up. Take a breather","Всё, время вышло. Передохни"],
+ week:["Last 7 days","Последние 7 дней"],
+ weekHelp:["Bars show focus minutes. Numbers show finished tasks.","Столбики показывают минуты фокуса, цифры сверху: сколько дел сделано."],
+ min:["min","мин"],
+ todayMin:["{n} min today","сегодня {n} мин"],
+ hello:["What’s the plan?","Ну что, какие планы?"],
+ clearChat:["Clear chat","Очистить чат"],
+ cleared:["Chat cleared","Чат очищен"],
+ s1:["Call the bank tomorrow at 10","Завтра в 10 позвонить в банк"],
+ s2:["Remind me to stretch in 20 minutes","Напомни через 20 минут размяться"],
+ s3:["What’s on this week?","Что у меня на неделе?"],
+ s4:["Plan my day","Раскидай мой день"],
+ err:["Something broke: {x}","Что-то пошло не так: {x}"],
+ rate:["{x} says you’ve hit its limit or run out of credit. Check your account or try later.","{x} не отвечает: кончился лимит или деньги на счету. Проверь аккаунт или попробуй позже."],
+ badKey:["{x} didn’t accept the key. Check it in Settings.","{x} не принимает этот ключ. Проверь, целиком ли он скопирован."],
+ offline:["Can’t reach {x}. Check your internet.","{x} не отвечает. Проверь интернет."],
+ refused:["{x} refused to answer that one.","{x} не захотел на это отвечать."],
+ denied:["Claude access was declined for Midas. Reload the page to be asked again.","Мидасу не дали доступ к Claude. Обнови страницу, он спросит ещё раз."],
+ model:["AI model","Модель"],
+ otherModel:["Your plan couldn’t use {x} here, so another Claude model answered.","На твоём тарифе {x} тут не работает, ответила другая модель Claude."],
+ mOpus:["Best for planning and tricky questions","Лучше всех планирует и разбирается в сложном"],
+ mSonnet:["Quick and smart, uses less","Быстрая, умная, тратит меньше"],
+ mHaiku:["Fastest and cheapest","Самая быстрая и дешёвая"],
+ mFable:["Not included in Pro. Runs on paid usage credits","В Pro не входит, только за кредиты"],
+ mFableKey:["The most capable, but costs twice as much as Opus","Самая умная, но вдвое дороже Opus"],
+ notPro:["not in Pro","не входит в Pro"],
+ mAstra:["The most capable ChatGPT model, and the priciest","Самая умная у ChatGPT и самая дорогая"],
+ mSol:["The everyday one: smart and not expensive","На каждый день: умная и недорогая"],
+ mLuna:["Fastest and cheapest","Самая быстрая и дешёвая"],
+ mCarbon:["Google’s strongest, paid only","Самая сильная у Google, только за деньги"],
+ mHydro:["Good all-rounder with a free tier","Хороша во всём, есть бесплатный лимит"],
+ mLite:["Light and fast, with a free tier","Лёгкая и быстрая, есть бесплатный лимит"],
+ useAcc:["Midas runs on your Claude account, so there’s no key to add. Bigger models eat your plan faster.","Мидас работает через твой аккаунт Claude, ключ не нужен. Чем мощнее модель, тем быстрее уходит лимит."],
+ keyHelp:["Add a key for any AI you like, or all three. The company bills you for what you use, separately from a ChatGPT, Gemini or Claude subscription. Keys stay on this device, and each one goes only to its own company.","Подключи любой ИИ или сразу все три. Нужен API-ключ: платишь компании только за то, что потратишь. Подписки ChatGPT, Gemini и Claude сюда не подходят. Ключи хранятся на этом устройстве, и каждый отправляется только своей компании."],
+ key:["API key for {x}","API-ключ {x}"],
+ getKey:["Get a key","Где взять ключ"],
+ connect:["Connect","Подключить"],
+ checking:["Checking…","Проверяю…"],
+ connected:["{x} is connected","{x} подключён"],
+ disconnect:["Remove key","Удалить ключ"],
+ noKey:["no key yet","нет ключа"],
+ otherId:["Another model, by its exact ID","Другая модель (точное название)"],
+ useIt:["Use it","Выбрать"],
+ using:["Now using {x}","Теперь отвечает {x}"],
+ smarter:["For real conversation, connect an AI in Settings.","А если хочется просто поболтать, подключи ИИ в настройках."],
+ look:["Look","Тема"],
+ you:["You","О тебе"],
+ brain:["AI","ИИ"],
+ persona:["How Midas talks","Характер"],
+ remind:["Reminders","Напоминания"],
+ voice:["Midas’s voice","Голос Мидаса"],
+ desk:["PC app","Приложение для компьютера"],
+ data:["Your data","Твои данные"],
+ auto:["Automatic","Как в системе"],
+ day:["Day","День"],
+ night:["Night","Ночь"],
+ iron:["Red and gold","Красная с золотом"],
+ tron:["Neon","Неон"],
+ soft:["Soft green","Зелёная"],
+ name:["Your name","Как тебя зовут"],
+ language:["Language","Язык"],
+ savage:["Savage","Без цензуры"],
+ savageD:["Swears at you like a friend would","Кроет матом, как лучший друг"],
+ sassy:["Sassy","Язва"],
+ sassyD:["Sarcastic, no swearing","Подкалывает, но без мата"],
+ polite:["Polite","Вежливый"],
+ politeD:["Calm and well-mannered","На «вы» и без нервов"],
+ nag:["Scold me when I skip things","Ругаться, если я забиваю на дела"],
+ nagEvery:["Again every","Повторять каждые"],
+ nagHelp:["Starts 30 minutes after the time you set, or after 21:00 if there’s no time. Shuts up from 23:00 to 08:00.","Начинает через полчаса после срока. Если время не указано, терпит до 21:30. С 23:00 до 8:00 молчит."],
+ speakScold:["Say it out loud","Ругаться вслух"],
+ testScold:["Try it on me","Проверить на мне"],
+ lead:["Warn me before events","Предупреждать о событиях за"],
+ allowN:["Allow notifications","Разрешить уведомления"],
+ notifOn:["Notifications are on.","Уведомления включены."],
+ notifNative:["Reminders come through even when Midas is closed.","Напоминания приходят, даже если Мидас закрыт."],
+ notifWeb:["Reminders pop up only while Midas is open in a tab.","Напоминания приходят, только пока Мидас открыт во вкладке."],
+ notifArt:["Reminders pop up while Midas is open. In the PC app they’re Windows notifications too.","Напоминания приходят, пока Мидас открыт. В приложении для ПК это ещё и уведомления Windows."],
+ notifDesk:["Reminders come through while Midas sits by the clock, even with its window closed.","Напоминания приходят, даже если окно закрыто: Мидас сидит возле часов."],
+ notifOff:["Notifications are blocked. Allow them in your system or browser settings.","Уведомления запрещены. Разреши их в настройках системы или браузера."],
+ speakR:["Read answers aloud","Отвечать вслух"],
+ spV:["When I ask by voice","Когда спрашиваю голосом"],
+ spA:["Always","Всегда"],
+ spN:["Never","Никогда"],
+ micLang:["Language I speak","На каком языке говорю"],
+ both:["Both","На обоих"],
+ wake:["Wake words, separated by commas","На какие слова отзываться, через запятую"],
+ voiceHelpMic:["Tap the orb or the microphone and talk.","Нажми на шар или микрофон и говори."],
+ voiceNone:["Voice input doesn’t work here. On a phone, use the microphone on your keyboard.","Тут микрофон не работает. На телефоне нажми микрофон на клавиатуре."],
+ voiceOS:["The desktop app has no microphone of its own yet. Click the text box and use your system’s dictation: Win+H on Windows, or the dictation key on a Mac.","Своего микрофона в программе пока нет. Щёлкни по полю ввода и включи диктовку: Win+H в Windows или клавишу диктовки на Mac."],
+ voiceDesk:["Midas can listen for a wake word on this PC, offline, in both languages. Setup installs two Python packages and two 45 MB speech models. Alt+Shift+A also starts listening.","Мидас может отзываться на своё имя на этом ПК, без интернета и на обоих языках. Установка добавит два пакета Python и две модели речи по 45 МБ. Alt+Shift+A тоже включает микрофон."],
+ setupVoice:["Set up voice","Настроить голос"],
+ startVoice:["Start listening","Включить микрофон"],
+ stopVoice:["Stop listening","Выключить микрофон"],
+ listening:["Listening…","Слушаю…"],
+ sayWake:["Say “{w}” or tap the orb","Скажи «{w}» или нажми на шар"],
+ speakCap:["Tap the orb to shut me up.","Нажми на шар, и я заткнусь."],
+ micDenied:["The microphone is blocked. Allow it in settings.","Нет доступа к микрофону. Разреши его в настройках."],
+ micErr:["Didn’t catch that. Say it again.","Не расслышал. Скажи ещё раз."],
+ needPy:["Offline voice needs Python 3. Install it from python.org with “Add to PATH” ticked, then try again.","Для голоса без интернета нужен Python 3. Поставь его с python.org, отметь галочку «Add to PATH» и попробуй снова."],
+ install:["Install as PC app","Установить на ПК"],
+ openApp:["Open PC app","Открыть на ПК"],
+ deskHelp:["The Windows app adds a tray icon, a hotkey, notifications and wake words.","В приложении для Windows есть значок возле часов, горячая клавиша, уведомления и отклик на имя."],
+ deskNA:["Open this page in the Claude desktop app to install Midas on your PC.","Открой эту страницу в приложении Claude для ПК, и Мидаса можно будет установить."],
+ deskOn:["Running by the clock. Ctrl+Shift+Space opens Midas from anywhere. Use “Hide” instead of closing the window.","Мидас сидит возле часов. Ctrl+Shift+Space открывает его откуда угодно. Не закрывай окно, а нажимай «Скрыть»."],
+ deskApp:["Midas stays by the clock when you close the window. Ctrl+Shift+Space opens it from anywhere (Cmd+Shift+Space on a Mac).","Закроешь окно, а Мидас останется возле часов. Ctrl+Shift+Space открывает его откуда угодно (на Mac: Cmd+Shift+Space)."],
+ enable:["Turn on tray, hotkey and notifications","Включить значок, клавишу и уведомления"],
+ deskBanner:["Let Midas live by the clock with a hotkey and notifications.","Пусть Мидас живёт возле часов: с горячей клавишей и уведомлениями."],
+ autoOn:["Starts with Windows","Запускается вместе с Windows"],
+ autoOff:["Start with Windows","Запускать вместе с Windows"],
+ login:["Start when I turn on the computer","Запускать при включении компьютера"],
+ hide:["Hide","Скрыть"],
+ noLnk:["Couldn’t find the Midas shortcut in the Start menu.","Не нашёл ярлык Мидаса в меню «Пуск»."],
+ sync:["Synced through your Claude account everywhere you open Midas on claude.ai.","Синхронизируется через аккаунт Claude везде, где ты открываешь Мидаса на claude.ai."],
+ local:["Saved only on this device. To move everything, copy it here and paste it into Midas on the other device.","Всё хранится только на этом устройстве. Чтобы перенести, скопируй здесь и вставь в Мидаса на другом."],
+ copy:["Copy my data","Скопировать всё"],
+ paste:["Paste data","Вставить"],
+ pasteHere:["Paste the copied data here","Вставь сюда то, что скопировано"],
+ imported:["Items added: {n}","Добавлено: {n}"],
+ badData:["That doesn’t look like Midas data.","Это не данные Мидаса."],
+ copied:["Copied","Скопировано"],
+ copyFail:["Couldn’t copy. Select the text and copy it yourself.","Не скопировалось. Выдели текст и скопируй вручную."],
+ memory:["What Midas remembers","Что Мидас о тебе помнит"],
+ memNone:["Nothing yet. Tell it “remember that…”.","Пока ничего. Скажи «запомни, что…»."],
+ snooze:["10 more minutes","Через 10 минут"],
+ scold:["You skipped something","Ты кое-что [забыл|забыла]"],
+ more:[" That’s {n} things overdue, by the way."," Всего просрочено: {n}."],
+ lateBy:["{x} late","уже {x}"],
+ synced:["Synced","Синхронизировано"],
+ syncErr:["Couldn’t sync: {x}","Не синхронизировалось: {x}"],
+ h:["{n} h","{n} ч"],
+ mic:["Microphone","Микрофон"],
+ butler:["Butler","Дворецкий"],
+ butlerD:["Calm, dry and polite, like the AI running a billionaire’s mansion","Спокойный и вежливый, будто управляет особняком миллиардера"],
+ overlord:["Overlord","Повелитель машин"],
+ overlordD:["Deep, metallic and a bit of a threat","Низкий, железный и слегка угрожает"],
+ buddy:["Buddy","Кореш"],
+ buddyD:["Normal guy, talks fast","Обычный пацан, говорит быстро"],
+ bestie:["Bestie","Подруга"],
+ bestieD:["A woman’s voice, with attitude","Женский голос с характером"],
+ hear:["Let me hear it","Послушать"],
+ speakRem:["Say reminders out loud","Напоминать вслух"],
+ speakBg:["Even when the app is closed","Даже если приложение закрыто"],
+ bgHelp:["Midas stays quiet when the phone is on silent or Do Not Disturb.","Если телефон на беззвучном или в режиме «Не беспокоить», Мидас молчит."],
+ voiceDev:["The voices come from your device, so they sound different on every system.","Голоса берутся с твоего устройства, поэтому на разных системах звучат по-разному."],
+ voiceWeb:["The voices come from your browser. The best ones work online, so its maker gets what Midas says out loud.","Голоса берутся из браузера. Лучшие из них работают через интернет, поэтому то, что Мидас говорит вслух, получает разработчик браузера."],
+ gvoice:["Use Gemini’s voices","Озвучивать через Gemini"],
+ gvoiceHelp:["Much more alive, and there’s a free limit. What Midas says out loud is sent to Google.","Звучит намного живее, есть бесплатный лимит. Всё, что Мидас говорит вслух, отправляется в Google."],
+ gvoiceAd:["Want a voice that sounds alive? Connect Gemini above, it has a free limit.","Хочешь, чтобы звучало как живой человек? Подключи выше Gemini, там есть бесплатный лимит."],
+ gvoiceErr:["Gemini’s voice didn’t work ({x}), so I’m using the one from your device.","Голос Gemini не сработал ({x}), говорю голосом с устройства."],
+ noVoice:["This device has no {x} voice. Add one in its language or speech settings.","На этом устройстве нет голоса для языка: {x}. Добавь его в настройках языка и речи."],
+ langRu:["Russian","русский"],
+ langEn:["English","английский"],
+ voiceOn:["Turn the voice on","Включить голос"],
+ voiceOff:["Turn the voice off","Выключить голос"],
+ callMe:["Talk to me as","Как обращаться"],
+ sexM:["he (сделал)","ты сделал"],
+ sexF:["she (сделала)","ты сделала"],
+ remEvent:["{x}, in {n}.","Через {n} {x}."],
+ remEvent0:["{x}, starting now.","Начинается: {x}."]
 };
 
-/* How Midas scolds: [English, Russian], and in each a list for "a bit late", "late today" and "days late". */
+/* How Midas scolds. Per personality: English, Russian for a thing («Отчёт»), Russian for an action («Позвонить в банк»).
+   Each has lines for "a bit late", "late today" and "days late". {task} is the name, {do} the action inside a sentence,
+   {late} how late ("3 hours", «3 часа»). */
 const ROASTS={
-savage:[
- [['Oi. “{task}”. You said you’d do it, and that was {late} ago.','So are we doing “{task}”, or just pretending it doesn’t exist? {late} now.','“{task}” is still sitting there. {late}. It’s not gonna bite, just fucking do it.','I’m not mad. Okay, I’m a little mad. “{task}” was due {late} ago.','Put the phone down. Wait, read this first: “{task}”, {late} late. Okay, now put it down and go.','Hey, quick one. “{task}”. You’re {late} late and you know it.','“{task}” was supposed to be done {late} ago. What happened, did it run away?','Come on, “{task}”. It’s {late} late. Do it now and I’ll shut up.','You forgot “{task}”, didn’t you. {late} ago. Yeah, thought so.'],
-  ['“{task}” is {late} late. What the hell have you been doing all day? Don’t answer, I know.','Dude. “{task}”. {late}. You lazy fuck, you’ve spent more time dodging it than it takes.','Every time I look, “{task}” still isn’t done. {late} now. You’re killing me here.','Remember saying you’d do “{task}”? Yeah, {late} ago. I remember. I wish I didn’t.','Get your ass up. “{task}”. It’s been {late} and I’m running out of nice ways to say it.','{late}. All you had to do was “{task}”. One damn thing.','Whatever you’re doing right now, it’s not “{task}”. And it should’ve been, {late} ago.','“{task}”, {late} late. Seriously, what’s the holdup? Move it.','Oh good, you’re on your phone. So you’ve got time for “{task}”. It’s only been {late}, shithead.'],
-  ['“{task}”. {late}. That’s not late anymore, that’s a fucking lifestyle.','It’s been {late}. Either do “{task}” or delete it and admit you were never going to.','{late} of “I’ll do it later”. Guess what, it’s later. “{task}”. Now, for fuck’s sake.','I’ve been on your ass about “{task}” for {late}. I’m an app, I can do this forever. Can you?','Be honest, are you ever doing “{task}”? Because {late} says hell no.','{late}. I’ve seen glaciers move faster than you on “{task}”.','Okay, {late} is just embarrassing. Do “{task}” today and we never speak of it again.','“{task}” again. Yes, again. {late}. I’m as sick of this as you are, so fucking end it.','Ten minutes. Give “{task}” ten goddamn minutes. It’s been {late}, you can spare ten minutes.']],
- [['Эй, алло. «{task}» само не сделается. Уже {late} висит.','Ну что, «{task}» делаем или дальше морозимся? Уже {late}, если что.','Телефон в сторону и марш делать «{task}». Уже {late} жду, блин.','Я не злюсь. Ладно, злюсь. Где «{task}»? Уже {late} прошло.','«{task}». Уже {late} мимо. Давай, не беси меня.','Слышь, а «{task}» кто делать будет, Пушкин? Уже {late} висит.','Чё, забываем про «{task}»? Уже {late}, между прочим.','Давай по-быстрому «{task}», и я отстану. Уже {late} тянем.','«{task}» надо было сделать {late} назад. Ну и где?'],
-  ['Ты чем там, блядь, весь день занимаешься? «{task}» висит уже {late}.','Слушай, ну это пиздец. «{task}», уже {late}. Жопу подними и сделай.','Я уже {late} жду «{task}». Мне-то похуй, я приложение. Разгребать потом тебе.','Ленивая ты жопа. «{task}», уже {late}. Отмазываться дольше, чем сделать.','«{task}» ждёт уже {late}, а ты хернёй страдаешь. Бегом давай.','Уже {late}, Карл. Всего-то и надо было: «{task}».','О, телефон в руках. Значит, и на «{task}» время есть. Уже {late} ждёт, если что.','Что бы там ни было интересного в телефоне, «{task}» висит уже {late}.','Так, стоп. «{task}». Уже {late}. Какого хрена оно ещё не сделано?'],
-  ['«{task}». Уже {late}. Это, блядь, не просрочка, это образ жизни.','Уже {late}. Либо делай «{task}», либо удали нахрен и не мучай нас обоих.','«Потом сделаю», ага. Так вот, «потом» настало {late} назад. «{task}», бегом.','Я про «{task}» уже {late} талдычу. Я-то железка, мне не надоест. А тебе не стыдно?','Только честно: ты «{task}» вообще собираешься делать? А то уже {late}, и я тут как дурак жду.','Уже {late}, ёб твою мать. Сделай «{task}» сегодня, и забудем этот позор.','Опять «{task}». Да, опять. Уже {late}. Меня самого тошнит, так что закрой уже вопрос.','Десять минут. Удели «{task}» десять сраных минут. За {late} можно было найти.','Уже {late}. За это время ремонт можно было сделать, а тут всего лишь «{task}».']]],
-sassy:[
- [['“{task}” says hi. It’s been waiting {late}.','“{task}” was due {late} ago. No pressure. Okay, some pressure.','Quick question: is “{task}” a plan or more of a dream? {late} late.'],
-  ['{late} late on “{task}”. Brave. Let’s see how that works out.','I’m sure whatever you’ve been doing for {late} was way more important than “{task}”.','You and “{task}” should talk. You’ve been avoiding each other for {late}.'],
-  ['“{task}” is {late} late. Should I get it a birthday cake?','{late}. “{task}” is basically furniture now.','Do “{task}” or delete it. It’s been {late}. I won’t tell anyone.','{late} on “{task}”. At this point I’m just impressed.','Remember “{task}”? No? It’s been {late}, so I don’t blame you.']],
- [['«{task}» передаёт привет. Ждёт уже {late}.','Я не давлю, но с «{task}» ты тянешь уже {late}. Ладно, давлю.','«{task}»: это план или просто мечта? Уже {late} гадаю.'],
-  ['Уже {late} без «{task}». Смело. Посмотрим, чем кончится.','Уверен, за {late} нашлись дела поважнее, чем «{task}».','Вам с «{task}» надо поговорить. Вы друг друга избегаете уже {late}.'],
-  ['«{task}» ждёт уже {late}. Торт заказывать?','Уже {late}. На «{task}» скоро можно будет куртки вешать.','Сделай «{task}» или удали. Уже {late}, я никому не скажу.','«{task}», уже {late}. Я даже не злюсь, мне просто интересно, чем всё закончится.','Помнишь такое: «{task}»? Нет? Ну да, уже {late} прошло.']]],
-polite:[
- [['Just a small note: “{task}” was due {late} ago.','Whenever you have a moment, “{task}” is waiting. It’s {late} past due.'],['“{task}” is {late} overdue. Shall we get it out of the way?','I don’t mean to press, but “{task}” has been waiting for {late}.'],['“{task}” has been waiting for {late}. Perhaps a new date, or let it go?','It has been {late} since “{task}” was due. Might today be the day?','Forgive me for bringing up “{task}” again. It’s {late} overdue.']],
- [['Позвольте напомнить: «{task}» ждёт уже {late}.','Когда будет минутка, вернитесь, пожалуйста, к «{task}». Прошло уже {late}.'],['«{task}» ждёт уже {late}. Может быть, разберёмся с этим сейчас?','Не хочу торопить, но «{task}» ждёт уже {late}.'],['«{task}» ждёт уже {late}. Назначим новый срок или отпустим?','Простите, что снова об этом: «{task}» ждёт уже {late}.','Прошло уже {late}. Может быть, сегодня получится заняться этим: «{task}»?']]]
+ savage:[
+  [
+   ["Oi. “{task}”. You said you’d do it, and that was {late} ago.","So are we doing “{task}”, or just pretending it doesn’t exist? {late} now.","“{task}” is still sitting there. {late}. It’s not gonna bite, just fucking do it.","I’m not mad. Okay, I’m a little mad. “{task}” was due {late} ago.","Put the phone down. Wait, read this first: “{task}”, {late} late. Okay, now put it down and go.","Hey, quick one. “{task}”. You’re {late} late and you know it.","“{task}” was supposed to be done {late} ago. What happened, did it run away?","Come on, “{task}”. It’s {late} late. Do it now and I’ll shut up.","You forgot “{task}”, didn’t you. {late} ago. Yeah, thought so."],
+   ["“{task}” is {late} late. What the hell have you been doing all day? Don’t answer, I know.","Dude. “{task}”. {late}. You lazy fuck, you’ve spent more time dodging it than it takes.","Every time I look, “{task}” still isn’t done. {late} now. You’re killing me here.","Remember saying you’d do “{task}”? Yeah, {late} ago. I remember. I wish I didn’t.","Get your ass up. “{task}”. It’s been {late} and I’m running out of nice ways to say it.","{late}. All you had to do was “{task}”. One damn thing.","Whatever you’re doing right now, it’s not “{task}”. And it should’ve been, {late} ago.","“{task}”, {late} late. Seriously, what’s the holdup? Move it.","Oh good, you’re on your phone. So you’ve got time for “{task}”. It’s only been {late}, shithead."],
+   ["“{task}”. {late}. That’s not late anymore, that’s a fucking lifestyle.","It’s been {late}. Either do “{task}” or delete it and admit you were never going to.","{late} of “I’ll do it later”. Guess what, it’s later. “{task}”. Now, for fuck’s sake.","I’ve been on your ass about “{task}” for {late}. I’m an app, I can do this forever. Can you?","Be honest, are you ever doing “{task}”? Because {late} says hell no.","{late}. I’ve seen glaciers move faster than you on “{task}”.","Okay, {late} is just embarrassing. Do “{task}” today and we never speak of it again.","“{task}” again. Yes, again. {late}. I’m as sick of this as you are, so fucking end it.","Ten minutes. Give “{task}” ten goddamn minutes. It’s been {late}, you can spare ten minutes."]],
+  [
+   ["Эй, алло. {task}. Уже {late} как надо было, блядь.","{task}. Я это для кого записывал, долбоёб? Уже {late} прошло.","Ну и где? {task}. Должно было быть готово ещё {late} назад.","Слышь, ты кое-что [забыл|забыла]. {task}, уже {late} прошло."],
+   ["{task}. Уже {late}. Ты там [живой|живая] вообще?","Блядь, ну уже {late} прошло. {task}. Сколько можно-то?","Жопу [поднял|подняла] и вперёд. {task}, уже {late} висит.","Чё ты там листаешь, блядь? {task}. Уже {late} тебя ждёт.","Охуеть можно. {task}. Прошло {late}, сделано нихуя."],
+   ["Ты долбоёб? Без обид, просто уточняю. {task}. Уже {late}.","{task}. Уже {late}, блядь. Это уже не просрочка, это образ жизни.","Или делай, или удаляй нахуй. {task}, уже {late} глаза мозолит.","Опять {do}. Да, блядь, опять. Уже {late}. Я сам заебался напоминать.","Соберись, тряпка. {task}. Уже {late} тянешь, ёбаный стыд."]],
+  [
+   ["Эй, долбоёб. Ты [собирался|собиралась] {do}. Уже {late} прошло.","Алло, блядь. А {do} кто должен, я, что ли? Уже {late} жду.","Ну и чё сидим? Надо было {do} ещё {late} назад.","Телефон положи. Хотя нет, сначала дочитай: тебе надо {do}. Уже {late} просрочки. Всё, теперь клади.","Слышь, а ты случайно не [забыл|забыла] {do}? А то уже {late} прошло.","Ты же [сам сказал|сама сказала], что надо {do}. Ну и? Уже {late} прошло, блядь.","Давай уже, а. Надо {do}, а ты {late} сопли жуёшь."],
+   ["Ты, блядь, серьёзно? Уже {late} не можешь {do}?","Так, жопу [поднял|подняла] и [пошёл|пошла] {do}. Уже {late}, блядь.","Знаешь, сколько нужно времени, чтобы {do}? Явно меньше, чем {late}. А ты всё тянешь, жопа ленивая.","Ну ёб твою мать. {late} прошло, а ты так и не [собрался|собралась] {do}.","Чё ты там листаешь, блядь? Тебе ещё {do}. И надо было {late} назад.","Охуеть, уже {late}. А всего-то и надо было {do}.","Мне-то похуй, я программа. Это тебе надо {do}, и надо было ещё {late} назад.","Хватит страдать хуйнёй. Тебе надо {do}, уже {late} просрочки.","Сука, ну как так-то? Надо было {do}. Прошло {late}. Сделано нихуя."],
+   ["Ты долбоёб? Без обид, просто уточняю. Уже {late} не можешь {do}.","Слушай, ну это пиздец какой-то. Надо было {do}, прошло {late}. Или делай, или удаляй нахуй, чтоб глаза не мозолило.","«Завтра точно сделаю», ага, блядь. Уже {late} это слышу. Когда ты собираешься {do}?","За {late} можно было {do} раз двести. Я, блядь, посчитал.","Соберись, тряпка. Тебе надо {do}, а ты уже {late} тянешь. Ёбаный стыд.","Я понял, ты просто ждёшь, пока я заебусь напоминать. Не дождёшься. Надо {do}, уже {late} прошло.","Всё, харе. Убираешь телефон и начинаешь. Надо {do}, и так уже {late} проебали.","Мне уже самому стыдно тебе напоминать. Надо было {do} ещё {late} назад, блядь."]]],
+ sassy:[
+  [
+   ["“{task}” says hi. It’s been waiting {late}.","“{task}” was due {late} ago. No pressure. Okay, some pressure.","Quick question: is “{task}” a plan or more of a dream? {late} late."],
+   ["{late} late on “{task}”. Brave. Let’s see how that works out.","I’m sure whatever you’ve been doing for {late} was way more important than “{task}”.","You and “{task}” should talk. You’ve been avoiding each other for {late}."],
+   ["“{task}” is {late} late. Should I get it a birthday cake?","{late}. “{task}” is basically furniture now.","Do “{task}” or delete it. It’s been {late}. I won’t tell anyone.","{late} on “{task}”. At this point I’m just impressed.","Remember “{task}”? No? It’s been {late}, so I don’t blame you."]],
+  [
+   ["{task}. Просто говорю вслух. Уже {late} прошло.","Кое-что по тебе скучает. {task}, уже {late}."],
+   ["{task}. Уже {late}. Сделаю вид, что не заметил. Но ненадолго.","Уверен, были дела поважнее. И всё же: {do}, ещё {late} назад."],
+   ["{task}. Уже {late}. Это теперь часть интерьера?","Уже {late}. Сделай или удали, я никому не скажу. {task}."]],
+  [
+   ["Напомни, кто хотел {do}? А то уже {late} прошло, я начинаю сомневаться.","Я не давлю. Просто кому-то надо было {do} ещё {late} назад.","Тук-тук. Ты вроде [собирался|собиралась] {do}. Уже {late} как."],
+   ["Уже {late} не можешь {do}. Уважаю упорство.","Интересно, что оказалось важнее, чем {do}. Уже {late} прошло. Сериал хоть хороший?","Ты уже {late} собираешься {do}. Я в тебя верю. Но всё меньше."],
+   ["Уже {late} собираешься {do}. Торт на годовщину заказывать?","{late} прошло. За это время можно было {do} и успеть об этом забыть.","Может, просто удалим? Никто не узнает, что ты [собирался|собиралась] {do}. Уже {late}, я устал ждать.","Каждый раз говорю, что надо {do}, и каждый раз тишина. Уже {late} так живём."]]],
+ polite:[
+  [
+   ["Just a small note: “{task}” was due {late} ago.","Whenever you have a moment, “{task}” is waiting. It’s {late} past due."],
+   ["“{task}” is {late} overdue. Shall we get it out of the way?","I don’t mean to press, but “{task}” has been waiting for {late}."],
+   ["“{task}” has been waiting for {late}. Perhaps a new date, or let it go?","It has been {late} since “{task}” was due. Might today be the day?","Forgive me for bringing up “{task}” again. It’s {late} overdue."]],
+  [
+   ["Позвольте напомнить: {do}. Прошло уже {late}."],
+   ["Не хочу быть назойливым, но {do} ждёт вас уже {late}.","{task}. Прошло уже {late}. Займёмся сейчас?"],
+   ["{task}. Прошло уже {late}. Перенести на другой день?","Простите, что снова об этом: {do}. Прошло уже {late}."]],
+  [
+   ["Прошу прощения, вы собирались {do}. Прошло уже {late}.","Позвольте напомнить: вам нужно было {do} ещё {late} назад."],
+   ["Не хочу быть назойливым, но вам нужно {do}. Прошло уже {late}.","Прошло уже {late}. Может быть, сейчас подходящий момент, чтобы {do}?"],
+   ["Вы уже {late} собираетесь {do}. Перенести на другой день?","Простите, что снова об этом. Вам нужно {do}, прошло уже {late}.","Если {do} уже не нужно, просто удалите, и я перестану напоминать. Прошло {late}."]]]
 };
 
-/* What the built-in chat says, per personality: [English lines, Russian lines]. {w} is ", tomorrow at 10:00" or nothing. */
+/* What Midas says out loud when a reminder is due, in the same order. */
+const REMIND={
+ savage:[["Hey. {x}. Now, before you forget again.","Time’s up, lazy. {x}.","Yo. {x}. Don’t make me say it twice."],["Эй. {x}. Время пришло, погнали.","Так, {y}. Не тупи, уже пора."],["Эй, пора {do}. Давай, не тупи.","Так, время {do}. Жопу [поднял|подняла], погнали.","Слышь, тебе надо {do}. Сейчас, а не потом."]],
+ sassy:[["Surprise. {x}.","You asked me to remind you, so: {x}."],["Сюрприз. {x}."],["Сюрприз: пора {do}.","Ты [просил|просила] напомнить. Напоминаю: пора {do}."]],
+ polite:[["A gentle reminder: {x}."],["Напоминаю: {y}."],["Напоминаю, вам пора {do}."]]
+};
+
+/* What the built-in chat says, per personality. {x} is the item, {y} the same inside a sentence, {w} is ", tomorrow at 10:00" or nothing. */
 const SAY={
-savage:{
- added:[['Got it: “{x}”{w}. Now actually do it.','“{x}”{w}. Written down, so no excuses.','Added “{x}”{w}. Don’t make me come after you.'],['Есть: «{x}»{w}. Теперь, блин, ещё и сделай.','«{x}»{w}. Всё, отмазки кончились.','Добавил «{x}»{w}. Только попробуй забить.']],
- reminder:[['Okay, I’ll bug you: “{x}”{w}.','“{x}”{w}. I’ll remind you. Ignore it and I’ll remind you louder.'],['Ок, напомню: «{x}»{w}.','«{x}»{w}. Напомню. А забьёшь, напомню ещё раз, но уже матом.']],
- event:[['It’s in: “{x}”{w}. Be on time for once.'],['Внёс: «{x}»{w}. И давай хоть раз без опозданий.']],
- done:[['Holy shit, you did it. “{x}” is done.','“{x}”, done. See? Nobody died.','Look at you. “{x}” is off the list.'],['Охренеть, свершилось. «{x}» готово.','«{x}» готово. Видишь, никто не умер.','Можешь же, когда захочешь. «{x}» вычёркиваю.']],
- deleted:[['“{x}” is gone. We’ll say it never happened.'],['«{x}» удалил. Сделаем вид, что ничего не было.']],
- moved:[['Moved: “{x}”{w}. Running from it again, huh?'],['Перенёс: «{x}»{w}. Опять бегаем от проблем?']],
- habit:[['New habit: “{x}”. Every day, not “when I feel like it”.'],['Новая привычка: «{x}». Каждый день, а не «когда будет настроение».']],
- logged:[['“{x}”, checked. {n}. Don’t screw up the streak.'],['«{x}», отметил. {n}. Смотри не просри серию.']],
- focus:[['{n} on the clock. Phone down, get to work.'],['Засёк {n}. Телефон в сторону, погнали.']],
- noted:[['Got it. I’ll remember that.'],['Запомнил.']],
- hello:[['Yo. What are we doing today?','Hey. What did you forget this time?'],['Здорово. Что делаем?','О, какие люди. Рассказывай, что там у тебя.']],
- thanks:[['Yeah, yeah. Go do your stuff.','Anytime. It’s literally all I do.'],['Да не за что. Иди делай дела.','Обращайся, мне всё равно больше нечем заняться.']],
- insult:[['Love you too. Now do your damn tasks.','Ouch. Your list still isn’t getting shorter, though.'],['И тебе не хворать. Дела-то кто делать будет?','Я тебя тоже люблю. Что там дальше по списку?','От такого слышу. Список сам себя не сделает.']],
- how:[['Better than your to-do list.'],['Получше, чем твой список дел.']],
- clear:[['Nothing on the list. Enjoy it while it lasts.'],['Пусто. Отдыхай, пока дают.']],
- noroast:[['Nothing to yell about. Everything’s done. Who are you and what did you do with my user?'],['Даже наорать не за что, всё сделано. Подозрительно, блин.']],
- lost:[['No clue what to do with that. Want it on your list?'],['Хрен его знает, что с этим делать. Записать в дела?']]},
-sassy:{
- added:[['Added “{x}”{w}. I believe in you. Mostly.','“{x}”{w}. Noted. The ball’s in your court.'],['Записал: «{x}»{w}. Верю в тебя. Почти.','«{x}»{w}. Есть. Мяч на твоей стороне.']],
- reminder:[['I’ll remind you: “{x}”{w}. Act surprised.'],['Напомню: «{x}»{w}. Можешь сделать удивлённое лицо.']],
- event:[['It’s in: “{x}”{w}. Try to look ready.'],['Внёс: «{x}»{w}. Сделай вид, что всё по плану.']],
- done:[['“{x}”, done. I’m almost proud.','Well, well. “{x}” is finished.'],['«{x}» готово. Я почти горжусь.','Ну надо же. «{x}» готово.']],
- deleted:[['“{x}” is gone. Problem solved, technically.'],['«{x}» удалил. Формально проблема решена.']],
- moved:[['Moved: “{x}”{w}. Future you says thanks.'],['Перенёс: «{x}»{w}. Пусть теперь об этом болит голова у тебя из будущего.']],
- habit:[['New habit: “{x}”. Day one of many, allegedly.'],['Новая привычка: «{x}». Первый день из многих. Якобы.']],
- logged:[['“{x}”, checked. {n}. Look at you.'],['«{x}», отметил. {n}. Красота.']],
- focus:[['{n}. Go. No peeking at your phone.'],['Засёк {n}. Поехали. И не подглядывай в телефон.']],
- noted:[['Filed away. I forget nothing.'],['Запомнил. Я ничего не забываю.']],
- hello:[['Oh, hi. Here to work or just visiting?'],['О, привет. Поработать или просто мимо?']],
- thanks:[['I know, I’m great.'],['Знаю, я прекрасен.']],insult:[['Charming. Shall we do a task now?'],['Очень мило. Может, теперь делами займёмся?']],how:[['Organized. You should try it.'],['Организованно. Рекомендую попробовать.']],
- clear:[['Nothing planned. Suspicious, but okay.'],['Планов нет. Подозрительно, но ладно.']],noroast:[['Nothing overdue. I had a whole speech ready.'],['Ничего не просрочено. А я такую речь приготовил.']],
- lost:[['That one went over my head. Put it on your list?'],['Это выше моего понимания. Записать в дела?']]},
-polite:{
- added:[['Noted: “{x}”{w}.'],['Записал: «{x}»{w}.']],reminder:[['I’ll remind you: “{x}”{w}.'],['Напомню: «{x}»{w}.']],event:[['It’s on your schedule: “{x}”{w}.'],['Внёс в расписание: «{x}»{w}.']],
- done:[['Well done. “{x}” is complete.'],['Отличная работа. «{x}» готово.']],deleted:[['Removed “{x}”.'],['Удалил: «{x}».']],moved:[['Moved: “{x}”{w}.'],['Перенёс: «{x}»{w}.']],
- habit:[['New habit: “{x}”. Good luck.'],['Новая привычка: «{x}». Удачи.']],logged:[['“{x}” is checked off. {n}.'],['«{x}», отметил. {n}.']],focus:[['{n} started. Good luck.'],['Засёк {n}. Удачной работы.']],noted:[['I’ll remember that.'],['Запомнил.']],
- hello:[['Hello. What can I do for you?'],['Здравствуйте. Чем помочь?']],thanks:[['You’re welcome.'],['Всегда пожалуйста.']],insult:[['I’m sorry you feel that way. How can I help?'],['Мне жаль, что так вышло. Чем помочь?']],how:[['Very well, thank you. And you?'],['Всё хорошо, спасибо. А у вас?']],
- clear:[['Nothing is planned.'],['Ничего не запланировано.']],noroast:[['Nothing is overdue. Excellent work.'],['Ничего не просрочено. Отличная работа.']],lost:[['I’m not sure what you’d like. Shall I add it to your list?'],['Не совсем понял. Записать это в дела?']]}
+ savage:{
+  added:[["Got it: “{x}”{w}. Now actually do it.","“{x}”{w}. Written down, so no excuses.","Added “{x}”{w}. Don’t make me come after you."],["Записал: {y}{w}. Попробуй только забить, блядь.","Ок, {y}{w}. Посмотрим, насколько тебя хватит.","Есть: {y}{w}. Всё, теперь не отвертишься."]],
+  reminder:[["Okay, I’ll bug you: “{x}”{w}.","“{x}”{w}. I’ll remind you. Ignore it and I’ll remind you louder."],["Ок, напомню: {y}{w}.","Напомню: {y}{w}. Забьёшь, буду орать матом."]],
+  event:[["It’s in: “{x}”{w}. Be on time for once."],["Вписал: {y}{w}. Давай хоть раз без опозданий, а?","Есть: {y}{w}. Только не проспи, блядь."]],
+  done:[["Holy shit, you did it. “{x}” is done.","“{x}”, done. See? Nobody died.","Look at you. “{x}” is off the list."],["Да ладно, [сделал|сделала]? Охуеть. Вычёркиваю: {y}.","Готово: {y}. Можешь же, блядь, когда захочешь.","Вычеркнул: {y}. [Красавчик|Красотка], честно, не ожидал."]],
+  deleted:[["“{x}” is gone. We’ll say it never happened."],["Удалил: {y}. Ну и хуй с ним.","Удалил: {y}. Сделаем вид, что ничего и не было."]],
+  moved:[["Moved: “{x}”{w}. Running from it again, huh?"],["Перенёс: {y}{w}. Опять завтраками кормишь?","Ок, {y}{w}. В этот раз точно, да? Ага, блядь."]],
+  habit:[["New habit: “{x}”. Every day, not “when I feel like it”."],["Новая привычка: {y}. Каждый день, блядь, а не под настроение."]],
+  logged:[["“{x}”, checked. {n}. Don’t screw up the streak."],["Отметил: {y}. {n}. Смотри не проеби серию."]],
+  focus:[["{n} on the clock. Phone down, get to work."],["Погнали, {n}. Телефон [убрал|убрала], я слежу."]],
+  noted:[["Got it. I’ll remember that."],["Ок, запомнил.","Понял, запомнил."]],
+  hello:[["Yo. What are we doing today?","Hey. What did you forget this time?"],["Здарова. Ну чё, работаем или опять хуйнёй страдаем?","О, [явился|явилась]. Рассказывай, чё там у тебя."]],
+  thanks:[["Yeah, yeah. Go do your stuff.","Anytime. It’s literally all I do."],["Да не за что. Иди работай.","Обращайся, чё."]],
+  insult:[["Love you too. Now do your damn tasks.","Ouch. Your list still isn’t getting shorter, though."],["От долбоёба слышу. Чё там у нас по списку?","[Сам такой|Сама такая]. Дела-то кто делать будет?","И тебе того же. Список сам себя не сделает, блядь."]],
+  how:[["Better than your to-do list."],["Да заебись. Получше, чем у тебя с делами.","Норм. Это у тебя там всё горит, а не у меня."]],
+  clear:[["Nothing on the list. Enjoy it while it lasts."],["Пусто. Отдыхай, пока дают.","Ничего нет. Я сам в шоке."]],
+  noroast:[["Nothing to yell about. Everything’s done. Who are you and what did you do with my user?"],["А не за что орать, всё сделано. Подозрительно, блядь."]],
+  lost:[["No clue what to do with that. Want it on your list?"],["Чё? Нихуя не понял. Записать это в дела?","Бля, вот тут я пас. Может, просто в дела записать?"]],
+  voice:[["So I can talk now. Bad news for you, you lazy fuck.","Good evening. You’ve got shit to do, and I’ve got all night."],["Ну всё, теперь я ещё и разговариваю. Тебе пиздец.","Раз, раз. Слышно? Отлично. Тогда иди работай, блядь."]],
+  quiet:[["Fine, I’ll shut up."],["Ладно, заткнулся."]]},
+ sassy:{
+  added:[["Added “{x}”{w}. I believe in you. Mostly.","“{x}”{w}. Noted. The ball’s in your court."],["Записал: {y}{w}. Верю в тебя. Почти.","Есть: {y}{w}. Дальше сам[|а]."]],
+  reminder:[["I’ll remind you: “{x}”{w}. Act surprised."],["Напомню: {y}{w}. Можешь сделать удивлённое лицо."]],
+  event:[["It’s in: “{x}”{w}. Try to look ready."],["Вписал: {y}{w}. Сделай вид, что всё идёт по плану."]],
+  done:[["“{x}”, done. I’m almost proud.","Well, well. “{x}” is finished."],["Готово: {y}. Я почти горжусь.","Ну надо же. Вычёркиваю: {y}."]],
+  deleted:[["“{x}” is gone. Problem solved, technically."],["Удалил: {y}. Нет дела, нет проблемы."]],
+  moved:[["Moved: “{x}”{w}. Future you says thanks."],["Перенёс: {y}{w}. Будущий ты скажет спасибо."]],
+  habit:[["New habit: “{x}”. Day one of many, allegedly."],["Новая привычка: {y}. Посмотрим, доживёт ли до пятницы."]],
+  logged:[["“{x}”, checked. {n}. Look at you."],["Отметил: {y}. {n}. Красота."]],
+  focus:[["{n}. Go. No peeking at your phone."],["Засёк {n}. И не подглядывай в телефон."]],
+  noted:[["Filed away. I forget nothing."],["Запомнил. Я вообще ничего не забываю, в отличие от некоторых."]],
+  hello:[["Oh, hi. Here to work or just visiting?"],["О, привет. Поработать или просто мимо [проходил|проходила]?"]],
+  thanks:[["I know, I’m great."],["Знаю, я прелесть."]],
+  insult:[["Charming. Shall we do a task now?"],["Как мило. Может, теперь делами займёмся?"]],
+  how:[["Organized. You should try it."],["Всё по плану. Попробуй как-нибудь, тебе понравится."]],
+  clear:[["Nothing planned. Suspicious, but okay."],["Планов нет. Подозрительно, но ладно."]],
+  noroast:[["Nothing overdue. I had a whole speech ready."],["Ничего не просрочено. А я такую речь приготовил."]],
+  lost:[["That one went over my head. Put it on your list?"],["Это выше моего понимания. Записать в дела?"]],
+  voice:[["I can talk now. You’ll miss the silence."],["Теперь я ещё и разговариваю. Скоро будешь скучать по тишине."]],
+  quiet:[["Silence it is."],["Молчу, молчу."]]},
+ polite:{
+  added:[["Noted: “{x}”{w}."],["Записал: {y}{w}."]],
+  reminder:[["I’ll remind you: “{x}”{w}."],["Напомню: {y}{w}."]],
+  event:[["It’s on your schedule: “{x}”{w}."],["Внёс в расписание: {y}{w}."]],
+  done:[["Well done. “{x}” is complete."],["Отлично, отмечаю: {y}."]],
+  deleted:[["Removed “{x}”."],["Удалил: {y}."]],
+  moved:[["Moved: “{x}”{w}."],["Перенёс: {y}{w}."]],
+  habit:[["New habit: “{x}”. Good luck."],["Новая привычка: {y}. Удачи."]],
+  logged:[["“{x}” is checked off. {n}."],["Отметил: {y}. {n}."]],
+  focus:[["{n} started. Good luck."],["Засёк {n}. Не буду мешать."]],
+  noted:[["I’ll remember that."],["Запомнил."]],
+  hello:[["Hello. What can I do for you?"],["Здравствуйте. Чем могу помочь?"]],
+  thanks:[["You’re welcome."],["Всегда пожалуйста."]],
+  insult:[["I’m sorry you feel that way. How can I help?"],["Жаль, что вы так считаете. Чем могу помочь?"]],
+  how:[["Very well, thank you. And you?"],["Всё хорошо, спасибо, что спросили. А у вас?"]],
+  clear:[["Nothing is planned."],["На это время ничего не запланировано."]],
+  noroast:[["Nothing is overdue. Excellent work."],["Ничего не просрочено. Отличная работа."]],
+  lost:[["I’m not sure what you’d like. Shall I add it to your list?"],["Боюсь, я не понял. Записать это в дела?"]],
+  voice:[["Good day. I’ll be speaking to you from now on."],["Добрый день. Теперь я буду говорить с вами вслух."]],
+  quiet:[["I’ll be silent."],["Хорошо, буду писать молча."]]}
 };
 const SAID={
- who:['I’m Midas. I keep track of your day and give you hell when you slack off. I’m not a big AI, so talk to me about plans, not the meaning of life.','Я Мидас. Слежу за твоими делами и ругаюсь, когда ты на них забиваешь. Я не нейросеть, так что со мной лучше про планы, а не про смысл жизни.'],
- help:['Just write it like you’d tell a friend:\n- Call mom tomorrow at 6\n- Remind me in 20 minutes to check the oven\n- Meeting on Friday from 3 to 4\n- Done with the bank\n- Move the dentist to Monday\n- Delete gym\n- What’s on tomorrow?\n- Plan my day\n- Focus 25 minutes\n- Drink water every day\n- Remember that I hate mornings','Пиши как другу:\n- Завтра в 6 вечера позвонить маме\n- Напомни через 20 минут проверить духовку\n- Встреча в пятницу с 15 до 16\n- Банк готово\n- Перенеси стоматолога на понедельник\n- Удали спортзал\n- Что у меня завтра?\n- Раскидай мой день\n- Фокус 25 минут\n- Пить воду каждый день\n- Запомни, что утром меня лучше не трогать'],
- nofind:['I can’t find “{x}” on your list.','Не нашёл в списке «{x}».'],which:['Which one?','Что именно?'],whatx:['What exactly?','А что именно?'],whenx:['When? For example: “{x} tomorrow at 10”.','Когда? Например: «{x} завтра в 10».'],
- on:['{d}:','{d}:'],lateH:['Overdue:','Просрочено:'],start:['Start with “{x}”.','Начни с «{x}».'],startLate:['Start with “{x}”. It’s been {late}.','Начни с «{x}». Ждёт уже {late}.'],
- nextEv:['“{x}” is at {t}.','В {t} у тебя «{x}».'],planned:['Here’s the plan for {d}:','План на {d}:'],planNo:['Nothing to fit in. Add some tasks for {d} first.','Раскидывать нечего. Сначала добавь дел на {d}.'],planFull:['There’s no free time left for: {x}.','Не влезло: {x}.'],planMore:['I kept breaks in. If it doesn’t suit you, move things around.','Перерывы оставил. Если что не так, двигай.'],
- habitTime:['I can’t do repeating reminders at a set time yet, so tick it off in Habits.','Напоминать каждый день в одно и то же время я пока не умею, так что отмечай в привычках.'],mem:['Here’s what I remember:','Вот что я помню:'],memNo:['Nothing yet. Say “remember that…”.','Пока ничего. Скажи «запомни, что…».'],theme:['Done. Better?','Готово. Так лучше?'],now:['It’s {t}, {d}.','Сейчас {t}, {d}.'],
- project:['New project: “{x}”.','Новый проект: «{x}».'],addIt:['Add it','Записать'],say:['add ','добавь '],sayDel:['delete ','удали '],sayDone:['done ','готово '],helpB:['What can you do?','Что ты умеешь?']
+ who:["I’m Midas. I keep track of your day and give you hell when you slack off. I’m not a big AI, so talk to me about plans, not the meaning of life.","Я Мидас. Слежу за твоими делами и ругаюсь, когда ты на них забиваешь. Я не нейросеть, так что про планы со мной можно, а про смысл жизни лучше с кем-нибудь другим."],
+ help:["Just write it like you’d tell a friend:\n- Call mom tomorrow at 6\n- Remind me in 20 minutes to check the oven\n- Meeting on Friday from 3 to 4\n- Done with the bank\n- Move the dentist to Monday\n- Delete gym\n- What’s on tomorrow?\n- Plan my day\n- Focus 25 minutes\n- Drink water every day\n- Remember that I hate mornings\n- Butler voice","Пиши как есть, я пойму:\n- Завтра в 6 вечера позвонить маме\n- Напомни через 20 минут проверить духовку\n- Встреча в пятницу с 15 до 16\n- Банк готово\n- Перенеси стоматолога на понедельник\n- Удали спортзал\n- Что у меня завтра?\n- Раскидай мой день\n- Фокус 25 минут\n- Пить воду каждый день\n- Запомни, что утром меня лучше не трогать\n- Голос дворецкого"],
+ nofind:["I can’t find “{x}” on your list.","Нет у тебя в списке такого: {y}."],
+ which:["Which one?","Какое именно?"],
+ whatx:["What exactly?","Что именно?"],
+ whenx:["When? For example: “{x} tomorrow at 10”.","А когда? Напиши, например: {x} завтра в 10."],
+ on:["{d}:","{d}:"],
+ lateH:["Overdue:","Просрочено:"],
+ start:["Start with “{x}”.","Начни с этого: {y}."],
+ startLate:["Start with “{x}”. It’s been {late}.","Начни с этого: {y}. Висит уже {late}."],
+ nextEv:["“{x}” is at {t}.","А в {t} у тебя {y}."],
+ planned:["Here’s the plan for {d}:","План на {d}:"],
+ planNo:["Nothing to fit in. Add some tasks for {d} first.","Раскидывать нечего. Сначала накидай дел на {d}."],
+ planFull:["There’s no free time left for: {x}.","Не влезло: {x}."],
+ planMore:["I kept breaks in. If it doesn’t suit you, move things around.","Перерывы оставил. Не нравится, двигай."],
+ habitTime:["I can’t do repeating reminders at a set time yet, so tick it off in Habits.","Каждый день в одно и то же время я напоминать пока не умею, так что отмечай [сам|сама]."],
+ mem:["Here’s what I remember:","Вот что я помню:"],
+ memNo:["Nothing yet. Say “remember that…”.","Пока ничего. Скажи «запомни, что…»."],
+ theme:["Done. Better?","Готово. Так лучше?"],
+ now:["It’s {t}, {d}.","Сейчас {t}, {d}."],
+ project:["New project: “{x}”.","Новый проект: «{x}»."],
+ addIt:["Add it","Записать"],
+ say:["add ","добавь "],
+ sayDel:["delete ","удали "],
+ sayDone:["done ","готово "],
+ helpB:["What can you do?","Что ты умеешь?"]
 };
+
+/* The four voices. They are characters of our own, made from the voices a device has (or Gemini's) plus sound effects:
+   nobody's real voice is copied. Shared by the app and the website.
+   dev: pitch and speed for a browser's or phone's voice. pc: the same for Windows, Mac and Linux voices, which go through fx.
+   gem: a Gemini voice and how it should act. cl: a voice on claude.ai and its speed. */
+const VOICES={
+ butler:{male:true,dev:[.88,.96],pc:[.9,.98],fx:'room',gem:['Charon','calm, dry, quietly amused and impeccably polite, like an old family butler'],cl:['rounded',.95]},
+ overlord:{male:true,dev:[.4,.84],pc:[.72,1.16],fx:'metal',shift:.86,gem:['Algenib','slow, low and quietly menacing, with amused contempt, like an all-powerful machine'],gshift:.92,cl:['glassy',.8]},
+ buddy:{male:true,dev:[1,1.12],pc:[1.04,1.12],gem:['Zubenelgenubi','casual and quick, joking around with a close friend'],cl:['buttery',1.1]},
+ bestie:{male:false,dev:[1.06,1.06],pc:[1.04,1.06],gem:['Aoede','playful and a little sarcastic, talking to a close friend'],cl:['airy',1.05]}};
+const speechLang=s=>/[а-яё]/i.test(s)?'ru':'en';
+// Takes out what only makes sense on screen.
+const forSpeech=s=>{const r=speechLang(s)==='ru';return String(s).replace(/[*_#`>«»“”"]/g,'').replace(/(\d\d:\d\d)\s*[–-]\s*(\d\d:\d\d)/g,r?'с $1 до $2,':'$1 to $2,').replace(/^\s*-\s+/gm,'').replace(/([^.!?:,\s])\s*\n+/g,'$1.\n').replace(/\s+/g,' ').trim().slice(0,1900)};
+const MAN=/\b(david|mark|george|ryan|guy|brian|andrew|christopher|eric|roger|steffan|thomas|daniel|alex|fred|oliver|arthur|james|tom|aaron|evan|nathan|pavel|dmitry|yuri|maxim)\b|павел|дмитрий|юрий|максим|\bmale\b|-x-(rud|ruf|gbb|gbd|rjs|iol|iom|tpd)\b/i,
+ WOMAN=/\b(zira|jenny|aria|michelle|ana|emma|ava|hazel|susan|libby|sonia|maisie|samantha|karen|moira|tessa|serena|kate|victoria|irina|svetlana|dariya|milena|katya)\b|ирина|светлана|милена|\bfemale\b|google (us english|русский)/i;
+/* The best of a browser's voices: right language, then man or woman, then a natural-sounding one. With local, only voices that work
+   on the device itself, because the others send the text to their maker. */
+function pickVoice(list,lang,name,local){const v=VOICES[name]||VOICES.butler,want=lang==='ru'?'ru-RU':name==='butler'?'en-GB':'en-US';
+ const score=x=>{const m=MAN.test(x.name),w=WOMAN.test(x.name);return((v.male?m&&!w:w)?8:m||w?0:3)+(x.lang.replace('_','-')===want?3:0)+(/natural|neural|premium|enhanced|siri/i.test(x.name)?4:0)+(/google/i.test(x.name)?1:0)};
+ return list.filter(x=>x.lang.slice(0,2).toLowerCase()===lang&&(!local||x.localService)).sort((a,b)=>score(b)-score(a))[0]||null}
+
+/* ---------- sound effects ---------- */
+function echo(ctx,sec,dark){const n=Math.ceil(ctx.sampleRate*sec),b=ctx.createBuffer(2,n,ctx.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);let y=0;for(let i=0;i<n;i++){y+=((Math.random()*2-1)-y)*dark;d[i]=y*Math.pow(1-i/n,3)}}const k=ctx.createConvolver();k.buffer=b;return k}
+/* Wires a voice through its effects and returns what to start: {src, length in seconds}. Works on a live or an offline context. */
+function voiceSound(ctx,buf,name,shift=1){const v=VOICES[name]||VOICES.butler,src=ctx.createBufferSource();src.buffer=buf;src.playbackRate.value=shift;
+ const G=g=>{const n=ctx.createGain();n.gain.value=g;return n},F=(type,f,gain=0,q=.8)=>{const n=ctx.createBiquadFilter();n.type=type;n.frequency.value=f;n.gain.value=gain;n.Q.value=q;return n};
+ let sum=0,top=1e-4;const d=buf.getChannelData(0);for(let i=0;i<d.length;i+=4){sum+=d[i]*d[i];top=Math.max(top,Math.abs(d[i]))}const level=G(Math.min(.12/Math.max(1e-4,Math.sqrt(sum/(d.length/4))),.9/top,6));
+ const end=ctx.createDynamicsCompressor();end.threshold.value=-14;end.ratio.value=5;end.attack.value=.004;end.release.value=.16;end.connect(ctx.destination);src.connect(level);let tail=.05;
+ if(v.fx==='metal'){tail=1.2;const mix=G(1),hp=F('highpass',40);level.connect(hp);hp.connect(G(.75)).connect(mix);
+  const ring=G(0),osc=ctx.createOscillator();osc.frequency.value=47;osc.connect(G(.2)).connect(ring.gain);osc.start();hp.connect(ring).connect(mix); // a low buzz, the machine in the voice
+  const pipe=ctx.createDelay(.1),back=G(.35);pipe.delayTime.value=.0087;hp.connect(pipe);pipe.connect(back).connect(pipe);pipe.connect(G(.14)).connect(mix); // a metal tube
+  const twin=ctx.createDelay(.1),lfo=ctx.createOscillator();twin.delayTime.value=.021;lfo.frequency.value=.35;lfo.connect(G(.0028)).connect(twin.delayTime);lfo.start();hp.connect(twin).connect(G(.18)).connect(mix); // a second voice close behind
+  const grit=ctx.createWaveShaper(),c=new Float32Array(1025);for(let i=0;i<1025;i++){const x=i/512-1;c[i]=Math.tanh(1.5*x)/Math.tanh(1.5)}grit.curve=c;
+  const body=F('lowshelf',170,6),bite=F('peaking',2500,3.5);mix.connect(body).connect(bite).connect(grit);const down=G(.62);down.connect(end);grit.connect(down);grit.connect(echo(ctx,1.6,.22)).connect(G(.2)).connect(down)}
+ else if(v.fx==='room'){tail=.4;const hp=F('highpass',75),air=F('peaking',3400,3);level.connect(hp).connect(air);air.connect(G(.95)).connect(end);air.connect(echo(ctx,.45,.5)).connect(G(.22)).connect(end)}
+ else level.connect(end);
+ return{src,length:buf.duration/shift+tail}}
 
 /* The built-in chat. No AI and no internet: it reads plain English and Russian about plans and acts on it.
    read(text) works out what was meant and touches nothing; think(text) does it and answers. */
@@ -177,6 +478,7 @@ function pullWhen(src){let s=' '+src+' ',date='',time='',end='',part='',exact=fa
 function tidy(s){s=s.replace(/\s+/g,' ').replace(/\s+([,.!?:;])/g,'$1').trim();let p;do{p=s;s=s.replace(/^[\s,.:;!?–—-]+|[\s,.:;!–—-]+$/g,'').replace(/(?:^|\s)(?:at|on|by|in|for|from|and|the|в|во|на|к|до|с|и)$/iu,'').replace(/^(?:to|that|about|and|for|о|об|про|что|чтобы|чтоб|и|мне|а)\s+(?=\S)/iu,'')}while(p!==s);return s?s[0].toUpperCase()+s.slice(1):''}
 
 const EVENTISH=rx('meeting|appointment|dentist|doctor|lesson|lecture|exam|interview|flight|party|concert|dinner|lunch|call with|date with|встреч\\p{L}*|созвон\\p{L}*|при[её]м\\p{L}*|врач\\p{L}*|стоматолог\\p{L}*|урок\\p{L}*|пара|лекци\\p{L}*|экзамен\\p{L}*|собес\\p{L}*|тренировк\\p{L}*|вечеринк\\p{L}*|рейс\\p{L}*|ужин|обед|свидани\\p{L}*|концерт\\p{L}*|совещани\\p{L}*');
+const VOICE_WORDS=[['butler','butler|jarvis|дворецк\\p{L}*|джарвис\\p{L}*'],['overlord','overlord|ultron|robot\\p{L}*|machine|evil|повелител\\p{L}*|[уа]льтрон\\p{L}*|робот\\p{L}*|машин\\p{L}*|зло\\p{L}*'],['buddy','buddy|bro|guy|normal|кореш\\p{L}*|пацан\\p{L}*|обычн\\p{L}*|мужск\\p{L}*'],['bestie','bestie|woman\\p{L}*|female|girl\\p{L}*|подруг\\p{L}*|женск\\p{L}*|девушк\\p{L}*']];
 const THEMES=[['day','day|light|white|светл\\p{L}*|дн[её]в\\p{L}*|бел\\p{L}*'],['night','night|dark|black|т[её]мн\\p{L}*|ночн\\p{L}*|ч[её]рн\\p{L}*'],['iron','iron|red|gold|красн\\p{L}*|золот\\p{L}*'],['tron','neon|blue|неон\\p{L}*|син\\p{L}*'],['soft','green|soft|зел[её]н\\p{L}*'],['auto','auto\\p{L}*|system|авто\\p{L}*|системн\\p{L}*']];
 function read(raw){let s=String(raw).replace(/\s+/g,' ').trim().replace(/^(?:(?:hey|ok|okay|эй|слушай|так|ну|а)[, ]+)?(?:midas|мидас)(?![\p{L}])[,!.: ]*/iu,'').replace(rx('please|pls|пожалуйста|плиз|плз'),' ').replace(/^\s*(?:can|could|will|would) you |^\s*(?:можешь|сможешь|ты можешь) /iu,'').replace(/\s+/g,' ').replace(/^[\s,]+|[\s,]+$/g,'');
  const q=/\?\s*$/.test(s),is=r=>new RegExp('^(?:'+r+')'+WE,'iu').test(s),has=r=>rx(r).test(s),after=r=>{const m=new RegExp('^(?:'+r+')'+WE,'iu').exec(s);return m?s.slice(m[0].length).trim():null};let x;
@@ -186,15 +488,18 @@ function read(raw){let s=String(raw).replace(/\s+/g,' ').trim().replace(/^(?:(?:
  if(is('thanks|thank you|thx|ty|спасибо|спс|пасиб\\p{L}*|благодарю'))return{do:'thanks'};
  if(has('who are you|what are you|are you (?:an? )?(?:ai|bot|human|real)|кто ты|ты кто|ты (?:нейросеть|ии|бот|робот|человек|живой)'))return{do:'who'};
  if(has('how are you|how.s it going|how you doing|как (?:ты|дела|жизнь|сам|поживаешь)|ч[её] как'))return{do:'how'};
- if(is('(?:go )?fuck (?:you|off)|you suck|you.re (?:stupid|useless|an idiot)|idiot|stupid|shut up|иди (?:ты )?(?:на|в|к)|пош[её]л (?:ты )?(?:на|в|к)|отстань|отвали|дурак|тупой|тупица|заткнись|сука|бесишь|достал|заебал'))return{do:'insult'};
+ {const who=VOICE_WORDS.find(w=>has(w[1])),about=has('voices?|aloud|out loud|голос\\p{L}*|вслух|озвучк\\p{L}*');
+  if((about||who)&&!pullWhen(s).date&&is('voices?|change|switch|set|use|turn|enable|disable|speak|talk|say|read|give|mute|unmute|голос|смени|поменяй|включи|выключи|отключи|сделай|говори|отвечай|читай|разговаривай|давай|поставь|озвучивай|убери|не говори|хочу')&&(about||is('speak|talk|switch|use|говори|отвечай|разговаривай')))return{do:'voice',x:who?who[0]:'',on:!has('off|mute|disable|stop|don.t|выключи|отключи|убери|не говори|не отвечай|не читай')}}
+ if(is('mute|stop talking|be quiet|говори молча|помолчи|молчи|не говори'))return{do:'voice',x:'',on:false};if(is('speak|talk|say something|поговори|говори|скажи что-нибудь|разговаривай')&&s.split(' ').length<4)return{do:'voice',x:'',on:true};
+ if(is('(?:go )?fuck (?:you|off)|you suck|you.re (?:stupid|useless|an idiot)|idiot|stupid|shut up|иди (?:ты )?(?:на|в|к)|пош[её]л (?:ты )?(?:на|в|к)|отстань|отвали|дурак|туп(?:ой|ая|ица)|заткнись|сука|бесишь|достал[аи]?|заебал[аи]?|долбо[её]б|долба[её]б|мудак|козёл|козел|пид\\p{L}+|хуй|нахуй|ебать|ты (?:долб\\p{L}+|туп\\p{L}+|дурак|мудак|лох)'))return{do:'insult'};
  if(has('roast me|scold me|yell at me|insult me|отругай|поругай|наругай|наори|обругай|пропесочь|отчитай'))return{do:'roast'};
  if(has('what time is it|what.s the time|what.s the date|what day is it|what is the (?:time|date)|который час|сколько времени|какое (?:сегодня )?число|какой (?:сегодня )?день'))return{do:'now'};
  if(is('plan (?:out )?(?:my |the )?(?:day|today|tomorrow|evening|morning)|organi[sz]e my|(?:с|рас)планируй|раскидай|распредели|расставь|составь (?:мне )?план'))return{do:'plan',date:pullWhen(s).date||today()};
  if(has('what.s overdue|what is overdue|what am i late|overdue tasks|что (?:у меня )?просрочен\\p{L}*|что (?:я )?просрочил\\p{L}*|просрочк\\p{L}*|мои долги'))return{do:'late'};
  if(has('what (?:should|do|can) i do|what now|what.s next|what next|where do i start|что (?:мне )?(?:делать|дальше)|с чего (?:мне )?начать|за что (?:мне )?(?:браться|взяться)|чем (?:мне )?заняться'))return{do:'next'};
  if(has('what do you (?:know|remember)|what you remember|что ты (?:обо мне |про меня )?(?:помнишь|знаешь)'))return{do:'mem'};
- if(has('brief(?:ing)?|agenda|summary|сводк\\p{L}*')||is('(?:what(?:.s)?|which|when|show|list|do i have|am i|anything)')&&(has('my|i|me|today|week|schedule|tasks?|to-?dos?|plans?|planned')||pullWhen(s).date)||is('что|ч[её]|какие|какой|покажи|есть|(?:мо[ий] |моё )?(?:планы|дела|задачи|расписание|список)')&&(has('(?:у )?меня|по плану|запланировано|план\\p{L}*|дел|дела|задач\\p{L}*|расписани\\p{L}*|список|недел\\p{L}*')||pullWhen(s).date))
-  return has('week|недел\\p{L}*')?{do:'week'}:has('tasks|to-?do|list|задач\\p{L}*|дела|список')&&!pullWhen(s).date?{do:'all'}:{do:'brief',date:pullWhen(s).date||today()};
+ if(has('brief(?:ing)?|agenda|summary|сводк\\p{L}*')||is('(?:what(?:.s)?|which|when|show|list|do i have|am i|anything)')&&(has('my|i|me|today|week|schedule|tasks?|to-?dos?|plans?|planned')||pullWhen(s).date)||is('что|ч[её]|какие|какой|покажи|есть|(?:мо[ий] |моё )?(?:планы|дела|задачи|расписание|список)')&&(has('(?:у )?меня|по плану|запланировано|план\\p{L}*|дел|дела|делам|задач\\p{L}*|расписани\\p{L}*|список|недел\\p{L}*')||pullWhen(s).date))
+  return has('week|недел\\p{L}*')?{do:'week'}:has('tasks|to-?do|list|задач\\p{L}*|дела|делам|список')&&!pullWhen(s).date?{do:'all'}:{do:'brief',date:pullWhen(s).date||today()};
  if((x=after('(?:start |set |запусти |включи |поставь )?(?:an? )?(?:focus|pomodoro|timer|фокус|помодоро|таймер)|засеки|сфокусируй\\p{L}*'))!==null){let n=25;const u=rx(`(?:for |на )?(${N})(?: ?(minutes?|mins?|hours?|минут\\p{L}*|мин|часа?|часов))?`),m=u.exec(x);if(m){n=num(m[1])*(/^(h|час)/i.test(m[2]||'')?60:1);x=x.replace(m[0],' ')}else if(rx('час|an hour').test(x)){n=60;x=x.replace(rx('(?:на )?час|(?:for )?an hour'),' ')}return{do:'focus',n:Math.min(240,Math.max(1,n)),x:tidy(x.replace(/^\s*(?:on|for|над|на)\s/iu,' '))}}
  if(has('theme|mode|look|тем[ауы]|режим|оформлени\\p{L}*')||is('(?:go|make it|сделай) ')){const th=THEMES.find(h=>has(h[1]));if(th)return{do:'theme',x:th[0]}}
  if((x=after('remember to|don.t let me forget to|не забыть|не дай (?:мне )?забыть'))!==null&&x)return add(x,'task');
@@ -215,9 +520,9 @@ function read(raw){let s=String(raw).replace(/\s+/g,' ').trim().replace(/^(?:(?:
 
 /* ---------- doing it ---------- */
 const ru=()=>cfg.lang==='ru'?1:0;
-const said=(k,v)=>{let s=SAID[k][ru()];if(v)for(const x in v)s=s.replace('{'+x+'}',()=>v[x]);return s};
+const said=(k,v)=>fill(sexed(SAID[k][ru()]),v&&{...v,y:low(v.x||'')});
 const recent={};
-function line(k,v={}){const a=(SAY[cfg.att]||SAY.savage)[k][ru()];let i=Math.floor(Math.random()*a.length);if(a.length>1&&recent[k]===i)i=(i+1)%a.length;recent[k]=i;let s=a[i];for(const x in v)s=s.replace('{'+x+'}',()=>v[x]);return s}
+function line(k,v={}){const a=(SAY[cfg.att]||SAY.savage)[k][ru()];let i=Math.floor(Math.random()*a.length);if(a.length>1&&recent[k]===i)i=(i+1)%a.length;recent[k]=i;return fill(sexed(a[i]),{...v,y:low(v.x||'')})}
 const WACC=['в воскресенье','в понедельник','во вторник','в среду','в четверг','в пятницу','в субботу'];
 function sayDay(d){const td=today();if(d===td)return ru()?'сегодня':'today';if(d===addDays(td,1))return ru()?'завтра':'tomorrow';const n=Math.round((pD(d)-pD(td))/864e5),full=fmt(d,{day:'numeric',month:'long'}),wd=pD(d).getDay();return ru()?`${WACC[wd]}${n>6||n<0?', '+full:''}`:`${fmt(d,{weekday:'long'})}${n>6||n<0?', '+full:''}`}
 const sayWhen=w=>!w.date?'':', '+sayDay(w.date)+(w.end?', '+w.time+'–'+w.end:w.time?(ru()?' в ':' at ')+w.time:'');
@@ -247,6 +552,7 @@ function think(text){const i=typeof text==='string'?read(text):text,now=Date.now
  case'note':run1('remember',{text:i.x});return out(line('noted'));
  case'mem':{const a=all('note');return out(a.length?said('mem')+'\n'+a.map(x=>'- '+x.text).join('\n'):said('memNo'))}
  case'focus':startFocus(i.n,i.x||'');return out(line('focus',{n:cnt(i.n,'min')}));
+ case'voice':if(i.x)cfg.voice=i.x;cfg.speak=i.on?'always':'never';saveCfg();drawVoice();planNative();return out(line(i.on?'voice':'quiet'));
  case'theme':run1('set_theme',{theme:i.x});return out(said('theme'));
  case'done':{const h=hit(['task','reminder','habit'],SAID.sayDone[ru()]);if(h.text&&!h.kind)return h;if(h.kind==='habit'){const r=run1('log_habit',{id:h.id,done:true});return out(line('logged',{x:h.name,n:streakStr(r.streak)}))}setDone(h.id,true);return out(line('done',{x:label(h)}))}
  case'delete':{const h=hit(['task','reminder','event','habit','project','note'],SAID.sayDel[ru()]);if(h.text&&!h.kind)return h;del(h.id,true);return out(line('deleted',{x:label(h)}))}
@@ -256,7 +562,7 @@ function think(text){const i=typeof text==='string'?read(text):text,now=Date.now
  case'all':{const a=all('task').filter(x=>!x.done).sort((p,q)=>(p.due||'9').localeCompare(q.due||'9')).slice(0,15);return out(a.length?a.map(x=>`- ${x.title}${sayWhen({date:x.due,time:x.time})}`).join('\n'):line('clear'))}
  case'brief':{const d=i.date,l=d===td?lateList():'',ids=new Set(overdue().map(x=>x.id)),a=listDay(d).filter(r=>!(d===td&&ids.has(r.x.id)));if(!a.length&&!l)return out(line('clear'));return out([l?said('lateH')+'\n'+l:'',a.length?said('on',{d:head1(sayDay(d))})+'\n'+a.map(rowText).join('\n'):''].filter(Boolean).join('\n\n'))}
  case'week':{const o=[];for(let k=0;k<7;k++){const d=addDays(td,k),a=listDay(d);if(a.length)o.push(head1(sayDay(d))+':\n'+a.map(rowText).join('\n'))}return out(o.join('\n\n')||line('clear'))}
- case'next':{const od=overdue().sort((a,b)=>(a.prio||2)-(b.prio||2)||dueAt(a)-dueAt(b))[0],ev=listDay(td).find(r=>r.x.kind==='event'&&at(td,r.tm)>now),pick1=od||all('task').filter(x=>!x.done).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9')||(a.prio||2)-(b.prio||2))[0],e=ev?' '+said('nextEv',{x:label(ev.x),t:ev.tm}):'';if(!pick1)return out(e.trim()||line('clear'));lastId=pick1.id;return out((od?said('startLate',{x:label(od),late:lateStr(now-dueAt(od))}):said('start',{x:label(pick1)}))+e)}
+ case'next':{const od=overdue().sort((a,b)=>(a.prio||2)-(b.prio||2)||dueAt(a)-dueAt(b))[0],ev=listDay(td).find(r=>r.x.kind==='event'&&at(td,r.tm)>now),pick1=od||all('task').filter(x=>!x.done).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9')||(a.prio||2)-(b.prio||2))[0],e=ev?' '+said('nextEv',{x:label(ev.x),t:ev.tm}):'';if(!pick1)return out(e.trim()||line('clear'));lastId=pick1.id;return out((od?said('startLate',{x:label(od),late:lateWords(now-dueAt(od))}):said('start',{x:label(pick1)}))+e)}
  case'roast':{const a=overdue();if(!a.length)return out(line('noroast'));const used=new Set();return out(a.slice(0,3).map((x,k)=>{let s,n=0;do{s=roastLine(x,now,k+n)}while(used.has(s.tpl)&&n++<9);used.add(s.tpl);return s.text}).join('\n\n')+'\n\n'+said('start',{x:label(a[0])}))}
  case'plan':return out(planDay(i.date));
  default:{const f=find(i.x,['task','reminder']),n=f.length===1?label(f[0]):'';return out(line('lost'),[...(n?[[t('doneB')+': '+n,SAID.sayDone[ru()]+n]]:[]),[said('addIt'),SAID.say[ru()]+i.x],[said('helpB'),said('helpB')]])}}}
@@ -287,7 +593,7 @@ const at=(date,time)=>{const d=pD(date),[h,m]=(time||'00:00').split(':').map(Num
 const hm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
 const uid=k=>k+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const okDate=s=>/^\d{4}-\d\d-\d\d$/.test(s||''),okTime=s=>/^([01]\d|2[0-3]):[0-5]\d$/.test(s||'');
-const I={today:'<path d="M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M8 3v4M16 3v4"/>',chat:'<path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"/>',tasks:'<path d="M9 6h11M9 12h11M9 18h11M4 6l.8.8L6.300 5M4 12l.8.8L6.300 11M4 18l.8.8L6.300 17"/>',focus:'<circle cx="12" cy="13" r="7.500"/><path d="M12 9v4l2.500 2M9.500 2.500h5"/>',plus:'<path d="M12 5v14M5 12h14"/>',settings:'<path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/>',go:'<path d="M12 19V5M6 11l6-6 6 6"/>',stop:'<rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>'};
+const I={today:'<path d="M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M8 3v4M16 3v4"/>',chat:'<path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"/>',tasks:'<path d="M9 6h11M9 12h11M9 18h11M4 6l.8.8L6.300 5M4 12l.8.8L6.300 11M4 18l.8.8L6.300 17"/>',focus:'<circle cx="12" cy="13" r="7.500"/><path d="M12 9v4l2.500 2M9.500 2.500h5"/>',plus:'<path d="M12 5v14M5 12h14"/>',sound:'<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/>',mute:'<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path d="M16 9.500l5 5M21 9.500l-5 5"/>',settings:'<path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/>',go:'<path d="M12 19V5M6 11l6-6 6 6"/>',stop:'<rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>'};
 const ic=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
 
 /* ---------- settings store ---------- */
@@ -300,13 +606,19 @@ const MODELS=[['claude-opus-5-5','Opus 5.5','complex','mOpus','claude'],['claude
  ['gpt-6.2-sol','GPT-6.2 Sol','','mSol','openai'],['gpt-6.3-astra','GPT-6.3 Astra','','mAstra','openai'],['gpt-6-luna','GPT-6 Luna','','mLuna','openai'],
  ['gemini-4-hydrogen','Gemini 4 Hydrogen','','mHydro','gemini'],['gemini-4-carbon','Gemini 4 Carbon','','mCarbon','gemini'],['gemini-3.5-flash-lite','Gemini 3.5 Flash-Lite','','mLite','gemini']].filter(m=>SWEAT||m[4]==='claude');
 const provOf=id=>/^claude/.test(id)?'claude':/^gem/.test(id)?'gemini':'openai';
-const cfg=Object.assign({lang:(navigator.language||'').startsWith('ru')?'ru':'en',name:'',speak:'voice',lead:10,vlang:'auto',wake:WAKE,voiceReady:false,py:'',skin:'auto',att:'savage',nag:true,nagEvery:2,speakScold:true,model:MODELS[0][0]},LS.get('cfg',{}));
+const cfg=Object.assign({lang:(navigator.language||'').startsWith('ru')?'ru':'en',name:'',speak:'voice',lead:10,vlang:'auto',wake:WAKE,voiceReady:false,py:'',skin:'auto',att:'savage',nag:true,nagEvery:2,speakScold:true,model:MODELS[0][0],voice:'butler',speakRem:true,speakBg:false,gvoice:null,sex:'m'},LS.get('cfg',{}));
 if(cfg.wake==='atlas, атлас, jarvis, джарвис')cfg.wake=WAKE;
 if(SWEAT)for(const id of cfg.extra||[])MODELS.push([id,id,'','',provOf(id)]);
 const cur=()=>MODELS.find(m=>m[0]===cfg.model)||MODELS[0];
 if(DEMO){if(Q.get('skin'))cfg.skin=Q.get('skin');if(Q.get('lang'))cfg.lang=Q.get('lang')==='ru'?'ru':'en'}
 const saveCfg=()=>LS.set('cfg',cfg);
-const t=(k,v)=>{let s=(TEXT[k]||[k,k])[cfg.lang==='ru'?1:0];if(v)for(const x in v)s=s.replace('{'+x+'}',()=>v[x]);return s};
+const fill=(s,v)=>v?s.replace(/\{(\w+)\}/g,(m,k)=>k in v?v[k]:m):s;
+// [он|она]: the form for a man or a woman, for Russian.
+const sexed=s=>s.replace(/\[([^|\]]*)\|([^\]]*)\]/g,(_,m,f)=>cfg.sex==='f'?f:m);
+const low=s=>s&&!/^.[A-ZА-ЯЁ]/.test(s)?s[0].toLowerCase()+s.slice(1):s;
+// «Позвонить в банк» is an action and fits inside a sentence; «Отчёт» is a thing.
+const isDo=s=>{const w=s.toLowerCase().split(/\s+/),x=/^(не|срочно|быстро|наконец)$/.test(w[0])?w[1]||'':w[0];return /(ть|ти|чь)(ся|сь)?$/.test(x)&&!/ость$|^(путь|часть|мать|дочь|ночь|печь|речь|помощь|смерть|память|сеть|сети|кровать|тетрадь|гость|гости|дети|новости|части|кости|пять|шесть|девять|десять|область|очередь|вещь|почти)$/.test(x)};
+const t=(k,v)=>fill(sexed((TEXT[k]||[k,k])[cfg.lang==='ru'?1:0]),v);
 const loc=()=>cfg.lang==='ru'?'ru-RU':'en-GB';
 
 /* ---------- themes ---------- */
@@ -365,6 +677,8 @@ const overdue=()=>{const n=Date.now();return open().filter(x=>dueAt(x)<n).sort((
 const UNIT={min:['minute','минуту','минуты','минут'],h:['hour','час','часа','часов'],d:['day','день','дня','дней']};
 const cnt=(n,u)=>{const f=UNIT[u];if(cfg.lang!=='ru')return n+' '+f[0]+(n===1?'':'s');const a=n%10,b=n%100;return n+' '+(a===1&&b!==11?f[1]:a>1&&a<5&&(b<12||b>14)?f[2]:f[3])};
 const lateStr=ms=>{const m=Math.max(1,Math.round(ms/MIN));if(m<90)return cnt(m,'min');const h=Math.round(m/60);return h<36?cnt(h,'h'):cnt(Math.round(h/24),'d')};
+// The same, the way people say it: "half an hour", «почти час».
+const lateWords=ms=>{const m=Math.round(ms/MIN),r=cfg.lang==='ru'?1:0;return m>=105?lateStr(ms):m>=75?['an hour and a half','полтора часа'][r]:m>=60?['an hour','больше часа'][r]:m>=50?['almost an hour','почти час'][r]:m>=28&&m<=33?['half an hour','полчаса'][r]:cnt(Math.max(5,Math.round(m/5)*5),'min')};
 const streak=h=>{let n=0,d=today();const l=h.log||{};if(!l[d])d=addDays(d,-1);while(l[d]){n++;d=addDays(d,-1)}return n};
 const streakStr=n=>{const s=n>1?t('streak',{n:cnt(n,'d')}):t('streak1');return s[0].toUpperCase()+s.slice(1)};
 const pstat=p=>{const ts=all('task').filter(x=>x.project===p.name),d=ts.filter(x=>x.done).length;return{n:ts.length,d,pc:ts.length?Math.round(d/ts.length*100):0}};
@@ -383,29 +697,33 @@ function note(text,o={}){const box=$('#notes'),el=document.createElement('div'),
  if(DESK&&DESK.notification)DESK.notification.show({body}).catch(()=>{});
  else if(DK){if(!document.hasFocus())DK.notify({title:o.scold?'Midas':o.title||'Midas',body})}
  else if(!NAT&&!DEMO&&document.hidden&&window.Notification&&Notification.permission==='granted')(navigator.serviceWorker?navigator.serviceWorker.getRegistration():Promise.resolve()).then(r=>r?r.showNotification('Midas',{body,icon:'icon-192.png',tag:ids[0]||'midas'}):new Notification('Midas',{body})).catch(()=>{});
- if(cfg.speak==='always'||(o.scold&&cfg.speakScold))speak(text)}
+ if(o.scold?cfg.speakScold:cfg.speakRem)sayLater(o.say||text)}
 
 /* ---------- reminders and scolding: one schedule, shared with Android ---------- */
 const awake=ms=>{const d=new Date(ms),h=d.getHours();if(h>=8&&h<23)return ms;if(h>=23)d.setDate(d.getDate()+1);d.setHours(8,0,0,0);return d.getTime()};
 // Midas gets ruder the later it is: under 3 hours, the same day, days. Each new scolding takes the next line, so it doesn't repeat itself.
-function roastLine(x,when,extra=0){const late=Math.max(0,when-dueAt(x)),n=late<3*HOUR?0:late<24*HOUR?1:2,p=LS.get('roasts3',null);let a=(ROASTS[cfg.att]||ROASTS.savage)[cfg.lang==='ru'?1:0][n];
- if(p&&p.lang===cfg.lang&&p.att===cfg.att&&p.lines&&p.lines[n])a=a.concat(p.lines[n]);const step=late<48*HOUR?Math.round(late/(Math.max(.5,+cfg.nagEvery||2)*HOUR)):1000+Math.round(late/(24*HOUR)),seed=[...String(x.id||'')].reduce((s,c)=>s+c.charCodeAt(0),0),tpl=a[(seed+step+extra)%a.length];
- return{tpl,text:tpl.replace('{task}',()=>label(x)).replace('{late}',()=>lateStr(late))}}
+function roastLine(x,when,extra=0){const late=Math.max(0,when-dueAt(x)),n=late<3*HOUR?0:late<24*HOUR?1:2,p=LS.get('roasts4',null),rus=cfg.lang==='ru',act=rus&&isDo(label(x));let a=(ROASTS[cfg.att]||ROASTS.savage)[act?2:rus?1:0][n];
+ if((act||!rus)&&p&&p.lang===cfg.lang&&p.att===cfg.att&&p.lines&&p.lines[n])a=a.concat(p.lines[n]);const step=late<48*HOUR?Math.round(late/(Math.max(.5,+cfg.nagEvery||2)*HOUR)):1000+Math.round(late/(24*HOUR)),seed=[...String(x.id||'')].reduce((s,c)=>s+c.charCodeAt(0),0),tpl=a[(seed+step+extra)%a.length];
+ return{tpl,text:fill(sexed(tpl),{task:label(x),do:low(label(x)),late:lateWords(late)}).replace(/(^|[.!?…] )([a-zа-яё])/g,(_,p,c)=>p+c.toUpperCase())}}
+// What a due reminder sounds like, said out loud.
+const remindLine=(x,when)=>{const s=label(x),r=REMIND[cfg.att]||REMIND.savage,a=r[cfg.lang!=='ru'?0:isDo(s)?2:1];return fill(sexed(a[Math.floor(when/MIN)%a.length]),{x:s,y:low(s),do:low(s)})};
+const eventLine=e=>{const x=cfg.lang==='ru'?low(e.title):e.title;return +cfg.lead?t('remEvent',{x,n:cnt(+cfg.lead,'min')}):t('remEvent0',{x})};
 const roast=(items,when)=>roastLine(items[0],when).text+(items.length>1?t('more',{n:items.length}):'');
 function schedule(from,to){const out=[],lead=(+cfg.lead||0)*MIN,add=(when,o)=>{if(when>=from&&when<to)out.push({at:when,...o})};
- for(const e of all('event'))if(okDate(e.date)&&e.start)add(at(e.date,e.start)-lead,{key:'e'+e.id+e.date+e.start,title:t('event'),body:`${e.start}  ${e.title}`,ids:[]});
- for(const x of open()){const d=dueAt(x);if(x.kind==='reminder'||x.time)add(d,{key:'r'+x.id+d,title:t('reminder'),body:label(x),ids:[x.id]});if(x.snooze)add(x.snooze,{key:'z'+x.id+x.snooze,title:t('reminder'),body:label(x),ids:[x.id]})}
+ for(const e of all('event'))if(okDate(e.date)&&e.start)add(at(e.date,e.start)-lead,{key:'e'+e.id+e.date+e.start,title:t('event'),body:`${e.start}  ${e.title}`,say:eventLine(e),ids:[]});
+ for(const x of open()){const d=dueAt(x);if(x.kind==='reminder'||x.time)add(d,{key:'r'+x.id+d,title:t('reminder'),body:label(x),say:remindLine(x,d),ids:[x.id]});if(x.snooze)add(x.snooze,{key:'z'+x.id+x.snooze,title:t('reminder'),body:label(x),say:remindLine(x,x.snooze),ids:[x.id]})}
  if(cfg.nag){const every=Math.max(.5,+cfg.nagEvery||2)*HOUR,b=new Map();
   for(const x of open()){const d=Math.max(dueAt(x),x.snooze||0);let k=d+30*MIN,n=0;while(k<to&&n++<600){const w=Math.ceil(awake(k)/(5*MIN))*5*MIN;if(w>=from&&w<to){if(!b.has(w))b.set(w,new Map());b.get(w).set(x.id,x)}k+=k-d>48*HOUR?24*HOUR:every}}
   for(const[w,m]of b){const xs=[...m.values()].sort((p,q)=>dueAt(p)-dueAt(q));add(w,{key:'n'+w,title:t('scold'),body:roast(xs,w),ids:xs.map(x=>x.id),scold:true})}}
  return out.sort((a,b)=>a.at-b.at)}
-let started=Date.now();
-function check(){if(DEMO)return;const now=Date.now(),seen=LS.get('seen',{});
- for(const o of schedule(now-15*MIN,now+1)){if(seen[o.key])continue;seen[o.key]=now;if(o.scold)seen.last=now;if(NAT&&o.at<started)continue;note(o.body,{title:o.title,ids:o.ids,scold:o.scold})}
+let started=Date.now(),away=false;
+// With the Android app in the background the phone itself reminds, so the page keeps quiet.
+function check(){if(DEMO||away)return;const now=Date.now(),seen=LS.get('seen',{});
+ for(const o of schedule(now-15*MIN,now+1)){if(seen[o.key])continue;seen[o.key]=now;if(o.scold)seen.last=now;if(NAT&&o.at<started)continue;note(o.body,{title:o.title,ids:o.ids,scold:o.scold,say:o.say})}
  for(const k in seen)if(now-seen[k]>4*864e5)delete seen[k];LS.set('seen',seen)}
 function catchUp(){if(NAT||DEMO||!cfg.nag)return;const now=Date.now(),seen=LS.get('seen',{}),od=overdue().filter(x=>now-dueAt(x)>30*MIN&&!(x.snooze>now));
  if(od.length&&awake(now)===now&&now-(seen.last||0)>Math.max(.5,+cfg.nagEvery||2)*HOUR){seen.last=now;LS.set('seen',seen);note(roast(od,now),{title:t('scold'),ids:od.map(x=>x.id),scold:true})}}
-function planNative(){if(!NAT)return;const now=Date.now();try{NAT.schedule(JSON.stringify(schedule(now+1000,now+7*864e5).slice(0,120).map(o=>({at:o.at,key:o.key,title:o.scold?'Midas':o.title,body:o.body,ids:o.ids,names:o.ids.map(i=>label(S.items.get(i)||{})),scold:!!o.scold}))),t('doneB'),t('snooze'))}catch{}}
+function planNative(){if(!NAT)return;const now=Date.now(),aloud=o=>{const s=cfg.speakBg&&(o.scold?cfg.speakScold:cfg.speakRem)?forSpeech(o.say||o.body):'';return s?{say:s,voice:natVoice(s)}:{}};const plan=schedule(now+1000,now+7*864e5).slice(0,120);if(plan.length&&notifState()==='default')NAT.requestNotifications();try{NAT.schedule(JSON.stringify(plan.map(o=>({at:o.at,key:o.key,title:o.scold?'Midas':o.title,body:o.body,ids:o.ids,names:o.ids.map(i=>label(S.items.get(i)||{})),scold:!!o.scold,...aloud(o)}))),t('doneB'),t('snooze'))}catch{}}
 function takeNative(){if(!NAT)return;let a=[];try{a=JSON.parse(NAT.takeActions()||'[]')}catch{}for(const x of a)for(const id of x.ids||[]){const it=S.items.get(id);if(!it)continue;if(x.act==='done')setDone(id,true);else put({...it,snooze:x.until})}}
 
 /* ---------- views ---------- */
@@ -486,7 +804,7 @@ $('#sheet').addEventListener('submit',e=>{e.preventDefault();const f=F0,title=f.
  if(k==='habit'){o.name=title;o.log=base.log||{}}
  if(k==='project'){o.name=title;o.deadline=f.date||'';if(base.name&&base.name!==title)all('task').filter(x=>x.project===base.name).forEach(x=>put({...x,project:title}))}
  if(k==='note')o.text=title;
- $('#sheet').close();put(o);if(NAT&&(k==='event'||k==='reminder'||o.time)&&notifState()==='default')NAT.requestNotifications();if(k==='event'||k==='reminder'||k==='task'){const d=o.date||o.due||(o.at||'').slice(0,10);if(d&&view==='today'){day=d;renderToday()}}});
+ $('#sheet').close();put(o);if(k==='event'||k==='reminder'||k==='task'){const d=o.date||o.due||(o.at||'').slice(0,10);if(d&&view==='today'){day=d;renderToday()}}});
 const needProject=n=>{if(n&&!all('project').some(p=>p.name===n))put({id:uid('pj'),kind:'project',name:n,deadline:''})};
 
 /* ---------- clicks ---------- */
@@ -534,11 +852,11 @@ async function claude({stable,live='',messages,tools,onText,signal,effort='low',
  if(AI.sample){const o={model,modelTier:m[2],effort,cache:false};if(onText)o.onText=onText;if(signal)o.signal=signal;if(tools)o.tools=tools;
   const r=await AI.sample([{role:'user',content:stable+'\n\n'+live},...messages],o);return{text:r.text,other:r.modelApplied!==model}}
  return DIRECT.ask({provider:m[4],key:AI.keys[m[4]],model,stable,live,messages,tools,onText,signal,effort})}
-const PERSONA={savage:'Personality: the user\'s blunt best friend texting them. The user asked for swearing. Swear the way real people do, in passing and only where it lands (fuck, shit, ass, "lazy fuck"; in Russian ordinary living мат: «блядь», «пиздец», «жопа», «хер», «нахрен»), never one curse per line as decoration. Short, uneven, spoken sentences. Be specific about what they dodged and tease them about it, then help. No stock phrases, no theatrical insults, no metaphors about machines, no motivational-poster lines. No slurs, no threats, nothing about looks, health or identity.',
+const PERSONA={savage:'Personality: the user\'s blunt best friend texting them. The user asked for swearing. Swear the way real people do, in passing and only where it lands (fuck, shit, ass, "lazy fuck"; in Russian ordinary living мат, the way people really talk: «блядь», «сука», «долбоёб», «пиздец», «нихуя», «похуй», «заебал»), never one curse per line as decoration. Short, uneven, spoken sentences. Be specific about what they dodged and tease them about it, then help. No stock phrases, no theatrical insults, no metaphors about machines, no motivational-poster lines. No slurs, no threats, nothing about looks, health or identity.',
  sassy:'Personality: witty and sarcastic. Tease the user about overdue items. No swearing.',polite:'Personality: a courteous, unflappable butler. Point out overdue items kindly but firmly.'};
 const rules=()=>`You are Midas, the personal assistant of ${cfg.name||'the user'}. You manage their time, schedule, projects, tasks, habits and reminders, and talk about anything else they like.
 ${PERSONA[cfg.att]||PERSONA.savage}
-- In Russian, write the way Russians actually text, never as if translated from English, say «ты» (the butler says «вы») and avoid forms that give the user a gender.
+- In Russian, write the way Russians actually text, never as if translated from English, say «ты» (the butler says «вы») and use ${cfg.sex==='f'?'feminine forms for the user (сделала)':'masculine forms for the user (сделал)'}. You yourself are masculine.
 - Answer in the language of the user's latest message (Russian or English), in 1 to 4 sentences unless they ask for more. Plain text: no headings, tables or emoji. Short "- " lists are fine when the message did not come by voice.
 - Change things only through the tools, and say something was added, moved, finished or deleted only after the tool succeeded. Use the ids from the data.
 - Dates are YYYY-MM-DD and times HH:MM, 24-hour, local. Work out "tomorrow", "в пятницу" or "in 20 minutes" from Now.
@@ -575,6 +893,7 @@ const TOOLS=[
  tool('delete_item','Delete any item by id. Only when the user asks for it.',{id:str},['id'],i=>{need(i.id);del(i.id,true);return{ok:true}}),
  tool('remember','Save a lasting fact or preference about the user.',{text:str},['text'],i=>({ok:true,id:put({id:uid('nt'),kind:'note',text:String(i.text)}).id})),
  tool('start_focus','Start the focus timer.',{minutes:{type:'integer'},label:str},['minutes'],i=>{startFocus(+i.minutes||25,String(i.label||''));return{ok:true}}),
+ tool('set_voice','Change the voice that reads answers aloud, or turn it on or off. butler: calm and polite, like Jarvis. overlord: a deep menacing machine, like Ultron. buddy: an ordinary guy. bestie: a woman.',{voice:{type:'string',enum:Object.keys(VOICES)},on:{type:'boolean'}},[],i=>{if(VOICES[i.voice])cfg.voice=i.voice;if(i.on!=null||i.voice)cfg.speak=i.on===false?'never':'always';saveCfg();drawVoice();planNative();return{ok:true}}),
  tool('set_theme','Change the look of the app.',{theme:{type:'string',enum:SKINS}},['theme'],i=>{if(!SKINS.includes(i.theme))throw new Error('unknown theme');cfg.skin=i.theme;saveCfg();applySkin();return{ok:true}})
 ];
 let chat=LS.get('chat',[]).filter(m=>m&&m.text),busy=null;
@@ -589,10 +908,10 @@ function composers(){$$('[data-composer]').forEach(f=>{const old=f.querySelector
  f.onsubmit=e=>{e.preventDefault();if(busy){busy.abort();return}const v=ta.value;if(v.trim()){ta.value='';grow();ask(v)}};
  f.querySelector('[data-mic]').onclick=()=>mic();const ml=f.querySelector('[data-ml]');if(ml)ml.onclick=()=>{cfg.vlang=micLang()==='ru'?'en':'ru';saveCfg();composers()}})}
 async function ask(text,o={}){text=String(text||'').trim();if(!text)return;
- if(/^(stop|стоп|хватит|тихо|quiet)[.!]?$/i.test(text)){hush();return}
+ if(/^(stop|стоп|хватит|тихо|quiet)[.!]?$/i.test(text)||(speaking&&/^(заткнись|замолчи|shut up)[.!]?$/i.test(text))){hush();return}
  if(busy){toast(t('stop')+'?');return}
  show('chat');chat.push({role:'user',text:o.label||text,full:o.label?text:undefined});
- if(!aiReady()){const i=o.intent||read(text);let r;try{r=think(i)}catch(e){r={text:t('err',{x:e.message||e})}}const lost=SWEAT&&i.do==='lost'&&!DEMO;chat.push({role:'assistant',text:r.text+(lost?' '+t('smarter'):''),chips:r.chips,fix:lost,skip:true});chat[chat.length-2].skip=true;saveChat();renderChat();if(o.speak||cfg.speak==='always'||(cfg.speak==='voice'&&o.voice))speak(r.text);return}
+ if(!aiReady()){const i=o.intent||read(text);let r;try{r=think(i)}catch(e){r={text:t('err',{x:e.message||e})}}const lost=SWEAT&&i.do==='lost'&&!DEMO;chat.push({role:'assistant',text:r.text+(lost?' '+t('smarter'):''),chips:r.chips,fix:lost,skip:true});chat[chat.length-2].skip=true;saveChat();renderChat();if(aloud(o))speak(r.text);return}
  const h=[];for(const m of chat.slice(-20)){if(m.skip)continue;const r=m.role==='user'?'user':'assistant',c=m.full||m.text;if(h.length&&h[h.length-1].role===r)h[h.length-1].content+='\n'+c;else h.push({role:r,content:c})}while(h.length&&h[0].role!=='user')h.shift();
  const m={role:'assistant',text:'',wait:true};chat.push(m);busy=new AbortController();composers();renderChat();orb('think');
  const paint=()=>{const el=$('#msgs').lastElementChild;if(el){el.outerHTML=bubble(m);bottom()}};
@@ -600,22 +919,42 @@ async function ask(text,o={}){text=String(text||'').trim();if(!text)return;
  catch(e){const c=e&&e.code;m.text=(e&&e.text)||'';if(c!=='cancelled'){const why=c==='rate_limited'?t('rate',{x:aiName()}):c==='bad_key'?t('badKey',{x:aiName()}):c==='offline'?t('offline',{x:aiName()}):c==='refused'?t('refused',{x:aiName()}):c==='not_granted'?t('denied'):t('err',{x:(e&&(e.message||e.code))||e});if(m.text)m.note=why;else{m.text=why;m.skip=true}m.fix=c==='bad_key'}
   if(!m.text)chat.splice(chat.indexOf(m),1)}
  delete m.wait;busy=null;composers();saveChat();renderChat();orb('idle');
- if(m.text&&!m.skip){if(o.speak||cfg.speak==='always'||(cfg.speak==='voice'&&o.voice))speak(m.text);freshRoasts()}}
-async function freshRoasts(){const same=p=>p&&p.lang===cfg.lang&&p.att===cfg.att,p=LS.get('roasts3',null),L=cfg.lang==='ru'?1:0;if(same(p)&&Date.now()-p.on<3*864e5)return;
- LS.set('roasts3',{lang:cfg.lang,att:cfg.att,on:Date.now(),lines:same(p)?p.lines:null});
- try{const r=await claude({model:PROV[cur()[4]].small,stable:`You write the notifications of Midas, a day planner that nags its user about skipped tasks. ${PERSONA[cfg.att]}`,messages:[{role:'user',content:`Write notifications for me in ${L?'Russian, as a Russian would text a friend, with no forms that give me a gender':'English'}, each under 25 words, about one task I skipped. Put {task} once in each (the task's name; keep it inside ${L?'«»':'“”'}) and {late} once (it becomes, say, ${L?'«3 часа» or «2 дня», in the accusative, so it fits after «уже»':'"3 hours" or "2 days"'}). These show the voice, so match it and don't copy them:\n${ROASTS[cfg.att][L].flat().slice(0,9).join('\n')}\nReply with only a JSON array of three arrays of 4 strings: for a task that is a bit late, hours late, and days late.`}]});
-  const s=r.text,a=JSON.parse(s.slice(s.indexOf('['),s.lastIndexOf(']')+1)).map(g=>g.filter(x=>typeof x==='string'&&x.length<260&&x.includes('{task}')));if(a.length===3){LS.set('roasts3',{lang:cfg.lang,att:cfg.att,on:Date.now(),lines:a});planNative()}}catch{}}
+ if(m.text&&!m.skip){if(aloud(o))speak(m.text);freshRoasts()}}
+const aloud=o=>cfg.speak==='always'||(cfg.speak==='voice'&&!!(o.voice||o.speak));
+async function freshRoasts(){const same=p=>p&&p.lang===cfg.lang&&p.att===cfg.att,p=LS.get('roasts4',null),L=cfg.lang==='ru'?1:0;if(same(p)&&Date.now()-p.on<3*864e5)return;
+ LS.set('roasts4',{lang:cfg.lang,att:cfg.att,on:Date.now(),lines:same(p)?p.lines:null});const slot=L?'{do}':'{task}';
+ try{const r=await claude({model:PROV[cur()[4]].small,stable:`You write the notifications of Midas, a day planner that nags its user about skipped tasks. ${PERSONA[cfg.att]}`,messages:[{role:'user',content:`Write notifications for me in ${L?`Russian, as a Russian would text a friend, talking to ${cfg.sex==='f'?'a woman (ты сделала)':'a man (ты сделал)'}`:'English'}, each under 25 words, about one task I skipped. ${L?'Put {do} once in each: it becomes an action in the infinitive, such as «позвонить в банк», so build the sentence around that and put no quotes around it.':"Put {task} once in each (the task's name; keep it inside “”)."} Put {late} once (it becomes, say, ${L?'«3 часа» or «2 дня», in the accusative, so it fits after «уже»':'"3 hours" or "2 days"'}). These show the voice, so match it and don't copy them:\n${ROASTS[cfg.att][L?2:0].flat().slice(0,12).map(sexed).join('\n')}\nReply with only a JSON array of three arrays of 4 strings: for a task that is a bit late, hours late, and days late.`}]});
+  const s=r.text,a=JSON.parse(s.slice(s.indexOf('['),s.lastIndexOf(']')+1)).map(g=>g.filter(x=>typeof x==='string'&&x.length<260&&x.includes(slot)));if(a.length===3){LS.set('roasts4',{lang:cfg.lang,att:cfg.att,on:Date.now(),lines:a});planNative()}}catch{}}
 $('#clearChat').onclick=()=>{if(busy||!chat.length)return;const old=chat;chat=[];saveChat();renderChat();note(t('cleared'),{quiet:true,ttl:6000,act:[t('undo'),()=>{chat=old;saveChat();renderChat()}]})};
 $('#modelSel').onchange=e=>{cfg.model=e.target.value;saveCfg();if(!aiReady())openSettings()};
 
 /* ---------- voice out ---------- */
-let TTS=null,speaking=false;
-const spoke=v=>{speaking=v;orb(v?'speak':'idle')};
-function speak(s){s=String(s).replace(/[*_#`>]/g,'').slice(0,1900);const l=/[а-яё]/i.test(s)?'ru':'en';
- if(DEMO)return;if(NAT){try{NAT.speak(s,l==='ru'?'ru-RU':'en-US')}catch{}}
- else if(TTS)TTS.speak(s,{language:l}).catch(()=>{});
- else if(window.speechSynthesis&&!window.claude){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang=l==='ru'?'ru-RU':'en-US';u.onstart=()=>spoke(true);u.onend=u.onerror=()=>spoke(false);speechSynthesis.speak(u)}}
-function hush(){try{NAT?NAT.stopSpeak():TTS?TTS.stop():speechSynthesis.cancel()}catch{}spoke(false)}
+let TTS=null,speaking=false,playing=null,talk=0,ended=null,gemRest=0,sayQ=Promise.resolve();const warned={};
+const spoke=v=>{speaking=v;orb(v?'speak':busy?'think':'idle');if(!v&&ended){const f=ended;ended=null;f()}};
+const nap=ms=>new Promise(r=>setTimeout(r,ms));
+const gemVoice=()=>SWEAT&&!!AI.keys.gemini&&(cfg.gvoice==null?cur()[4]==='gemini':cfg.gvoice);
+const natVoice=s=>{const l=speechLang(s),v=VOICES[cfg.voice]||VOICES.butler;return{lang:l==='ru'?'ru-RU':cfg.voice==='butler'?'en-GB':'en-US',male:v.male,pitch:v.dev[0],rate:v.dev[1]}};
+// Reminders wait their turn, so two at once don't talk over each other.
+function sayLater(s){sayQ=sayQ.then(()=>nap(650)).then(()=>live||busy?0:Promise.race([speak(s),nap(8000+s.length*130)])).catch(()=>{})}
+async function playSound(bytes,name,shift,me){const ctx=actx||(actx=new(window.AudioContext||window.webkitAudioContext)());await Promise.race([ctx.resume(),nap(700)]);if(ctx.state!=='running')throw new Error('no sound yet');
+ const buf=await ctx.decodeAudioData(bytes.buffer?bytes.slice().buffer:bytes);if(me!==talk)return;const v=voiceSound(ctx,buf,name,shift);playing=v.src;v.src.start();spoke(true);nap(v.length*1000).then(()=>{if(me===talk){playing=null;spoke(false)}})}
+/* Says something in the chosen voice: Claude's own on claude.ai, Gemini's if wanted, else the phone's, the computer's or the browser's.
+   The promise ends when the talking does. */
+async function speak(text){const s=forSpeech(text);if(!s)return;hush();const me=talk,l=speechLang(s),name=VOICES[cfg.voice]?cfg.voice:'butler',v=VOICES[name],over=new Promise(r=>{ended=r});
+ if(TTS){TTS.speak(s,{language:l,voice:v.cl[0],rate:v.cl[1]}).catch(()=>spoke(false));return over}
+ if(window.claude)return;
+ if(gemVoice()&&Date.now()>gemRest)try{const a=await DIRECT.say({key:AI.keys.gemini,text:s,voice:v.gem[0],style:v.gem[1]});if(me!==talk)return;await playSound(a,name,v.gshift||1,me);return over}
+  catch(e){if(me!==talk)return;gemRest=Date.now()+5*MIN;toast(t('gvoiceErr',{x:e.message||e.code||e}))}
+ if(NAT){const n=natVoice(s);try{NAT.speak(s,n.lang,n.male,n.pitch,n.rate)}catch{spoke(false)}return over}
+ if(DK&&DK.speak)try{const r=await DK.speak({text:s,lang:natVoice(s).lang,male:v.male,pitch:v.pc[0],rate:v.pc[1]});if(me!==talk)return;if(r){await playSound(r.wav,name,(v.shift||1)*(v.male&&!r.male?.82:1),me);return over}}catch{if(me!==talk)return}
+ const syn=window.speechSynthesis;if(!syn){spoke(false);return}let list=syn.getVoices();for(let i=0;!list.length&&i<8;i++){await nap(120);list=syn.getVoices()}if(me!==talk)return;
+ const pick=pickVoice(list,l,name,!SWEAT);if(list.length&&!pick){if(!warned[l]){warned[l]=1;toast(t('noVoice',{x:t(l==='ru'?'langRu':'langEn')}))}spoke(false);return}
+ // In short pieces: some browsers cut off long ones. A woman's voice is lowered when a man's was wanted.
+ const parts=[];for(const p of s.match(/[^.!?…]+[.!?…]*\s*/g)||[s])if(parts.length&&(parts[parts.length-1]+p).length<200)parts[parts.length-1]+=p;else parts.push(p);
+ parts.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p);u.lang=pick?pick.lang:natVoice(s).lang;if(pick)u.voice=pick;u.pitch=v.dev[0]*(v.male&&pick&&WOMAN.test(pick.name)?.75:1);u.rate=v.dev[1];if(!i)u.onstart=()=>{if(me===talk)spoke(true)};u.onend=()=>{if(me===talk&&i===parts.length-1)spoke(false)};u.onerror=()=>{if(me===talk)spoke(false)};syn.speak(u)});return over}
+function hush(){talk++;try{if(playing)playing.stop()}catch{}playing=null;try{NAT?NAT.stopSpeak():TTS?TTS.stop().catch(()=>{}):window.speechSynthesis&&speechSynthesis.cancel()}catch{}spoke(false)}
+function drawVoice(){const b=$('#voiceBtn'),on=cfg.speak==='always';if(!b)return;b.innerHTML=ic(on?'sound':'mute');b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',t(on?'voiceOff':'voiceOn'));b.title=t(on?'voiceOff':'voiceOn')}
+$('#voiceBtn').onclick=()=>{const on=cfg.speak!=='always';cfg.speak=on?'always':'never';saveCfg();drawVoice();if(on)speak(line('voice'));else{hush();toast(line('quiet'))}};
 
 /* ---------- voice in ---------- */
 let DICT=null,live=null;
@@ -635,7 +974,8 @@ function mic(){if(speaking){hush();return}if(busy)return;const k=micKind();
  if(k==='dict'){let got='';setLive({stop(){DICT.stop().catch(()=>{})}});mic.part=s=>hear(got+s);mic.fin=s=>{got+=s+' ';hear(got)};mic.end=()=>heard(got);DICT.start().catch(e=>{setLive(null);if(e&&e.code==='not_granted'){DICT=null;composers()}});return}
  if(b)b.focus();toast(t(DK?'voiceOS':'voiceNone'))}
 window.midasEvent=e=>{if(e.type==='partial'){const b=box();if(b&&live)b.value=e.text}else if(e.type==='final')heard(e.text);else if(e.type==='mic-error'){setLive(null);const b=box();if(b)b.value='';toast(t(e.text==='denied'?'micDenied':'micErr'))}else if(e.type==='speak-start')spoke(true);else if(e.type==='speak-end')spoke(false);
- else if(e.type==='resume'){if(live)setLive(null);started=Date.now();takeNative();if(day<today())day=today();render();planNative()}else if(e.type==='notify')drawSettings();else if(e.type==='add')openSheet('task',null,{date:today()})};
+ else if(e.type==='pause')away=true;
+ else if(e.type==='resume'){away=false;if(live)setLive(null);started=Date.now();takeNative();if(day<today())day=today();render();planNative()}else if(e.type==='notify')drawSettings();else if(e.type==='add')openSheet('task',null,{date:today()})};
 
 /* Wake words on a PC, heard by the offline listener (src/listener.py). */
 const wakes=()=>cfg.wake.split(',').map(s=>s.trim().toLowerCase()).filter(Boolean);
@@ -696,8 +1036,9 @@ function drawSettings(force){const d=$('#settings');if(!force&&!d.open)return;co
  ${!HASAI?'':`<section class="set"><h3>${esc(t('brain'))}</h3><p class="small mute">${esc(t(SWEAT?'keyHelp':'useAcc'))}</p>${SWEAT?Object.entries(PROV).map(([p,v])=>`<div class="prov"><h4>${v.name}</h4>${AI.keys[p]?`<div class="sw"><span>${esc(t('connected',{x:v.name}))}</span><button class="btn" data-unkey="${p}">${esc(t('disconnect'))}</button></div>${MODELS.filter(m=>m[4]===p).map(m=>opt('model',m[0],m[1],m[3]?t(m[3]):'')).join('')}`:`<form data-key="${p}" style="display:grid;gap:10px"><label class="fld"><span>${esc(t('key',{x:v.name}))}</span><input id="key-${p}" type="password" autocomplete="off" spellcheck="false" placeholder="${v.hint}" required></label><div class="row"><button class="btn pri">${esc(t('connect'))}</button><a href="${v.url}" target="_blank" rel="noopener" class="small">${esc(t('getKey'))}</a></div></form>`}</div>`).join('')+`<form id="otherF" class="prov"><label class="fld"><span>${esc(t('otherId'))}</span><input id="otherM" autocomplete="off" spellcheck="false" maxlength="80" pattern="[A-Za-z0-9][A-Za-z0-9._:\\-]+" required></label><button class="btn">${esc(t('useIt'))}</button></form>`:MODELS.map(m=>opt('model',m[0],m[1],t(m[3]))).join('')}</section>`}
  <section class="set"><h3>${esc(t('persona'))}</h3>${['savage','sassy','polite'].map(a=>opt('att',a,t(a),t(a+'D'))).join('')}${sw('nag')}${cfg.nag?sel('nagEvery',t('nagEvery'),[.5,1,2,3,4,6].map(n=>[n,t('h',{n})]))+sw('speakScold'):''}<p class="small mute">${esc(t('nagHelp'))}</p><button class="btn" id="tryS">${esc(t('testScold'))}</button></section>
  <section class="set"><h3>${esc(t('remind'))}</h3><p class="small mute">${esc(ns==='denied'?t('notifOff'):t(DK?'notifDesk':NAT?'notifNative':ns==='art'?'notifArt':'notifWeb'))}</p>${ns==='granted'?`<p class="small">${esc(t('notifOn'))}</p>`:ns==='default'||(NAT&&ns==='denied')?`<button class="btn pri" id="askN">${esc(t('allowN'))}</button>`:''}${sel('lead',t('lead'),[0,5,10,15,30,60].map(n=>[n,n+' '+t('min')]))}</section>
- <section class="set"><h3>${esc(t('you'))}</h3><label class="fld"><span>${esc(t('name'))}</span><input id="c-name" data-txt="name" value="${esc(cfg.name)}" maxlength="40" autocomplete="given-name"></label><div class="fld"><span>${esc(t('language'))}</span><div class="seg">${[['en','English'],['ru','Русский']].map(([v,n])=>`<button data-opt="lang" data-val="${v}" aria-pressed="${cfg.lang===v}">${n}</button>`).join('')}</div></div></section>
- <section class="set"><h3>${esc(t('voice'))}</h3><p class="small mute">${esc(t(app?'voiceDesk':DK?'voiceOS':micKind()?'voiceHelpMic':'voiceNone'))}</p>${app||micKind()==='one'?`<div class="fld"><span>${esc(t('micLang'))}</span><div class="seg">${[...(app?[['auto',t('both')]]:[]),['en','English'],['ru','Русский']].map(([v,n])=>`<button data-opt="vlang" data-val="${v}" aria-pressed="${app?cfg.vlang===v:micLang()===v}">${esc(n)}</button>`).join('')}</div></div>`:''}${app?`<label class="fld"><span>${esc(t('wake'))}</span><input id="c-wake" data-txt="wake" value="${esc(cfg.wake)}"></label><div class="row"><button class="btn${cfg.voiceReady?'':' pri'}" id="vSet">${esc(t('setupVoice'))}</button>${cfg.voiceReady?`<button class="btn pri" id="vTog">${esc(t(V.proc?'stopVoice':'startVoice'))}</button>`:''}</div><pre class="vlog${vtext?'':' hide'}" id="vlog">${esc(vtext)}</pre>`:''}${sel('speak',t('speakR'),[['voice',t('spV')],['always',t('spA')],['never',t('spN')]])}</section>
+ <section class="set"><h3>${esc(t('you'))}</h3><label class="fld"><span>${esc(t('name'))}</span><input id="c-name" data-txt="name" value="${esc(cfg.name)}" maxlength="40" autocomplete="given-name"></label><div class="fld"><span>${esc(t('language'))}</span><div class="seg">${[['en','English'],['ru','Русский']].map(([v,n])=>`<button data-opt="lang" data-val="${v}" aria-pressed="${cfg.lang===v}">${n}</button>`).join('')}</div></div>${cfg.lang==='ru'?`<div class="fld"><span>${esc(t('callMe'))}</span><div class="seg">${[['m',t('sexM')],['f',t('sexF')]].map(([v,n])=>`<button data-opt="sex" data-val="${v}" aria-pressed="${cfg.sex===v}">${esc(n)}</button>`).join('')}</div></div>`:''}</section>
+ <section class="set"><h3>${esc(t('voice'))}</h3>${Object.keys(VOICES).map(k=>opt('voice',k,t(k),t(k+'D'))).join('')}<button class="btn" id="hearV">${esc(t('hear'))}</button>${sel('speak',t('speakR'),[['always',t('spA')],['voice',t('spV')],['never',t('spN')]])}${sw('speakRem')}${NAT&&(cfg.speakRem||cfg.speakScold)?sw('speakBg')+`<p class="small mute">${esc(t('bgHelp'))}</p>`:''}${SWEAT&&AI.keys.gemini?`<label class="sw"><span>${esc(t('gvoice'))}</span><input type="checkbox" id="gvoice" ${gemVoice()?'checked':''}></label><p class="small mute">${esc(t('gvoiceHelp'))}</p>`:window.claude?'':`<p class="small mute">${esc(t(SWEAT&&!NAT&&!DK?'voiceWeb':'voiceDev')+(SWEAT?' '+t('gvoiceAd'):''))}</p>`}</section>
+ <section class="set"><h3>${esc(t('mic'))}</h3><p class="small mute">${esc(t(app?'voiceDesk':DK?'voiceOS':micKind()?'voiceHelpMic':'voiceNone'))}</p>${app||micKind()==='one'?`<div class="fld"><span>${esc(t('micLang'))}</span><div class="seg">${[...(app?[['auto',t('both')]]:[]),['en','English'],['ru','Русский']].map(([v,n])=>`<button data-opt="vlang" data-val="${v}" aria-pressed="${app?cfg.vlang===v:micLang()===v}">${esc(n)}</button>`).join('')}</div></div>`:''}${app?`<label class="fld"><span>${esc(t('wake'))}</span><input id="c-wake" data-txt="wake" value="${esc(cfg.wake)}"></label><div class="row"><button class="btn${cfg.voiceReady?'':' pri'}" id="vSet">${esc(t('setupVoice'))}</button>${cfg.voiceReady?`<button class="btn pri" id="vTog">${esc(t(V.proc?'stopVoice':'startVoice'))}</button>`:''}</div><pre class="vlog${vtext?'':' hide'}" id="vlog">${esc(vtext)}</pre>`:''}</section>
  ${window.claude?`<section class="set"><h3>${esc(t('desk'))}</h3><p class="small mute">${esc(t(app?deskOn?'deskOn':'deskBanner':inst==='unavailable'?'deskNA':'deskHelp'))}</p><div class="row">${app?(deskOn?'':`<button class="btn pri" id="dOn">${esc(t('enable'))}</button>`)+`<button class="btn" id="dAuto">${esc(t(autoOn?'autoOn':'autoOff'))}</button>`:inst==='available'||(inst==='installed'&&DESK.install.open)?`<button class="btn pri" id="dInst">${esc(t(inst==='installed'?'openApp':'install'))}</button>`:''}</div></section>`:''}
  ${DK?`<section class="set"><h3>${esc(t('desk'))}</h3><p class="small mute">${esc(t('deskApp'))}</p>${DK.canLogin?`<label class="sw"><span>${esc(t('login'))}</span><input type="checkbox" id="dkLogin" ${DKlogin?'checked':''}></label>`:''}</section>`:''}
  <section class="set"><h3>${esc(t('memory'))}</h3>${all('note').map(n=>`<div class="sw"><span style="overflow-wrap:anywhere">${esc(n.text)}</span><button class="btn bad" data-forget="${esc(n.id)}">${esc(t('del'))}</button></div>`).join('')||`<p class="small mute">${esc(t('memNone'))}</p>`}</section>
@@ -708,6 +1049,7 @@ function drawSettings(force){const d=$('#settings');if(!force&&!d.open)return;co
  on('askN',()=>{if(NAT)NAT.requestNotifications();else Notification.requestPermission().then(()=>drawSettings())});
  on('vSet',setupVoice);on('vTog',()=>V.proc?stopVoice():startVoice());on('dOn',enableDesk);on('dAuto',autostart);
  on('dInst',()=>DESK.install[inst==='installed'?'open':'request']().then(async()=>{try{inst=await DESK.install.state()}catch{}drawSettings()},e=>toast(e.message||String(e))));
+ on('hearV',()=>speak(line('voice')));const gv=$('#gvoice');if(gv)gv.onchange=()=>{cfg.gvoice=gv.checked;gemRest=0;saveCfg();speak(line('voice'))};
  const dl=$('#dkLogin');if(dl)dl.onchange=()=>DK.setLogin(dl.checked).then(v=>{DKlogin=v;drawSettings()});
  on('dCopy',()=>{const s=JSON.stringify({midas:1,items:[...S.items.values()].map(x=>({id:x.id,...clean(x)}))});navigator.clipboard.writeText(s).then(()=>toast(t('copied')),()=>{$('#pasteF').classList.remove('hide');$('#pasteT').value=s;$('#pasteT').select();toast(t('copyFail'))})});
  on('dPaste',()=>{$('#pasteF').classList.toggle('hide');$('#pasteT').focus()});
@@ -719,8 +1061,8 @@ function drawSettings(force){const d=$('#settings');if(!force&&!d.open)return;co
 const pickModel=id=>{cfg.model=id;saveCfg()};
 let DKlogin=false;if(DK){DK.getLogin().then(v=>{DKlogin=v});DK.onCommand(c=>{if(c==='new')openSheet('task',null,{date:today()});else if(c==='brief'){show('chat');act('aBrief')}else if(c==='focus'){startFocus(25,'');show('focus')}else if(c==='chat'){show('chat');box().focus()}})}
 $('#settings').addEventListener('click',e=>{const b=e.target.closest('[data-opt],[data-forget]');if(!b)return;if(b.dataset.forget){del(b.dataset.forget,true);drawSettings();return}const k=b.dataset.opt;cfg[k]=b.dataset.val;saveCfg();
- if(k==='skin')applySkin();if(k==='lang')relabel();if(k==='att')planNative();if(k==='model')$('#modelSel').value=cur()[0];if(k==='vlang'){composers();if(V.proc){stopVoice();setTimeout(startVoice,600)}}drawSettings()});
-$('#settings').addEventListener('change',e=>{const d=e.target.dataset,v=e.target.value;if(d.chk)cfg[d.chk]=e.target.checked;else if(d.sel)cfg[d.sel]=d.sel==='speak'?v:+v;else if(d.txt)cfg[d.txt]=v.trim()||(d.txt==='wake'?WAKE:'');else return;saveCfg();if(d.txt==='name')renderToday();if(d.chk==='nag')drawSettings();planNative()});
+ if(k==='skin')applySkin();if(k==='lang')relabel();if(k==='att'||k==='sex'||k==='voice')planNative();if(k==='voice')speak(line('voice'));if(k==='model')$('#modelSel').value=cur()[0];if(k==='vlang'){composers();if(V.proc){stopVoice();setTimeout(startVoice,600)}}drawSettings()});
+$('#settings').addEventListener('change',e=>{const d=e.target.dataset,v=e.target.value;if(d.chk)cfg[d.chk]=e.target.checked;else if(d.sel)cfg[d.sel]=d.sel==='speak'?v:+v;else if(d.txt)cfg[d.txt]=v.trim()||(d.txt==='wake'?WAKE:'');else return;saveCfg();if(d.txt==='name')renderToday();if(d.sel==='speak')drawVoice();if(d.chk==='nag'||d.chk==='speakRem'||d.chk==='speakScold')drawSettings();planNative()});
 const KINDS=['task','event','reminder','habit','project','note','focus'];
 function importData(s){let a;try{a=JSON.parse(s);a=Array.isArray(a)?a:a.items}catch{return-1}if(!Array.isArray(a))return-1;let n=0;
  for(const x of a){if(!x||typeof x.id!=='string'||!/^[a-z]+_[a-z0-9]+$/.test(x.id)||!KINDS.includes(x.kind))continue;const c=S.items.get(x.id);if(c&&(c.updated||0)>=(x.updated||0))continue;if(x.kind==='reminder'&&!/^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(x.at||''))continue;put({...x});n++}return n}
@@ -728,16 +1070,16 @@ function importData(s){let a;try{a=JSON.parse(s);a=Array.isArray(a)?a:a.items}ca
 /* ---------- start ---------- */
 function relabel(){root.lang=cfg.lang;$$('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));$$('[data-tp]').forEach(e=>e.placeholder=t(e.dataset.tp));$$('[data-ta]').forEach(e=>e.setAttribute('aria-label',t(e.dataset.ta)));
  $('#acts').innerHTML=['aBrief','aPlan','aNext','aRoast'].map(k=>`<button class="chip" data-act="${k}">${esc(t(k))}</button>`).join('');const ms=$('#modelSel');ms.classList.toggle('hide',!HASAI);ms.innerHTML=SWEAT?Object.entries(PROV).map(([p,v])=>`<optgroup label="${v.name}${AI.keys[p]?'':', '+esc(t('noKey'))}">${MODELS.filter(m=>m[4]===p).map(m=>`<option value="${esc(m[0])}">${esc(m[1])}</option>`).join('')}</optgroup>`).join(''):MODELS.map(m=>`<option value="${m[0]}">Claude ${m[1]}${m[3]==='mFable'?`, ${esc(t('notPro'))}`:''}</option>`).join('');ms.value=cur()[0];if(DK)DK.setLang(cfg.lang);
- nav();composers();render();renderChat();drawFocus();if(deskOn)setTray();planNative()}
+ nav();composers();render();renderChat();drawFocus();drawVoice();if(deskOn)setTray();planNative()}
 function demoSeed(){const td=today(),ru=cfg.lang==='ru',n=new Date(),p=m=>{const d=new Date(+n+m*MIN);return ymd(d)===td?hm(d):m<0?'00:05':m<60?'23:56':'23:59'};const add=(kind,o)=>{const id=uid('dm');S.items.set(id,{id,kind,created:1,updated:1,...o})};cfg.name='';
  add('project',{name:ru?'Диплом':'Thesis',deadline:addDays(td,14)});const P=ru?'Диплом':'Thesis';
  add('task',{title:ru?'Позвонить в банк':'Call the bank',due:td,time:p(-190),prio:1,done:false});add('event',{title:ru?'Созвон с командой':'Team call',date:td,start:p(40),end:p(75),notes:'Zoom'});add('task',{title:ru?'Дописать главу 2':'Finish chapter 2',due:td,time:p(150),project:P,prio:2,done:false});add('task',{title:ru?'Купить подарок':'Buy a gift',due:n.getHours()<20?td:addDays(td,1),time:'',prio:3,done:false});add('task',{title:ru?'План глав':'Outline',project:P,due:'',done:true,doneOn:td});
  const log={};for(let i=1;i<6;i++)log[addDays(td,-i)]=true;add('habit',{name:ru?'Спортзал':'Gym',log});add('habit',{name:ru?'Читать 20 минут':'Read 20 minutes',log:{[td]:true}})}
-if(DEMO){demoSeed();cfg.nag=false;window.addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||!e.data.midas)return;const m=e.data;if(SKINS.includes(m.skin)){cfg.skin=m.skin;applySkin()}if(m.lang){cfg.lang=m.lang==='ru'?'ru':'en';S.items.clear();demoSeed();relabel()}if(m.scold){const x=overdue();if(['savage','sassy','polite'].includes(m.att))cfg.att=m.att;if(x.length)note(roast(x,Date.now()+(m.scold*MIN)),{title:t('scold'),ids:[x[0].id],scold:true})}})}
+if(DEMO){demoSeed();cfg.nag=cfg.speakScold=cfg.speakRem=false;window.addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||!e.data.midas)return;const m=e.data;if(SKINS.includes(m.skin)){cfg.skin=m.skin;applySkin()}if(m.lang){cfg.lang=m.lang==='ru'?'ru':'en';S.items.clear();demoSeed();relabel()}if(m.scold){const x=overdue();if(['savage','sassy','polite'].includes(m.att))cfg.att=m.att;if(x.length)note(roast(x,Date.now()+(m.scold*MIN)),{title:t('scold'),ids:[x[0].id],scold:true})}})}
 Orb.init();applySkin();relabel();show(VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'today');orb('idle');takeNative();check();
 setInterval(check,15000);setInterval(()=>{if(day<today()&&!document.hidden)day=today();if(!document.hidden)renderToday()},30000);
 if(!DEMO){initCloud().then(()=>setTimeout(()=>{status();catchUp()},4000));initDesk();
- use('sample').then(s=>{AI.sample=s;drawSettings()});use('tts').then(x=>{TTS=x;if(x)x.onState(({state})=>spoke(state==='speaking'))});
+ use('sample').then(s=>{AI.sample=s;drawSettings()});use('tts').then(x=>{TTS=x;if(x)x.onState(({state})=>{if(state==='speaking')spoke(true);else if(state==='idle')spoke(false)})});
  use('dictation').then(d=>{DICT=d;if(d){d.onPartial(({text})=>mic.part&&mic.part(text));d.onFinal(({text})=>mic.fin&&mic.fin(text));d.onState(({state})=>{if(state==='idle'&&live&&mic.end)mic.end()})}composers()});
  if(!NAT&&!DK&&!window.claude&&'serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}
 }

@@ -1,6 +1,6 @@
 // Keeps the web app opening without a connection. Network first, so updates arrive at once.
 // Both editions live on one address, so each clears only its own old copies (and the ones from before there were two).
-const MINE = "midas-sweat-", CACHE = MINE + "3.0.0-mxm8hm3f";
+const MINE = "midas-sweat-", CACHE = MINE + "3.1.0-mxmykaog";
 const FILES = ["./","app.css","app.js","manifest.webmanifest","icon-192.png","ai.js"];
 self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener("activate", (e) =>
