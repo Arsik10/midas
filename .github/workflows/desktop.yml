@@ -62,7 +62,7 @@ jobs:
       - name: Show the result
         if: always()
         working-directory: desktop
-        run: cat check/smoke.json check/mic.json; ls -l dist | grep -E 'Midas.*\.(exe|dmg|AppImage)$'
+        run: cat check/*.json; ls -l dist | grep -E 'Midas.*\.(exe|dmg|AppImage)$'
       - name: Add to the release
         if: inputs.tag != ''
         working-directory: desktop

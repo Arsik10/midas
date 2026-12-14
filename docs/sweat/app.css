@@ -35,7 +35,7 @@ input[type=checkbox]:checked{background:var(--btn)}input[type=checkbox]:checked:
 .app{display:grid;grid-template-columns:216px minmax(0,1fr);height:100vh;height:100dvh}
 .nav{display:flex;flex-direction:column;gap:4px;padding:20px 12px;background:var(--sf)}
 .brand{display:flex;align-items:center;gap:10px;font:var(--hw) 24px var(--hf);padding:0 10px 18px}
-.brand i{width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 28%,var(--o1),var(--o2) 45%,var(--o3))}
+.brand canvas{width:40px;height:40px;margin:-6px -4px -6px -6px}
 .nav button{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 14px;border-radius:23px;color:var(--mute);font-weight:500;text-align:left}
 .nav button[aria-current=true]{background:var(--acs);color:var(--ac)}
 .nav .plus{background:var(--btn);color:var(--on);margin:12px 0}
@@ -147,7 +147,7 @@ a{color:var(--ac)}
 #bar{display:none}.desk #bar{display:block;position:fixed;inset:0 0 auto;height:38px;-webkit-app-region:drag}
 .desk .nav{padding-top:44px}.desk .view{top:38px;padding-top:14px}
 .desk dialog{-webkit-app-region:no-drag;max-height:min(860px,calc(100dvh - 96px))}
-#exit{width:min(480px,calc(100vw - 32px))}
+#exit,#ask{width:min(480px,calc(100vw - 32px))}
 .nav .out{margin-top:14px;position:relative}.nav .out::before{content:"";position:absolute;inset:-8px 14px auto;border-top:1px solid var(--line)}
 .nav button.new{background:var(--acs);color:var(--ac)}.nav button:disabled{opacity:1;cursor:default}
 @media(max-width:980px){.cols{grid-template-columns:minmax(0,1fr)}.cols>div+div{margin-top:-12px}}
