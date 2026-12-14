@@ -95,7 +95,7 @@ footer{padding-block:34px;font-size:15px}footer .in{display:flex;flex-wrap:wrap;
  <p class="step" data-t="step1"></p><div class="pick" id="ed"></div>
  <p class="step" id="step2" aria-live="polite"></p>
  <ul class="os" id="os"></ul>
- <div class="key" id="key"><h3 data-t="kH"></h3><p data-t="kP"></p><p><a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">Claude</a>, <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">ChatGPT</a>, <a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener">Gemini</a></p></div>
+ <div class="key" id="key"><h3 data-t="kH"></h3><p data-t="kP"></p><p><a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">Claude</a>, <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">ChatGPT</a>, <a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener">Gemini</a>, <a href="https://elevenlabs.io/app/developers/api-keys" target="_blank" rel="noopener">ElevenLabs</a></p></div>
 </div></section>
 <footer><div class="in"><p><b data-t="by"></b><br><span data-t="foot"></span></p><a href="https://github.com/Arsik10/midas" data-t="src"></a></div></footer>
 <script>
@@ -325,10 +325,21 @@ const TEXT={
  bgHelp:["Midas stays quiet when the phone is on silent or Do Not Disturb.","Если телефон на беззвучном или в режиме «Не беспокоить», Мидас молчит."],
  voiceDev:["The voices come from your device, so they sound different on every system.","Голоса берутся с твоего устройства, поэтому на разных системах звучат по-разному."],
  voiceWeb:["The voices come from your browser. The best ones work online, so its maker gets what Midas says out loud.","Голоса берутся из браузера. Лучшие из них работают через интернет, поэтому то, что Мидас говорит вслух, получает разработчик браузера."],
- gvoice:["Use Gemini’s voices","Озвучивать через Gemini"],
+ vsrc:["Where the voice comes from","Чем озвучивать"],
+ srcXi:["ElevenLabs","ElevenLabs"],
+ srcGem:["Gemini","Gemini"],
+ srcDev:["This device","Голос устройства"],
+ xiHelp:["The most alive voices there are. Use your own ElevenLabs API key. When you create it, allow only Text to Speech and reading voices, and set a credit limit. What Midas says out loud is sent to ElevenLabs.","Самые живые голоса. Нужен свой API-ключ ElevenLabs. Когда будешь его создавать, разреши только Text to Speech и чтение голосов и поставь лимит кредитов. Всё, что Мидас говорит вслух, отправляется в ElevenLabs."],
+ xiVoice:["ElevenLabs voice for “{x}”","{x}: голос из ElevenLabs"],
+ xiAuto:["Midas’s pick: {x}","На вкус Мидаса: {x}"],
+ xiMore:["Want another one? Add it to your voices on elevenlabs.io, then refresh.","Нужен другой? Добавь его к своим голосам на elevenlabs.io и обнови список."],
+ xiRefresh:["Refresh the list","Обновить список"],
+ xiFx:["Sound effects","Звуковые эффекты"],
+ xiNone:["This account has no voices yet. Add one on elevenlabs.io, then refresh.","В этом аккаунте пока нет голосов. Добавь хоть один на elevenlabs.io и обнови список."],
+ bgDevice:["With the app closed, Midas uses the phone’s own voice.","Когда приложение закрыто, Мидас говорит голосом телефона."],
  gvoiceHelp:["Much more alive, and there’s a free limit. What Midas says out loud is sent to Google.","Звучит намного живее, есть бесплатный лимит. Всё, что Мидас говорит вслух, отправляется в Google."],
- gvoiceAd:["Want a voice that sounds alive? Connect Gemini above, it has a free limit.","Хочешь, чтобы звучало как живой человек? Подключи выше Gemini, там есть бесплатный лимит."],
- gvoiceErr:["Gemini’s voice didn’t work ({x}), so I’m using the one from your device.","Голос Gemini не сработал ({x}), говорю голосом с устройства."],
+ gvoiceAd:["Want a voice that sounds alive? Connect ElevenLabs here, or Gemini above, which has a free limit.","Хочешь, чтобы звучало как живой человек? Подключи ElevenLabs прямо тут или Gemini выше, там есть бесплатный лимит."],
+ gvoiceErr:["{y} didn’t come through ({x}), so I’m using your device’s voice.","{y} подвёл ({x}), поэтому говорю голосом с устройства."],
  noVoice:["This device has no {x} voice. Add one in its language or speech settings.","На этом устройстве нет голоса для языка: {x}. Добавь его в настройках языка и речи."],
  langRu:["Russian","русский"],
  langEn:["English","английский"],
@@ -485,15 +496,16 @@ const SAID={
  helpB:["What can you do?","Что ты умеешь?"]
 };
 
-/* The four voices. They are characters of our own, made from the voices a device has (or Gemini's) plus sound effects:
+/* The four voices. They are characters of our own, made from the voices a device has (or Gemini's, or the person's own choice from ElevenLabs) plus sound effects:
    nobody's real voice is copied. Shared by the app and the website.
    dev: pitch and speed for a browser's or phone's voice. pc: the same for Windows, Mac and Linux voices, which go through fx.
-   gem: a Gemini voice and how it should act. cl: a voice on claude.ai and its speed. */
+   gem: a Gemini voice and how it should act. cl: a voice on claude.ai and its speed.
+   act: how an ElevenLabs voice should play the part. like: which of the account's voices suits it, if the person doesn't choose. */
 const VOICES={
- butler:{male:true,dev:[.88,.96],pc:[.9,.98],fx:'room',gem:['Charon','calm, dry, quietly amused and impeccably polite, like an old family butler'],cl:['rounded',.95]},
- overlord:{male:true,dev:[.4,.84],pc:[.72,1.16],fx:'metal',shift:.86,gem:['Algenib','slow, low and quietly menacing, with amused contempt, like an all-powerful machine'],gshift:.92,cl:['glassy',.8]},
- buddy:{male:true,dev:[1,1.12],pc:[1.04,1.12],gem:['Zubenelgenubi','casual and quick, joking around with a close friend'],cl:['buttery',1.1]},
- bestie:{male:false,dev:[1.06,1.06],pc:[1.04,1.06],gem:['Aoede','playful and a little sarcastic, talking to a close friend'],cl:['airy',1.05]}};
+ butler:{male:true,dev:[.88,.96],pc:[.9,.98],fx:'room',gem:['Charon','calm, dry, quietly amused and impeccably polite, like an old family butler'],cl:['rounded',.95],act:'calm, dry, impeccably polite, faintly amused',like:[/british|english accent/,/calm|formal|classy|wise|mature|narrat|storytell|warm|sophisticated/,/old|middle/]},
+ overlord:{male:true,dev:[.4,.84],pc:[.72,1.16],fx:'metal',shift:.86,gem:['Algenib','slow, low and quietly menacing, with amused contempt, like an all-powerful machine'],gshift:.92,cl:['glassy',.8],act:'low, slow, quietly menacing, amused contempt',like:[/deep|low|gravel|villain|menac|dark|sinister/,/intense|husky|robot|character|serious|commanding|powerful/,/old|middle/]},
+ buddy:{male:true,dev:[1,1.12],pc:[1.04,1.12],gem:['Zubenelgenubi','casual and quick, joking around with a close friend'],cl:['buttery',1.1],act:'casual, quick, joking with a close friend',like:[/casual|conversational|chill|relaxed/,/young/,/friendly|energetic|social/]},
+ bestie:{male:false,dev:[1.06,1.06],pc:[1.04,1.06],gem:['Aoede','playful and a little sarcastic, talking to a close friend'],cl:['airy',1.05],act:'playful, a little sarcastic, talking to a close friend',like:[/casual|conversational|playful|sassy/,/young/,/confident|expressive|social/]}};
 const speechLang=s=>/[а-яё]/i.test(s)?'ru':'en';
 // Takes out what only makes sense on screen.
 const forSpeech=s=>{const r=speechLang(s)==='ru';return String(s).replace(/[*_#`>«»“”"]/g,'').replace(/(\d\d:\d\d)\s*[–-]\s*(\d\d:\d\d)/g,r?'с $1 до $2,':'$1 to $2,').replace(/^\s*-\s+/gm,'').replace(/([^.!?:,\s])\s*\n+/g,'$1.\n').replace(/\s+/g,' ').trim().slice(0,1900)};
@@ -505,20 +517,25 @@ function pickVoice(list,lang,name,local){const v=VOICES[name]||VOICES.butler,wan
  const score=x=>{const m=MAN.test(x.name),w=WOMAN.test(x.name);return((v.male?m&&!w:w)?8:m||w?0:3)+(x.lang.replace('_','-')===want?3:0)+(/natural|neural|premium|enhanced|siri/i.test(x.name)?4:0)+(/google/i.test(x.name)?1:0)};
  return list.filter(x=>x.lang.slice(0,2).toLowerCase()===lang&&(!local||x.localService)).sort((a,b)=>score(b)-score(a))[0]||null}
 
+// The same for an ElevenLabs account. A cloned voice is only ever used when the person picks it.
+function pickXi(list,name){const v=VOICES[name]||VOICES.butler,score=x=>{const s=(x.about+' '+x.name).toLowerCase(),w=/\bfemale|\bwoman/.test(s),m=!w&&/\bmale|\bman\b/.test(s);return((v.male?m:w)?20:m||w?0:6)+v.like.reduce((n,r,i)=>n+(r.test(s)?6-2*i:0),0)-(x.cloned?50:0)};
+ return list.slice().sort((a,b)=>score(b)-score(a))[0]||null}
+
 /* ---------- sound effects ---------- */
 function echo(ctx,sec,dark){const n=Math.ceil(ctx.sampleRate*sec),b=ctx.createBuffer(2,n,ctx.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);let y=0;for(let i=0;i<n;i++){y+=((Math.random()*2-1)-y)*dark;d[i]=y*Math.pow(1-i/n,3)}}const k=ctx.createConvolver();k.buffer=b;return k}
-/* Wires a voice through its effects and returns what to start: {src, length in seconds}. Works on a live or an offline context. */
-function voiceSound(ctx,buf,name,shift=1){const v=VOICES[name]||VOICES.butler,src=ctx.createBufferSource();src.buffer=buf;src.playbackRate.value=shift;
+/* Wires a voice through its effects and returns what to start: {src, length in seconds}. Works on a live or an offline context.
+   wet: how strong the effects are, from 0 to 1. A voice that is already good needs less. */
+function voiceSound(ctx,buf,name,shift=1,wet=1){const v=VOICES[name]||VOICES.butler,src=ctx.createBufferSource();src.buffer=buf;src.playbackRate.value=shift;
  const G=g=>{const n=ctx.createGain();n.gain.value=g;return n},F=(type,f,gain=0,q=.8)=>{const n=ctx.createBiquadFilter();n.type=type;n.frequency.value=f;n.gain.value=gain;n.Q.value=q;return n};
  let sum=0,top=1e-4;const d=buf.getChannelData(0);for(let i=0;i<d.length;i+=4){sum+=d[i]*d[i];top=Math.max(top,Math.abs(d[i]))}const level=G(Math.min(.12/Math.max(1e-4,Math.sqrt(sum/(d.length/4))),.9/top,6));
  const end=ctx.createDynamicsCompressor();end.threshold.value=-14;end.ratio.value=5;end.attack.value=.004;end.release.value=.16;end.connect(ctx.destination);src.connect(level);let tail=.05;
  if(v.fx==='metal'){tail=1.2;const mix=G(1),hp=F('highpass',40);level.connect(hp);hp.connect(G(.75)).connect(mix);
-  const ring=G(0),osc=ctx.createOscillator();osc.frequency.value=47;osc.connect(G(.2)).connect(ring.gain);osc.start();hp.connect(ring).connect(mix); // a low buzz, the machine in the voice
-  const pipe=ctx.createDelay(.1),back=G(.35);pipe.delayTime.value=.0087;hp.connect(pipe);pipe.connect(back).connect(pipe);pipe.connect(G(.14)).connect(mix); // a metal tube
-  const twin=ctx.createDelay(.1),lfo=ctx.createOscillator();twin.delayTime.value=.021;lfo.frequency.value=.35;lfo.connect(G(.0028)).connect(twin.delayTime);lfo.start();hp.connect(twin).connect(G(.18)).connect(mix); // a second voice close behind
-  const grit=ctx.createWaveShaper(),c=new Float32Array(1025);for(let i=0;i<1025;i++){const x=i/512-1;c[i]=Math.tanh(1.5*x)/Math.tanh(1.5)}grit.curve=c;
-  const body=F('lowshelf',170,6),bite=F('peaking',2500,3.5);mix.connect(body).connect(bite).connect(grit);const down=G(.62);down.connect(end);grit.connect(down);grit.connect(echo(ctx,1.6,.22)).connect(G(.2)).connect(down)}
- else if(v.fx==='room'){tail=.4;const hp=F('highpass',75),air=F('peaking',3400,3);level.connect(hp).connect(air);air.connect(G(.95)).connect(end);air.connect(echo(ctx,.45,.5)).connect(G(.22)).connect(end)}
+  const ring=G(0),osc=ctx.createOscillator();osc.frequency.value=47;osc.connect(G(.2*wet)).connect(ring.gain);osc.start();hp.connect(ring).connect(mix); // a low buzz, the machine in the voice
+  const pipe=ctx.createDelay(.1),back=G(.35);pipe.delayTime.value=.0087;hp.connect(pipe);pipe.connect(back).connect(pipe);pipe.connect(G(.14*wet)).connect(mix); // a metal tube
+  const twin=ctx.createDelay(.1),lfo=ctx.createOscillator();twin.delayTime.value=.021;lfo.frequency.value=.35;lfo.connect(G(.0028)).connect(twin.delayTime);lfo.start();hp.connect(twin).connect(G(.18*wet)).connect(mix); // a second voice close behind
+  const grit=ctx.createWaveShaper(),c=new Float32Array(1025);for(let i=0;i<1025;i++){const x=i/512-1;const k=.4+1.1*wet;c[i]=Math.tanh(k*x)/Math.tanh(k)}grit.curve=c;
+  const body=F('lowshelf',170,6*wet),bite=F('peaking',2500,3.5*wet);mix.connect(body).connect(bite).connect(grit);const down=G(.62);down.connect(end);grit.connect(down);grit.connect(echo(ctx,1.6,.22)).connect(G(.2*wet)).connect(down)}
+ else if(v.fx==='room'){tail=.4;const hp=F('highpass',75),air=F('peaking',3400,3*wet);level.connect(hp).connect(air);air.connect(G(.95)).connect(end);air.connect(echo(ctx,.45,.5)).connect(G(.22*wet)).connect(end)}
  else level.connect(end);
  return{src,length:buf.duration/shift+tail}}
 
@@ -536,11 +553,11 @@ simpleP:['For people who just want their day sorted.','Если надо про�
 sweatP:['For sweats: the same Midas with a real AI inside.','Для задротов: тот же Мидас, только с настоящим ИИ внутри.'],sweatB:['Get Midas Sweat','Скачать Midas Sweat'],
 getH:['Download','Скачать'],simpleA:['Just works. No AI, no sign-up, no internet needed.','Просто работает. Без ИИ, без регистрации, без интернета.'],sweatA:['With Claude, ChatGPT or Gemini. You’ll need your own API key.','С Claude, ChatGPT или Gemini. Понадобится свой API-ключ.'],
 file:['Download {x}','Скачать {x}'],web:['Open {x}','Открыть {x}'],yours:['This is what you’re on','Ты сейчас отсюда'],
-kH:['What the AI costs','Сколько стоит ИИ'],kP:['Midas itself is free. The AI company charges you for what you actually use, through your own API key. A ChatGPT Plus, Gemini or Claude Pro subscription doesn’t cover it, but Gemini has a free tier, and it gives Midas much better voices too. The key stays on your device and goes only to its own company. Get one here:','Сам Мидас бесплатный. За ИИ платишь напрямую его компании: сколько потратишь, столько и спишут. Подписки ChatGPT Plus, Gemini и Claude Pro сюда не подходят, зато у Gemini есть бесплатный лимит, и голоса с ним намного лучше. Ключ хранится только у тебя на устройстве и отправляется только своей компании. Взять его можно здесь:'],
+kH:['What the AI costs','Сколько стоит ИИ'],kP:['Midas itself is free. The AI company charges you for what you actually use, through your own API key. A ChatGPT Plus, Gemini or Claude Pro subscription doesn’t cover it, but Gemini has a free tier, and it gives Midas much better voices too. ElevenLabs is optional, for the best ones. The keys stay on your device, and each goes only to its own company. Never paste a key into a chat or a post: whoever has it spends your money. Get one here:','Сам Мидас бесплатный. За ИИ платишь напрямую его компании: сколько потратишь, столько и спишут. Подписки ChatGPT Plus, Gemini и Claude Pro сюда не подходят, зато у Gemini есть бесплатный лимит, и голоса с ним намного лучше. ElevenLabs по желанию, там голоса самые живые. Ключи хранятся только у тебя на устройстве, и каждый отправляется только своей компании. Никому их не показывай: у кого ключ, тот и тратит твои деньги. Взять можно здесь:'],
 by:['Made by Xajiyev Arslan and Abduroximov Otabek','Авторы: Хажиев Арслан, Абдурохимов Отабек'],
-foot:['An independent project. Not made or endorsed by Anthropic, OpenAI or Google.','Независимый проект. Anthropic, OpenAI и Google не имеют к нему отношения.'],src:['Source code','Исходный код']};
+foot:['An independent project. Not made or endorsed by Anthropic, OpenAI, Google or ElevenLabs.','Независимый проект. Anthropic, OpenAI, Google и ElevenLabs не имеют к нему отношения.'],src:['Source code','Исходный код']};
 const SIMPLE=[['Write or say it like you’d tell a friend: “call mom tomorrow at 6”.','Пиши или говори по-человечески: «завтра в 6 позвонить маме».'],['Sorts out your day, tells you what to do next, yells when you ask for it.','Раскидает день, скажет, с чего начать, и наорёт, когда заслужишь.'],['There’s no AI in it, so it gets plans and to-dos but won’t talk philosophy.','ИИ внутри нет: про дела он всё поймёт, а вот о смысле жизни с ним не поговоришь.'],['Nothing you write leaves your device.','Всё, что ты пишешь, остаётся у тебя.']];
-const SWEAT=[['Claude, ChatGPT or Gemini. Connect one or all three and switch right in the chat.','Claude, ChatGPT или Gemini. Подключи хоть все три и переключайся прямо в чате.'],['Talk about anything. It sees your schedule and changes it for you.','Можно болтать о чём угодно. Расписание он видит и сам правит.'],['Makes up fresh insults instead of repeating itself.','Сам придумывает, как тебя обложить, и не повторяется.'],['Any other model works too, if you know its name.','Нужна другая модель? Впиши её название, и всё.']];
+const SWEAT=[['Claude, ChatGPT or Gemini. Connect one or all three and switch right in the chat.','Claude, ChatGPT или Gemini. Подключи хоть все три и переключайся прямо в чате.'],['Talk about anything. It sees your schedule and changes it for you.','Можно болтать о чём угодно. Расписание он видит и сам правит.'],['Makes up fresh insults instead of repeating itself.','Сам придумывает, как тебя обложить, и не повторяется.'],['Can talk like a real person, with voices from ElevenLabs or Gemini.','Может говорить как живой человек: голосами из ElevenLabs или Gemini.'],['Any other model works too, if you know its name.','Нужна другая модель? Впиши её название, и всё.']];
 const LIST=[
 [['English and Russian','Русский и английский'],['Mix them however you like, Midas gets both.','Пиши на любом, он поймёт.']],
 [['Plans around your life','Подстраивается под тебя'],['Fits your tasks between the things you can’t move and leaves room to breathe.','Распихивает дела между встречами и оставляет время выдохнуть.']],
