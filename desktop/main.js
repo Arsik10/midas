@@ -1,8 +1,8 @@
 // Midas for Windows, Mac and Linux: the web app in a window that stays by the clock when you close it.
-const { app, BrowserWindow, Menu, Notification, Tray, globalShortcut, ipcMain, nativeImage, net, protocol, session, shell } = require("electron");
+const { app, BrowserWindow, Menu, Notification, Tray, globalShortcut, ipcMain, nativeImage, net, protocol, session, shell, systemPreferences, utilityProcess } = require("electron");
 const { spawn } = require("node:child_process");
 const { createHash } = require("node:crypto");
-const { chmodSync, copyFileSync, createWriteStream, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } = require("node:fs");
+const { chmodSync, copyFileSync, createWriteStream, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } = require("node:fs");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 
@@ -13,10 +13,16 @@ const TEXT = {
   ru: { open: "Открыть Мидаса", add: "Новое дело…", brief: "Что у меня сегодня?", focus: "Фокус, 25 мин", quit: "Выйти" },
 };
 const BAR = 37; // One less than the strip in app.css, so the two never overlap the page.
-let win, tray, quitting = false, lang = "en";
+let win, tray, quitting = false, lang = "en", mood = "idle", wake = () => {};
+// The moving logo is one wide picture with all its moments side by side.
+function frames(size, shown = size) {
+  const all = nativeImage.createFromPath(path.join(PAGE, `move-${size}.png`)), { width } = all.getSize();
+  return Array.from({ length: width / size }, (_, i) => { const one = all.crop({ x: i * size, y: 0, width: size, height: size }); return shown === size ? one : one.resize({ width: shown, height: shown }); });
+}
 
 protocol.registerSchemesAsPrivileged([{ scheme: "midas", privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
-if (smoke) app.setPath("userData", mkdtempSync(path.join(app.getPath("temp"), "midas-")));
+const pretendMic = process.argv.includes("--smoke-mic"); // The second part of the build check: see check().
+if (smoke) app.setPath("userData", smoke.replace(/[^\\/]*$/, "smoke-data"));
 if (process.platform === "linux") app.commandLine.appendSwitch("enable-speech-dispatcher");
 if (process.platform === "win32") app.setAppUserModelId(app.getName() === "Midas Sweat" ? "app.midas.sweat" : "app.midas");
 
@@ -45,8 +51,8 @@ function start() {
     const file = path.normalize(path.join(PAGE, decodeURIComponent(new URL(request.url).pathname)));
     return file.startsWith(PAGE + path.sep) ? net.fetch(pathToFileURL(file).toString()) : new Response("", { status: 404 });
   });
-  // The page needs no camera, location or the like. Copying your data is the one thing it may ask for.
-  session.defaultSession.setPermissionRequestHandler((_, name, done) => done(name === "clipboard-sanitized-write"));
+  // The page may copy your data and use the microphone, and nothing else: no camera, location or the like.
+  session.defaultSession.setPermissionRequestHandler((_, name, done, { mediaTypes }) => done(name === "clipboard-sanitized-write" || (name === "media" && mediaTypes?.length === 1 && mediaTypes[0] === "audio")));
 
   const hidden = process.argv.includes("--hidden") || (MAC && app.getLoginItemSettings().wasOpenedAtLogin);
   win = new BrowserWindow({
@@ -75,16 +81,31 @@ function start() {
   win.on("hide", tell);
   win.webContents.on("did-finish-load", tell);
   win.loadURL(HOME);
-  if (smoke) return void win.webContents.once("did-finish-load", check);
+  if (smoke) return void win.webContents.once("did-finish-load", pretendMic ? checkMic : check);
 
+  const small = frames(32, MAC ? 18 : 32), big = frames(96);
+  win.setIcon?.(big[0]);
   try {
-    tray = new Tray(nativeImage.createFromPath(path.join(PAGE, "tray.png")).resize({ width: MAC ? 18 : 32, height: MAC ? 18 : 32 }));
+    tray = new Tray(small[0]);
     tray.setToolTip(app.getName());
     tray.on("click", () => !MAC && show());
     menu();
   } catch {
     tray = null; // Some Linux desktops have no tray. Opening Midas again brings the window back.
   }
+  // The icon by the clock and on the taskbar is the living sphere: slow while nothing happens, quick while Midas listens, thinks or talks.
+  let frame = 0;
+  const move = () => {
+    frame = (frame + 1) % small.length;
+    tray?.setImage(small[frame]);
+    if (win.isVisible()) MAC ? app.dock.setIcon(big[frame]) : win.setIcon(big[frame]);
+    clock = setTimeout(move, mood === "idle" ? 420 : 90);
+  };
+  let clock = setTimeout(move, 1000);
+  wake = () => {
+    clearTimeout(clock);
+    move();
+  };
   globalShortcut.register("CommandOrControl+Shift+Space", () => show("chat"));
 }
 
@@ -94,6 +115,95 @@ ipcMain.on("bars", (_, page, ink) => {
   win?.setTitleBarOverlay({ color: colour(page), symbolColor: colour(ink), height: BAR });
   win?.setBackgroundColor(colour(page));
 });
+/* ---------- own voice and ears ---------- */
+// models.json lists the files of the two models with their checksums. They're downloaded once, when the person asks, and kept with the app's data.
+const MODELS = require("./models.json"), KINDS = ["voices", "ears"];
+const store = (kind) => path.join(app.getPath("userData"), "models", kind);
+const canRun = existsSync(path.join(__dirname, "node_modules", "onnxruntime-node", "bin", "napi-v6", process.platform, process.arch, "onnxruntime_binding.node"));
+const have = (kind) => MODELS[kind].every((f) => existsSync(path.join(store(kind), f.name)) && statSync(path.join(store(kind), f.name)).size === f.size);
+const weight = (kind) => MODELS[kind].reduce((n, f) => n + f.size, 0);
+let loading = false;
+async function getModel(kind) {
+  if (!canRun || !KINDS.includes(kind)) throw new Error("not on this computer");
+  if (loading) throw new Error("already downloading");
+  loading = true;
+  try {
+    const dir = store(kind), all = weight(kind);
+    let before = 0, shown = -1;
+    mkdirSync(dir, { recursive: true });
+    for (const f of MODELS[kind]) {
+      const file = path.join(dir, f.name);
+      if (!(existsSync(file) && statSync(file).size === f.size)) {
+        const sum = await download(MODELS.from + f.name, file + ".part", (n) => {
+          const percent = Math.min(99, Math.floor(((before + n) / all) * 100));
+          if (percent !== shown) win?.webContents.send("model", (shown = percent));
+        });
+        if (sum !== f.sha256) {
+          rmSync(file + ".part", { force: true });
+          throw new Error("the file arrived damaged");
+        }
+        renameSync(file + ".part", file);
+      }
+      before += f.size;
+    }
+  } finally {
+    loading = false;
+  }
+}
+/* Each model runs in a process of its own (engine.js), started when needed and stopped after three quiet minutes to give the memory back. */
+const engines = {};
+function engine(kind, job) {
+  const e = (engines[kind] ||= (() => {
+    const it = { process: utilityProcess.fork(path.join(__dirname, "engine.js"), [], { serviceName: kind === "ears" ? "Midas hearing" : "Midas voice" }), waiting: new Map(), count: 0 };
+    it.process.on("message", ({ id, result, error }) => {
+      const w = it.waiting.get(id);
+      it.waiting.delete(id);
+      if (!it.waiting.size) it.rest = setTimeout(() => it.process.kill(), 180000);
+      if (w) error ? w.reject(new Error(error)) : w.resolve(result);
+    });
+    it.process.on("exit", () => {
+      if (engines[kind] === it) delete engines[kind];
+      for (const w of it.waiting.values()) w.reject(new Error("the voice process stopped"));
+    });
+    return it;
+  })());
+  clearTimeout(e.rest);
+  return new Promise((resolve, reject) => {
+    e.waiting.set(++e.count, { resolve, reject });
+    e.process.postMessage({ id: e.count, dir: store(kind), ...job });
+  });
+}
+ipcMain.handle("models", () => ({ can: canRun, voices: canRun && have("voices"), ears: canRun && have("ears"), size: { voices: weight("voices"), ears: weight("ears") } }));
+ipcMain.handle("models:get", (_, kind) => getModel(kind));
+ipcMain.handle("models:drop", async (_, kind) => {
+  if (!KINDS.includes(kind)) return;
+  const e = engines[kind];
+  if (e) await new Promise((r) => (e.process.once("exit", r), e.process.kill()));
+  rmSync(store(kind), { recursive: true, force: true });
+});
+ipcMain.handle("engine", (_, { job, text, lang, voice, speed, sound }) => {
+  if (job === "hear" && sound instanceof Float32Array && sound.length < 16000 * 60) return engine("ears", { job, sound });
+  if (job === "say") return engine("voices", { job, text: String(text).slice(0, 600), lang: lang === "ru" ? "ru" : "en", voice: /^[MF][1-5]$/.test(voice) ? voice : "M1", speed: between(speed, 0.6, 1.6), steps: 6 });
+  if (job === "warm-ears") return engine("ears", { job });
+  throw new Error("unknown job");
+});
+ipcMain.handle("mic", () => (MAC && !smoke ? systemPreferences.askForMediaAccess("microphone") : true));
+
+// Saves a file from the internet and returns its checksum.
+async function download(url, file, progress) {
+  const res = await net.fetch(url);
+  if (!res.ok) throw new Error("GitHub " + res.status);
+  const out = createWriteStream(file), hash = createHash("sha256");
+  let done = 0;
+  for await (const part of res.body) {
+    hash.update(part);
+    if (!out.write(part)) await new Promise((r) => out.once("drain", r));
+    progress((done += part.length));
+  }
+  await new Promise((resolve, reject) => out.end((e) => (e ? reject(e) : resolve())));
+  return hash.digest("hex");
+}
+
 /* ---------- updates ---------- */
 // The newest release on GitHub, and this edition's file in it. Nothing but that address is ever downloaded or run.
 const REPO = "Arsik10/midas", KIND = { win32: "Windows.exe", darwin: "Mac.dmg", linux: "Linux.AppImage" }[process.platform];
@@ -111,19 +221,12 @@ async function update() {
   updating = true;
   try {
     const { url, name, size, sum } = await latest(), file = path.join(mkdtempSync(path.join(app.getPath("temp"), "midas-update-")), name);
-    const res = await net.fetch(url);
-    if (!res.ok) throw new Error("GitHub " + res.status);
-    const out = createWriteStream(file), hash = createHash("sha256");
-    let done = 0, shown = -1;
-    for await (const part of res.body) {
-      hash.update(part);
-      if (!out.write(part)) await new Promise((r) => out.once("drain", r));
-      done += part.length;
-      const percent = Math.min(100, Math.floor((done / size) * 100));
+    let shown = -1;
+    const got = await download(url, file, (n) => {
+      const percent = Math.min(100, Math.floor((n / size) * 100));
       if (percent !== shown) win?.webContents.send("update", (shown = percent));
-    }
-    await new Promise((resolve, reject) => out.end((e) => (e ? reject(e) : resolve())));
-    if (hash.digest("hex") !== sum) {
+    });
+    if (got !== sum) {
       rmSync(file, { force: true });
       throw new Error("the file arrived damaged");
     }
@@ -151,6 +254,11 @@ async function update() {
 ipcMain.handle("update:check", async () => (await latest()).version);
 ipcMain.handle("update:install", update);
 
+ipcMain.on("mood", (_, name) => {
+  const was = mood;
+  mood = ["listen", "think", "speak"].includes(name) ? name : "idle";
+  if (was === "idle" && mood !== "idle") wake();
+});
 ipcMain.on("hide", () => win?.hide());
 ipcMain.on("quit", () => app.quit());
 ipcMain.on("notify", (_, { title, body }) => {
@@ -221,10 +329,40 @@ else {
   app.whenReady().then(start);
 }
 
+function wavFile(sound, rate, before, after) {
+  const lead = Math.round(rate * before), n = lead + sound.length + Math.round(rate * after), b = Buffer.alloc(44 + n * 2);
+  b.write("RIFF", 0); b.writeUInt32LE(36 + n * 2, 4); b.write("WAVEfmt ", 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(rate, 24); b.writeUInt32LE(rate * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write("data", 36); b.writeUInt32LE(n * 2, 40);
+  sound.forEach((x, i) => b.writeInt16LE(Math.round(Math.max(-1, Math.min(1, x)) * 32000), 44 + (lead + i) * 2));
+  return b;
+}
+/* The second part, with --smoke-mic and a sound file in place of the microphone: press the microphone, and a spoken reminder must end up saved. */
+async function checkMic() {
+  const result = { name: app.getName(), platform: process.platform };
+  try {
+    Object.assign(result, await win.webContents.executeJavaScript(`new Promise(async (r) => {
+      const wait = (ms) => new Promise((f) => setTimeout(f, ms)), seen = [], box = document.querySelector('#v-today textarea'), t = Date.now();
+      await wait(2000);
+      document.querySelector('#v-today [data-mic]').click();
+      while (Date.now() - t < 60000) {
+        if (box.value && seen[seen.length - 1] !== box.value) seen.push(box.value);
+        const said = document.querySelector('#msgs .user');
+        if (said) { await wait(500); return r({ heard: said.textContent, reply: document.querySelector('#msgs .assistant')?.textContent, whileTalking: seen.slice(0, 4), seconds: Math.round((Date.now() - t) / 1000), saved: /T18:30/.test(localStorage.getItem('atlas.items') || '') }); }
+        await wait(50);
+      }
+      r({ heard: '', notes: document.querySelector('#notes').innerText, ask: document.querySelector('#ask').innerText });
+    })`));
+    result.ok = !!result.saved;
+  } catch (e) {
+    result.error = String(e);
+  }
+  writeFileSync(smoke, JSON.stringify(result, null, 1));
+  app.exit(result.ok ? 0 : 1);
+}
+
 /* Run by the build on every system: `Midas --smoke=result.json` opens the finished app hidden, sends it one message,
    and writes down what happened. Uses a throwaway data folder. */
 async function check() {
-  const result = { name: app.getName(), version: app.getVersion(), platform: process.platform, arch: process.arch, tray: nativeImage.createFromPath(path.join(PAGE, "tray.png")).getSize().width };
+  const result = { name: app.getName(), version: app.getVersion(), platform: process.platform, arch: process.arch, logo: frames(32).length };
   try {
     Object.assign(result, await win.webContents.executeJavaScript(`new Promise(r => setTimeout(() => {
       const f = document.querySelector('#v-today [data-composer]'), a = f.querySelector('textarea');
@@ -240,8 +378,29 @@ async function check() {
         const c = new AudioContext(), b = await c.decodeAudioData(r.wav.slice().buffer);
         return { seconds: +b.duration.toFixed(2), male: r.male, sound: Math.max(...b.getChannelData(0).slice(0, b.sampleRate * 2)) > 0.02, state: c.state };
       })()`);
+    // The app's own voice and ears: download both, say a sentence, and let the ears write it down.
+    if (canRun) {
+      const t = Date.now();
+      await getModel("ears");
+      await getModel("voices");
+      result.download = Math.round((Date.now() - t) / 1000) + " s";
+      result.heard = {};
+      for (const [lang, text, want] of [["ru", "Напомни завтра в восемнадцать тридцать купить билеты.", "купить билеты"], ["en", "Remind me tomorrow to call the dentist.", "call the dentist"]])
+        result.heard[lang] = await win.webContents.executeJavaScript(`(async () => {
+          const s = await MidasDesktop.engine({ job: "say", text: ${JSON.stringify(text)}, lang: "${lang}", voice: "M2", speed: 1 });
+          const seconds = s.sound.length / s.rate, c = new OfflineAudioContext(1, Math.ceil(seconds * 16000), 16000), b = c.createBuffer(1, s.sound.length, s.rate);
+          b.copyToChannel(s.sound, 0);
+          const q = c.createBufferSource(); q.buffer = b; q.connect(c.destination); q.start();
+          const h = await MidasDesktop.engine({ job: "hear", sound: (await c.startRendering()).getChannelData(0) });
+          return { text: h.text, good: h.text.includes(${JSON.stringify(want)}), spoke: (seconds / (s.ms / 1000)).toFixed(1) + "x real time", heard: h.ms + " ms" };
+        })()`);
+      result.own = result.heard.ru.good && result.heard.en.good;
+      // For the second part: the same sentence as a sound file, with quiet around it.
+      const said = await engine("voices", { job: "say", text: "Напомни завтра в восемнадцать тридцать купить билеты.", lang: "ru", voice: "M2", speed: 1, steps: 6 });
+      writeFileSync(smoke.replace(/[^\\/]*$/, "speech.wav"), wavFile(said.sound, said.rate, 1.5, 12));
+    } else result.own = process.platform === "darwin"; // Macs with Intel chips use the system's voice.
     const spoke = result.voice["en-GB"];
-    result.ok = (process.platform === "linux" || (spoke && spoke.seconds > 1 && spoke.sound)) && result.bridge && result.frameless && result.exit && /^(\d+\.\d+\.\d+$|failed: .*GitHub (403|429))/.test(result.updates) /* GitHub limits its own build machines */ && result.saved && result.reply.length > 5 && result.tray === 64 && result.ai === (result.name === "Midas Sweat");
+    result.ok = (process.platform === "linux" || (spoke && spoke.seconds > 1 && spoke.sound)) && result.bridge && result.frameless && result.exit && /^(\d+\.\d+\.\d+$|failed: .*GitHub (403|429))/.test(result.updates) /* GitHub limits its own build machines */ && result.saved && result.reply.length > 5 && result.logo === 24 && result.own && result.ai === (result.name === "Midas Sweat");
   } catch (e) {
     result.error = String(e);
   }

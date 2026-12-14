@@ -1,0 +1,62 @@
+{
+ "from": "https://github.com/Arsik10/midas/releases/download/models-1/",
+ "voices": [
+  {
+   "name": "duration_predictor.onnx",
+   "size": 1993546,
+   "sha256": "2f819771ca853fd33d0e6ac53a21ce6af1b3f7ef206d411551497e5627c5f5c0"
+  },
+  {
+   "name": "text_encoder.onnx",
+   "size": 18474396,
+   "sha256": "264f721ccafe4056571f068ccb62b924205f4be9de96e94296e836d3900efa9b"
+  },
+  {
+   "name": "vocoder.onnx",
+   "size": 50810640,
+   "sha256": "224b312a95ba326b364df5aa3b8fc4a68fe6f1f8a04fab25cb8198262329291b"
+  },
+  {
+   "name": "vector_estimator.onnx",
+   "size": 128734347,
+   "sha256": "893248e3918f0ce0938c731923c9a2936b98633dea3a7d92008fde81302db0ca"
+  },
+  {
+   "name": "tts.json",
+   "size": 8253,
+   "sha256": "42078d3aef1cd43ab43021f3c54f47d2d75ceb4e75f627f118890128b06a0d09"
+  },
+  {
+   "name": "unicode_indexer.json",
+   "size": 277676,
+   "sha256": "9bf7346e43883a81f8645c81224f786d43c5b57f3641f6e7671a7d6c493cb24f"
+  },
+  {
+   "name": "styles.json",
+   "size": 690430,
+   "sha256": "533f16cde944c0d7a9c37eb1fd282ea8b0f9b47cb388515f4ed97801b369f0f3"
+  },
+  {
+   "name": "LICENSE-voices.txt",
+   "size": 15007,
+   "sha256": "0d944a9110fed9a9602d60e0423a272903e7bd21ab060490774efc77c2275e9f"
+  }
+ ],
+ "ears": [
+  {
+   "name": "multilingual_vocab.txt",
+   "size": 393,
+   "sha256": "4d130287892e1099fedfb3f93c4b4cf8a263151158801680b28977d1be4133f4"
+  },
+  {
+   "name": "multilingual_ctc.int8.onnx",
+   "size": 224762204,
+   "sha256": "e08e27ae5669b39f0c378fae101bbbb9a80505f74f9b66719c309bf5b894a480"
+  },
+  {
+   "name": "LICENSE-ears.txt",
+   "size": 1061,
+   "sha256": "d02ed0afc408cb4ed5eb34b233096ad8c3db8b6751cd9385276a6725dbf92925"
+  }
+ ]
+}

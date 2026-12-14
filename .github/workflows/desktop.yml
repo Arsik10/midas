@@ -33,22 +33,28 @@ jobs:
       - run: npm ci && node build.mjs
       - run: npm ci
         working-directory: desktop
+        env:
+          npm_config_onnxruntime_node_install: skip # Only for Nvidia cards.
       - run: npm run dist
         working-directory: desktop
       - name: Open the finished app and talk to it
         working-directory: desktop
-        timeout-minutes: 5
+        timeout-minutes: 12
         run: |
-          out="$PWD/smoke.json"
+          mkdir -p check; dir="$PWD/check"
           case "$RUNNER_OS" in
-            Windows) "./$(ls -d dist/win-unpacked/Midas*.exe)" "--smoke=$(cygpath -w "$out")" ;;
-            macOS) app="$(ls -d dist/mac-universal/*.app)"; codesign --verify --deep --strict "$app"; "$app/Contents/MacOS/$(basename "$app" .app)" "--smoke=$out" ;;
-            Linux) xvfb-run -a "$(ls dist/linux-unpacked/midas*)" --no-sandbox "--smoke=$out" ;;
+            Windows) dir="$(cygpath -w "$dir")\\"; app="./$(ls -d dist/win-unpacked/Midas*.exe)"; start="" ;;
+            macOS) dir="$dir/"; bundle="$(ls -d dist/mac-universal/*.app)"; codesign --verify --deep --strict "$bundle"; app="$bundle/Contents/MacOS/$(basename "$bundle" .app)"; start="" ;;
+            Linux) dir="$dir/"; app="$(ls dist/linux-unpacked/midas*)"; start="xvfb-run -a"; extra="--no-sandbox" ;;
           esac
+          $start "$app" $extra "--smoke=${dir}smoke.json"
+          if [ -f check/speech.wav ]; then
+            $start "$app" $extra "--smoke=${dir}mic.json" --smoke-mic --use-fake-device-for-media-stream "--use-file-for-fake-audio-capture=${dir}speech.wav%noloop"
+          fi
       - name: Show the result
         if: always()
         working-directory: desktop
-        run: cat smoke.json; ls -l dist | grep -E 'Midas.*\.(exe|dmg|AppImage)$'
+        run: cat check/smoke.json check/mic.json; ls -l dist | grep -E 'Midas.*\.(exe|dmg|AppImage)$'
       - name: Add to the release
         if: inputs.tag != ''
         working-directory: desktop

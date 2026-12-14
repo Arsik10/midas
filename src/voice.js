@@ -1,13 +1,13 @@
 /* The four voices. They are characters of our own, made from the voices a device has (or Gemini's, or the person's own choice from ElevenLabs) plus sound effects:
    nobody's real voice is copied. Shared by the app and the website.
    dev: pitch and speed for a browser's or phone's voice. pc: the same for Windows, Mac and Linux voices, which go through fx.
-   gem: a Gemini voice and how it should act. cl: a voice on claude.ai and its speed.
+   gem: a Gemini voice and how it should act. neu: one of the app's own ten voices and its speed. cl: a voice on claude.ai and its speed.
    act: how an ElevenLabs voice should play the part. like: which of the account's voices suits it, if the person doesn't choose. */
 const VOICES={
- butler:{male:true,dev:[.88,.96],pc:[.9,.98],fx:'room',gem:['Charon','calm, dry, quietly amused and impeccably polite, like an old family butler'],cl:['rounded',.95],act:'calm, dry, impeccably polite, faintly amused',like:[/british|english accent/,/calm|formal|classy|wise|mature|narrat|storytell|warm|sophisticated/,/old|middle/]},
- overlord:{male:true,dev:[.4,.84],pc:[.72,1.16],fx:'metal',shift:.86,gem:['Algenib','slow, low and quietly menacing, with amused contempt, like an all-powerful machine'],gshift:.92,cl:['glassy',.8],act:'low, slow, quietly menacing, amused contempt',like:[/deep|low|gravel|villain|menac|dark|sinister/,/intense|husky|robot|character|serious|commanding|powerful/,/old|middle/]},
- buddy:{male:true,dev:[1,1.12],pc:[1.04,1.12],gem:['Zubenelgenubi','casual and quick, joking around with a close friend'],cl:['buttery',1.1],act:'casual, quick, joking with a close friend',like:[/casual|conversational|chill|relaxed/,/young/,/friendly|energetic|social/]},
- bestie:{male:false,dev:[1.06,1.06],pc:[1.04,1.06],gem:['Aoede','playful and a little sarcastic, talking to a close friend'],cl:['airy',1.05],act:'playful, a little sarcastic, talking to a close friend',like:[/casual|conversational|playful|sassy/,/young/,/confident|expressive|social/]}};
+ butler:{male:true,dev:[.88,.96],pc:[.9,.98],fx:'room',gem:['Charon','calm, dry, quietly amused and impeccably polite, like an old family butler'],neu:['M2',1],cl:['rounded',.95],act:'calm, dry, impeccably polite, faintly amused',like:[/british|english accent/,/calm|formal|classy|wise|mature|narrat|storytell|warm|sophisticated/,/old|middle/]},
+ overlord:{male:true,dev:[.4,.84],pc:[.72,1.16],fx:'metal',shift:.86,gem:['Algenib','slow, low and quietly menacing, with amused contempt, like an all-powerful machine'],gshift:.92,neu:['M5',.96],cl:['glassy',.8],act:'low, slow, quietly menacing, amused contempt',like:[/deep|low|gravel|villain|menac|dark|sinister/,/intense|husky|robot|character|serious|commanding|powerful/,/old|middle/]},
+ buddy:{male:true,dev:[1,1.12],pc:[1.04,1.12],gem:['Zubenelgenubi','casual and quick, joking around with a close friend'],neu:['M3',1.1],cl:['buttery',1.1],act:'casual, quick, joking with a close friend',like:[/casual|conversational|chill|relaxed/,/young/,/friendly|energetic|social/]},
+ bestie:{male:false,dev:[1.06,1.06],pc:[1.04,1.06],gem:['Aoede','playful and a little sarcastic, talking to a close friend'],neu:['F4',1.04],cl:['airy',1.05],act:'playful, a little sarcastic, talking to a close friend',like:[/casual|conversational|playful|sassy/,/young/,/confident|expressive|social/]}};
 const speechLang=s=>/[а-яё]/i.test(s)?'ru':'en';
 // Takes out what only makes sense on screen.
 const forSpeech=s=>{const r=speechLang(s)==='ru';return String(s).replace(/[*_#`>«»“”"]/g,'').replace(/(\d\d:\d\d)\s*[–-]\s*(\d\d:\d\d)/g,r?'с $1 до $2,':'$1 to $2,').replace(/^\s*-\s+/gm,'').replace(/([^.!?:,\s])\s*\n+/g,'$1.\n').replace(/\s+/g,' ').trim().slice(0,1900)};

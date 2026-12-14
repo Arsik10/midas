@@ -14,9 +14,10 @@ if (Test-Path $o) { Remove-Item $o -Recurse -Force }
 New-Item -ItemType Directory -Force "$o\gen", "$o\classes", "$o\dex" | Out-Null
 # The sweat edition is the same app under another package name, label and icon colour, so both can be installed side by side.
 $res = "$o\res"; Copy-Item "$a\res" $res -Recurse; $file = 'Midas'; $package = 'app.midas'
+New-Item -ItemType Directory -Force "$res\drawable-nodpi" | Out-Null; Copy-Item "$PSScriptRoot\out\icons\$Edition-android.png" "$res\drawable-nodpi\icon_orb.png" # Drawn by build.mjs.
 if ($Edition -eq 'sweat') {
     $file = 'Midas-Sweat'; $package = 'app.midas.sweat'
-    foreach ($c in @("$res\values\values.xml", '>Midas<', '>Midas Sweat<'), @("$res\drawable\icon_ground.xml", '#17171A', '#5C0C14'), @("$res\xml\shortcuts.xml", 'targetPackage="app.midas"', 'targetPackage="app.midas.sweat"')) {
+    foreach ($c in @("$res\values\values.xml", '>Midas<', '>Midas Sweat<'), @("$res\drawable\icon_ground.xml", '#3A2608', '#540A12'), @("$res\xml\shortcuts.xml", 'targetPackage="app.midas"', 'targetPackage="app.midas.sweat"')) {
         $text = [IO.File]::ReadAllText($c[0]); if (-not $text.Contains($c[1])) { throw "$($c[0]) has no $($c[1])" }
         [IO.File]::WriteAllText($c[0], $text.Replace($c[1], $c[2]))
     }

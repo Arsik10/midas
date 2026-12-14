@@ -18,10 +18,10 @@ for (const d of ["docs", "out"]) rmSync(d, { recursive: true, force: true });
 
 const css = read("src/app.css");
 const body = read("src/app.html");
-const js = (ed) => `const ED=${JSON.stringify(ed)},VER=${JSON.stringify(version)};\n` + ["text", "voice", "brain", "app"].map((f) => read(`src/${f}.js`)).join("\n");
+const js = (ed) => `const ED=${JSON.stringify(ed)},VER=${JSON.stringify(version)};\n` + ["text", "voice", "brain", "own", "app"].map((f) => read(`src/${f}.js`)).join("\n");
 const EDITIONS = {
-  simple: { web: "app", name: "Midas", ground: [23, 23, 26], about: "Midas keeps track of your day, reminds you on time and swears at you when you slack." },
-  sweat: { web: "sweat", name: "Midas Sweat", ground: [92, 12, 20], about: "Midas with Claude, ChatGPT or Gemini inside, on your own API keys." },
+  simple: { web: "app", name: "Midas", ground: [58, 38, 8], colours: [[255, 246, 214], [242, 182, 50], [168, 95, 0]], about: "Midas keeps track of your day, reminds you on time and swears at you when you slack." },
+  sweat: { web: "sweat", name: "Midas Sweat", ground: [84, 10, 18], colours: [[255, 244, 204], [247, 194, 66], [192, 24, 36]], about: "Midas with Claude, ChatGPT or Gemini inside, on your own API keys." },
 };
 const fonts =
   '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' +
@@ -70,7 +70,7 @@ const page = (ed, web) => `<!DOCTYPE html>
 <meta http-equiv="Content-Security-Policy" content="${csp(ed, web)}">
 <meta name="referrer" content="no-referrer">
 <title>${EDITIONS[ed].name}</title>
-${web ? `<meta name="description" content="${EDITIONS[ed].about}"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="${EDITIONS[ed].name}">` : ""}
+${web ? `<meta name="description" content="${EDITIONS[ed].about}"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192-full.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="${EDITIONS[ed].name}">` : ""}
 ${fonts}
 <link rel="stylesheet" href="app.css">
 </head>
@@ -98,8 +98,44 @@ for (const ed in EDITIONS)
     if (ed === "sweat") write(dir + "/ai.js", bundle.outputFiles[0].text);
   }
 
-/* ---------- icons ---------- */
-function png(n, pad, ground) {
+/* ---------- the logo ---------- */
+// The same living sphere as in the app (Orb in src/app.js), drawn dot by dot: no background, a soft outer ring, three waves and a
+// highlight. turn, from 0 to 1, is the moment of its movement; the shape at 1 is the shape at 0, so the pictures make a loop.
+const FRAMES = 24;
+function orb(n, colours, { turn = 0.36, size = 0.5, ground = null } = {}) {
+  const [light, main, deep] = colours, P = turn * 2 * Math.PI, R = n * size, c = n / 2, S = n > 300 ? 2 : 4, px = new Float32Array(n * n * 4);
+  const edge = (a, k, p) => 1 + k * (Math.sin(3 * a + p) + 0.6 * Math.sin(5 * a - p) + 0.4 * Math.sin(2 * a + p));
+  const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+  for (let y = 0; y < n; y++)
+    for (let x = 0; x < n; x++) {
+      let r = 0, g = 0, b = 0, alpha = 0;
+      for (let k = 0; k < S * S; k++) {
+        const X = (x + ((k % S) + 0.5) / S - c) / R, Y = (y + (Math.floor(k / S) + 0.5) / S - c) / R, far = Math.hypot(X, Y), angle = Math.atan2(Y, X);
+        let col = null, a = 0;
+        const lay = (colour, strength) => { if (strength <= 0) return; col = col ? mix(col, colour, strength / (strength + a * (1 - strength))) : colour; a = strength + a * (1 - strength); };
+        if (ground) lay(ground, 1);
+        if (far < 0.91 * edge(angle, 0.033, P + 2.2)) lay(main, 0.42);
+        if (far < 0.79 * edge(angle, 0.021, P)) {
+          const t = Math.min(1, Math.hypot(X + 0.3, Y + 0.42) / 1.22);
+          lay(t < 0.42 ? mix(light, main, t / 0.42) : mix(main, deep, (t - 0.42) / 0.58), 1);
+          for (let w = 0; w < 3; w++) { const at = -0.12 + w * 0.25 + Math.sin(X * 4.2 + P + w * 1.1) * 0.12; if (Math.abs(Y - at) < 0.042) lay(light, 0.42 - w * 0.1); }
+          const shine = 1 - Math.hypot(X + 0.3, Y + 0.46) / 0.3;
+          if (shine > 0) lay([255, 255, 255], shine * 0.85);
+        }
+        if (col) { r += col[0] * a; g += col[1] * a; b += col[2] * a; alpha += a; }
+      }
+      const at = (y * n + x) * 4;
+      if (alpha) { px[at] = r / alpha; px[at + 1] = g / alpha; px[at + 2] = b / alpha; px[at + 3] = (alpha / S / S) * 255; }
+    }
+  return { w: n, h: n, px };
+}
+// Several pictures side by side in one.
+function strip(list) {
+  const n = list[0].w, w = n * list.length, px = new Float32Array(w * n * 4);
+  list.forEach((o, i) => { for (let y = 0; y < n; y++) px.set(o.px.subarray(y * n * 4, (y + 1) * n * 4), (y * w + i * n) * 4); });
+  return { w, h: n, px };
+}
+function png({ w, h, px }) {
   const crc = (b) => {
     let c = ~0;
     for (const x of b) {
@@ -114,33 +150,28 @@ function png(n, pad, ground) {
     tail.writeUInt32BE(crc(b));
     return Buffer.concat([head, b, tail]);
   };
-  const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
-  const s = [[0, [255, 246, 214]], [0.5, [242, 182, 50]], [1, [168, 95, 0]]];
-  const raw = Buffer.alloc(n * (n * 4 + 1)), c = n / 2, R = n * pad;
-  for (let y = 0; y < n; y++)
-    for (let x = 0; x < n; x++) {
-      const px = x + 0.5, py = y + 0.5, d = Math.hypot(px - c, py - c);
-      const t = Math.min(1, Math.hypot(px - c + R * 0.34, py - c + R * 0.42) / (R * 1.45));
-      const k = t < 0.5 ? mix(s[0][1], s[1][1], t * 2) : mix(s[1][1], s[2][1], t * 2 - 1);
-      const glow = Math.max(0, 1 - Math.max(0, d - R) / (R * 0.45)) ** 2 * 0.3;
-      const rgb = mix(mix(ground, s[1][1], glow), k, Math.min(1, Math.max(0, R - d + 0.5)));
-      raw.set([...rgb.map(Math.round), 255], y * (n * 4 + 1) + 1 + x * 4);
-    }
+  const raw = Buffer.alloc(h * (w * 4 + 1));
+  for (let y = 0; y < h; y++) for (let x = 0; x < w * 4; x++) raw[y * (w * 4 + 1) + 1 + x] = Math.max(0, Math.min(255, Math.round(px[y * w * 4 + x])));
   const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(n, 0);
-  ihdr.writeUInt32BE(n, 4);
+  ihdr.writeUInt32BE(w, 0);
+  ihdr.writeUInt32BE(h, 4);
   ihdr.set([8, 6, 0, 0, 0], 8);
-  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", ihdr), chunk("IDAT", deflateSync(raw)), chunk("IEND", Buffer.alloc(0))]);
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", ihdr), chunk("IDAT", deflateSync(raw, { level: 9 })), chunk("IEND", Buffer.alloc(0))]);
 }
+
 /* ---------- installable web apps, and icons for the desktop ---------- */
-const icon = (n) => ({ src: `icon-${n}.png`, sizes: `${n}x${n}`, type: "image/png", purpose: "any maskable" });
-for (const [ed, { web, name, ground, about }] of Object.entries(EDITIONS)) {
+// Phones cut their icons out of a full square, so they get one with a ground behind the sphere.
+const icon = (n, full) => ({ src: `icon-${n}${full ? "-full" : ""}.png`, sizes: `${n}x${n}`, type: "image/png", purpose: full ? "maskable" : "any" });
+for (const [ed, { web, name, ground, colours, about }] of Object.entries(EDITIONS)) {
   const dir = "docs/" + web, files = ["./", "app.css", "app.js", "manifest.webmanifest", "icon-192.png", ...(ed === "sweat" ? ["ai.js"] : [])];
-  write(dir + "/icon-192.png", png(192, 0.34, ground));
-  write(dir + "/icon-512.png", png(512, 0.34, ground));
-  write("out/icons/" + ed + ".png", png(1024, 0.34, ground));
-  write("out/icons/" + ed + "-tray.png", png(64, 0.42, ground));
-  write(dir + "/manifest.webmanifest", JSON.stringify({ name, short_name: name, description: about, id: "./", start_url: "./", scope: "./", display: "standalone", background_color: "#17171a", theme_color: "#17171a", icons: [icon(192), icon(512)] }));
+  for (const n of [192, 512]) {
+    write(`${dir}/icon-${n}.png`, png(orb(n, colours)));
+    write(`${dir}/icon-${n}-full.png`, png(orb(n, colours, { size: 0.42, ground })));
+  }
+  write(`out/icons/${ed}.png`, png(orb(1024, colours)));
+  write(`out/icons/${ed}-android.png`, png(orb(432, colours, { size: 0.37 })));
+  for (const n of [32, 96]) write(`out/icons/${ed}-move-${n}.png`, png(strip(Array.from({ length: FRAMES }, (_, i) => orb(n, colours, { turn: (i / FRAMES + 0.36) % 1 })))));
+  write(dir + "/manifest.webmanifest", JSON.stringify({ name, short_name: name, description: about, id: "./", start_url: "./", scope: "./", display: "standalone", background_color: "#17171a", theme_color: "#17171a", icons: [icon(192), icon(512), icon(192, true), icon(512, true)] }));
   write(dir + "/sw.js", read("src/sw.js").replace("__EDITION__", ed).replace("__VERSION__", version + "-" + Date.now().toString(36)).replace('"__FILES__"', JSON.stringify(files)));
 }
 

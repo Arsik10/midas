@@ -29,7 +29,7 @@ const MODELS=[['claude-opus-5-5','Opus 5.5','complex','mOpus','claude'],['claude
  ['gpt-6.2-sol','GPT-6.2 Sol','','mSol','openai'],['gpt-6.3-astra','GPT-6.3 Astra','','mAstra','openai'],['gpt-6-luna','GPT-6 Luna','','mLuna','openai'],
  ['gemini-4-hydrogen','Gemini 4 Hydrogen','','mHydro','gemini'],['gemini-4-carbon','Gemini 4 Carbon','','mCarbon','gemini'],['gemini-3.5-flash-lite','Gemini 3.5 Flash-Lite','','mLite','gemini']].filter(m=>SWEAT||m[4]==='claude');
 const provOf=id=>/^claude/.test(id)?'claude':/^gem/.test(id)?'gemini':'openai';
-const cfg=Object.assign({lang:(navigator.language||'').startsWith('ru')?'ru':'en',name:'',speak:'voice',lead:10,vlang:'auto',wake:WAKE,voiceReady:false,py:'',skin:'auto',att:'savage',nag:true,nagEvery:2,speakScold:true,model:MODELS[0][0],voice:'butler',speakRem:true,speakBg:false,gvoice:null,vsrc:'',xi:{},xiFx:true,sex:'m',dayFrom:'07:00',dayTo:'20:00'},LS.get('cfg',{}));
+const cfg=Object.assign({lang:(navigator.language||'').startsWith('ru')?'ru':'en',name:'',speak:'voice',lead:10,vlang:'auto',wake:WAKE,voiceReady:false,py:'',skin:'auto',att:'savage',nag:true,nagEvery:2,speakScold:true,model:MODELS[0][0],voice:'butler',speakRem:true,speakBg:false,gvoice:null,vsrc:'',xi:{},xiFx:true,neu:{},sex:'m',dayFrom:'07:00',dayTo:'20:00'},LS.get('cfg',{}));
 if(cfg.wake==='atlas, атлас, jarvis, джарвис')cfg.wake=WAKE;
 if(SWEAT)for(const id of cfg.extra||[])MODELS.push([id,id,'','',provOf(id)]);
 const cur=()=>MODELS.find(m=>m[0]===cfg.model)||MODELS[0];
@@ -62,10 +62,11 @@ const hex6=h=>h.length===4?'#'+[...h.slice(1)].map(c=>c+c).join(''):h;
 
 /* ---------- the orb ---------- */
 const Orb={state:'idle',amp:.02,cv:[],col:[],still:matchMedia('(prefers-reduced-motion: reduce)').matches,
- init(){this.cv=$$('[data-orb]');this.recolor();let last=0;const loop=n=>{if(n-last>32&&!document.hidden){last=n;this.draw(n/1000)}if(!this.still)requestAnimationFrame(loop)};requestAnimationFrame(loop)},
+ look(){this.cv=$$('[data-orb],[data-mark]')},
+ init(){this.look();this.recolor();let last=0;const loop=n=>{if(n-last>32&&!document.hidden){last=n;this.draw(n/1000)}if(!this.still)requestAnimationFrame(loop)};requestAnimationFrame(loop)},
  recolor(){this.col=['--o1','--o2','--o3'].map(k=>hex6(css(k)));if(this.still)this.draw(1)},
  set(s){this.state=s;if(this.still)this.draw(1)},
- draw(T){const goal={idle:.022,listen:.075,think:.05,speak:.065}[this.state]||.022,sp={idle:.7,listen:3.2,think:2.2,speak:4}[this.state]||.7;this.amp+=(goal-this.amp)*.12;this.ph=(this.ph||0)+sp*.033;
+ draw(T){const goal={idle:.022,listen:.075,think:.05,speak:.065}[this.state]||.022,sp={idle:.7,listen:3.2,think:2.2,speak:4}[this.state]||.7;this.amp+=((this.state==='listen'&&this.level||goal)-this.amp)*(this.level?.3:.12);this.ph=(this.ph||0)+sp*.033;
   for(const c of this.cv){const w=c.clientWidth;if(!w)continue;const d=Math.min(2,devicePixelRatio||1),n=Math.round(w*d);if(c.width!==n)c.width=c.height=n;
    const g=c.getContext('2d'),r=n/2,[a,b,e]=this.col;g.clearRect(0,0,n,n);
    const halo=g.createRadialGradient(r,r,r*.5,r,r,r);halo.addColorStop(0,b+'66');halo.addColorStop(1,b+'00');g.fillStyle=halo;g.fillRect(0,0,n,n);
@@ -75,7 +76,7 @@ const Orb={state:'idle',amp:.02,cv:[],col:[],still:matchMedia('(prefers-reduced-
    g.save();blob(r*.7,this.amp,P,3);g.clip();g.globalAlpha=.4;g.lineWidth=n*.035;g.strokeStyle=a;
    for(let j=0;j<3;j++){g.beginPath();for(let i=0;i<=40;i++){const x=n*i/40,y=r*(.86+j*.22)+Math.sin(i*.21+P*(.9+j*.2)+j*1.7)*n*(.04+this.amp*.9);i?g.lineTo(x,y):g.moveTo(x,y)}g.globalAlpha=.34-j*.1;g.stroke()}g.restore();
    g.globalAlpha=.75;const hl=g.createRadialGradient(r*.72,r*.56,0,r*.72,r*.56,r*.26);hl.addColorStop(0,'#ffffff');hl.addColorStop(1,'#ffffff00');g.fillStyle=hl;g.beginPath();g.arc(r*.72,r*.56,r*.26,0,7);g.fill();g.globalAlpha=1}}};
-function orb(s){Orb.set(s);$('#cap').textContent=s==='listen'?t('listening'):s==='speak'?t('speakCap'):V.ready?t('sayWake',{w:wakes()[0]||'Midas'}):''}
+function orb(s){Orb.set(s);if(DK&&DK.mood)DK.mood(s);$('#cap').textContent=s==='listen'?t('listening'):s==='speak'?t('speakCap'):V.ready?t('sayWake',{w:wakes()[0]||'Midas'}):''}
 
 /* ---------- items ---------- */
 const S={items:new Map(),col:null,cloud:false};
@@ -156,7 +157,7 @@ function takeNative(){if(!NAT)return;let a=[];try{a=JSON.parse(NAT.takeActions()
 /* ---------- views ---------- */
 const VIEWS=['today','chat','tasks','focus'];
 let view='today',day=today(),filter='all',pf=null,seg='tasks';
-function nav(){$('#nav').innerHTML=`<div class="brand"><i></i>Midas${SWEAT?'<em>Sweat</em>':''}</div>`+['today','chat','+','tasks','focus'].map(v=>v==='+'?`<button class="plus" data-new="task" aria-label="${esc(t('neu'))}">${ic('plus')}<span>${esc(t('neu'))}</span></button>`:`<button data-v="${v}" aria-current="${v===view}">${ic(v)}<span>${esc(t(v))}</span></button>`).join('')+`<button class="setb" data-settings>${ic('settings')}<span>${esc(t('settings'))}</span></button><div class="sp"></div><div class="vstat"><span class="dot" id="vDot"></span><span id="vStat"></span></div><button class="setb hide" id="hideB">${ic('x')}<span>${esc(t('hide'))}</span></button>${DK&&DK.checkUpdate?`<button class="setb" id="updB" data-upd></button>`:''}${DK&&DK.quit?`<button class="setb out" data-exit>${ic('power')}<span>${esc(t('exit'))}</span></button>`:''}`;status();drawUpd()}
+function nav(){$('#nav').innerHTML=`<div class="brand"><canvas data-mark aria-hidden="true"></canvas>Midas${SWEAT?'<em>Sweat</em>':''}</div>`+['today','chat','+','tasks','focus'].map(v=>v==='+'?`<button class="plus" data-new="task" aria-label="${esc(t('neu'))}">${ic('plus')}<span>${esc(t('neu'))}</span></button>`:`<button data-v="${v}" aria-current="${v===view}">${ic(v)}<span>${esc(t(v))}</span></button>`).join('')+`<button class="setb" data-settings>${ic('settings')}<span>${esc(t('settings'))}</span></button><div class="sp"></div><div class="vstat"><span class="dot" id="vDot"></span><span id="vStat"></span></div><button class="setb hide" id="hideB">${ic('x')}<span>${esc(t('hide'))}</span></button>${DK&&DK.checkUpdate?`<button class="setb" id="updB" data-upd></button>`:''}${DK&&DK.quit?`<button class="setb out" data-exit>${ic('power')}<span>${esc(t('exit'))}</span></button>`:''}`;Orb.look();status();drawUpd()}
 function show(v){if(!VIEWS.includes(v))return;view=v;$$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));$$('#nav [data-v]').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));
  // Never the word "settings" here: claude.ai keeps that address for its own window.
  try{history.replaceState(null,'','#'+v)}catch{}if(v==='chat')bottom()}
@@ -247,6 +248,8 @@ const needProject=n=>{if(n&&!all('project').some(p=>p.name===n))put({id:uid('pj'
 document.addEventListener('click',e=>{const b=e.target.closest('button,[data-orb]');if(!b){if(e.target.tagName==='DIALOG')e.target.close();return}const d=b.dataset;
  if('close'in d)b.closest('dialog').close();
  else if('exit'in d)openExit();
+ else if(d.own)ownGet(d.own);
+ else if(d.owndel){hush();DK.dropModel(d.owndel).then(()=>{OWN[d.owndel]=false;drawSettings();composers()},e=>toast(why(e)))}
  else if('upd'in d)upd.s==='found'?getUpdate():checkUpdate(true);
  else if(d.leave){$('#exit').close();DK[d.leave]()}
  else if('settings'in d)openSettings();
@@ -364,7 +367,7 @@ let chat=LS.get('chat',[]).filter(m=>m&&m.text),busy=null;
 const saveChat=()=>LS.set('chat',chat.filter(m=>!m.wait).slice(-80));
 const bottom=()=>{const l=$('#log');l.scrollTop=l.scrollHeight};
 const bubble=m=>`<div class="msg ${m.role==='user'?'user':'assistant'}">${m.wait&&!m.text?'<span class="think"><i></i><i></i><i></i></span>':esc(m.text.replace(/\*\*(.+?)\*\*/g,'$1'))}${m.note?`<small>${esc(m.note)}</small>`:''}${m.chips&&m===chat[chat.length-1]?`<div class="row" style="margin-top:12px">${m.chips.map(([a,b])=>`<button class="btn" data-say="${esc(b)}">${esc(a)}</button>`).join('')}</div>`:''}${m.fix?`<div class="row" style="margin-top:10px"><button class="btn" data-settings>${esc(t('settings'))}</button></div>`:''}</div>`;
-function renderChat(){$('#msgs').innerHTML=chat.length?chat.map(bubble).join(''):`<div class="hello"><canvas class="orb" data-orb role="button" tabindex="0" aria-label="${esc(t('talk'))}"></canvas><h2>${esc(SWEAT?greeting():t('hello'))}</h2><div class="row">${['s1','s2','s3','s4'].map(k=>`<button class="chip" data-say="${esc(t(k))}">${esc(t(k))}</button>`).join('')}</div></div>`;Orb.cv=$$('[data-orb]');if(Orb.still)Orb.draw(1);bottom()}
+function renderChat(){$('#msgs').innerHTML=chat.length?chat.map(bubble).join(''):`<div class="hello"><canvas class="orb" data-orb role="button" tabindex="0" aria-label="${esc(t('talk'))}"></canvas><h2>${esc(SWEAT?greeting():t('hello'))}</h2><div class="row">${['s1','s2','s3','s4'].map(k=>`<button class="chip" data-say="${esc(t(k))}">${esc(t(k))}</button>`).join('')}</div></div>`;Orb.look();if(Orb.still)Orb.draw(1);bottom()}
 function composers(){$$('[data-composer]').forEach(f=>{const old=f.querySelector('textarea'),keep=old?old.value:'';
  f.innerHTML=`<textarea rows="1" placeholder="${esc(t('ask'))}" aria-label="${esc(t('ask'))}" enterkeyhint="send"></textarea>${micKind()==='one'?`<button type="button" class="lang" data-ml title="${esc(t('micLang'))}">${micLang()==='ru'?'RU':'EN'}</button>`:''}<button type="button" class="ib mic" data-mic aria-label="${esc(t('talk'))}">${ic('mic')}</button><button class="ib go" aria-label="${esc(t(busy?'stop':'send'))}">${ic(busy?'stop':'go')}</button>`;
  const ta=f.querySelector('textarea');ta.value=keep;const grow=()=>{ta.style.height='auto';ta.style.height=Math.min(150,ta.scrollHeight)+'px'};
@@ -397,8 +400,8 @@ let TTS=null,speaking=false,playing=null,talk=0,ended=null,sayQ=Promise.resolve(
 const spoke=v=>{speaking=v;orb(v?'speak':busy?'think':'idle');if(!v&&ended){const f=ended;ended=null;f()}};
 const nap=ms=>new Promise(r=>setTimeout(r,ms));
 // Where the voice comes from: the person's choice, else ElevenLabs if connected, else Gemini if that is the AI in use, else the device.
-const voiceSrcs=()=>SWEAT?[...(AI.xi?['xi']:[]),...(AI.keys.gemini?['gem']:[]),'dev']:['dev'];
-const voiceSrc=()=>{const a=voiceSrcs();return a.includes(cfg.vsrc)?cfg.vsrc:a.includes('xi')?'xi':a.includes('gem')&&(cfg.gvoice==null?cur()[4]==='gemini':cfg.gvoice)?'gem':'dev'};
+const voiceSrcs=()=>[...(SWEAT&&AI.xi?['xi']:[]),...(ownOn('voices')?['neu']:[]),...(SWEAT&&AI.keys.gemini?['gem']:[]),'dev'];
+const voiceSrc=()=>{const a=voiceSrcs();return a.includes(cfg.vsrc)?cfg.vsrc:a.includes('xi')?'xi':a.includes('neu')?'neu':a.includes('gem')&&(cfg.gvoice==null?cur()[4]==='gemini':cfg.gvoice)?'gem':'dev'};
 const xiPick=name=>AI.xiList.find(v=>v.id===cfg.xi[name])||pickXi(AI.xiList,name);
 const xiLoad=async key=>{AI.xiList=await DIRECT.xiVoices(key);LS.set('xi.voices',AI.xiList)};
 async function xiSpeak(s,l,name){const go=async()=>{if(!AI.xiList.length)await xiLoad(AI.xi);const p=xiPick(name);if(!p)throw{message:t('xiNone')};return DIRECT.xiSay({key:AI.xi,text:s,voice:p.id,act:VOICES[name].act,lang:l})};
@@ -406,7 +409,8 @@ async function xiSpeak(s,l,name){const go=async()=>{if(!AI.xiList.length)await x
 const natVoice=s=>{const l=speechLang(s),v=VOICES[cfg.voice]||VOICES.butler;return{lang:l==='ru'?'ru-RU':cfg.voice==='butler'?'en-GB':'en-US',male:v.male,pitch:v.dev[0],rate:v.dev[1]}};
 // Reminders wait their turn, so two at once don't talk over each other.
 function sayLater(s){sayQ=sayQ.then(()=>nap(650)).then(()=>live||busy?0:Promise.race([speak(s),nap(8000+s.length*130)])).catch(()=>{})}
-async function playSound(bytes,name,shift,me,wet){const ctx=actx||(actx=new(window.AudioContext||window.webkitAudioContext)());await Promise.race([ctx.resume(),nap(700)]);if(ctx.state!=='running')throw{quiet:true}; // The browser allows no sound before the first tap.
+async function soundOn(){const ctx=actx||(actx=new(window.AudioContext||window.webkitAudioContext)());await Promise.race([ctx.resume(),nap(700)]);if(ctx.state!=='running')throw{quiet:true};return ctx} // The browser allows no sound before the first tap.
+async function playSound(bytes,name,shift,me,wet){const ctx=await soundOn();
  const buf=await ctx.decodeAudioData(bytes.buffer?bytes.slice().buffer:bytes);if(me!==talk)return;const v=voiceSound(ctx,buf,name,shift,wet);playing=v.src;v.src.start();spoke(true);nap(v.length*1000).then(()=>{if(me===talk){playing=null;spoke(false)}})}
 /* Says something in the chosen voice: Claude's own on claude.ai, ElevenLabs' or Gemini's if connected, else the phone's, the computer's or the browser's.
    The promise ends when the talking does. */
@@ -414,6 +418,7 @@ async function speak(text){const s=forSpeech(text);if(!s)return;hush();const me=
  if(TTS){TTS.speak(s,{language:l,voice:v.cl[0],rate:v.cl[1]}).catch(()=>spoke(false));return over}
  if(window.claude)return;
  const src=voiceSrc();if(src!=='dev'&&Date.now()>(rest[src]||0))try{
+   if(src==='neu'){ownSay(s,l,name,me).catch(e=>{if(me!==talk)return;playing=null;spoke(false);if(!e.quiet){rest.neu=Date.now()+2*MIN;toast(t('gvoiceErr',{y:t('srcNeu'),x:why(e)}));speak(text)}});return over}
    if(src==='xi'){const a=await xiSpeak(s,l,name);if(me!==talk)return;await playSound(a,cfg.xiFx?name:'buddy',cfg.xiFx&&v.fx==='metal'?.95:1,me,.45)}
    else{const a=await DIRECT.say({key:AI.keys.gemini,text:s,voice:v.gem[0],style:v.gem[1]});if(me!==talk)return;await playSound(a,name,v.gshift||1,me)}return over}
   catch(e){if(me!==talk)return;if(!e.quiet){rest[src]=Date.now()+2*MIN;toast(t('gvoiceErr',{y:t(src==='xi'?'srcXi':'srcGem'),x:e.message||e.code||e}))}}
@@ -424,15 +429,15 @@ async function speak(text){const s=forSpeech(text);if(!s)return;hush();const me=
  // In short pieces: some browsers cut off long ones. A woman's voice is lowered when a man's was wanted.
  const parts=[];for(const p of s.match(/[^.!?…]+[.!?…]*\s*/g)||[s])if(parts.length&&(parts[parts.length-1]+p).length<200)parts[parts.length-1]+=p;else parts.push(p);
  parts.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p);u.lang=pick?pick.lang:natVoice(s).lang;if(pick)u.voice=pick;u.pitch=v.dev[0]*(v.male&&pick&&WOMAN.test(pick.name)?.75:1);u.rate=v.dev[1];if(!i)u.onstart=()=>{if(me===talk)spoke(true)};u.onend=()=>{if(me===talk&&i===parts.length-1)spoke(false)};u.onerror=()=>{if(me===talk)spoke(false)};syn.speak(u)});return over}
-function hush(){talk++;try{if(playing)playing.stop()}catch{}playing=null;try{NAT?NAT.stopSpeak():TTS?TTS.stop().catch(()=>{}):window.speechSynthesis&&speechSynthesis.cancel()}catch{}spoke(false)}
+function hush(){talk++;for(const x of [].concat(playing||[]))try{x.stop()}catch{}playing=null;try{NAT?NAT.stopSpeak():TTS?TTS.stop().catch(()=>{}):window.speechSynthesis&&speechSynthesis.cancel()}catch{}spoke(false)}
 function drawVoice(){const b=$('#voiceBtn'),on=cfg.speak==='always';if(!b)return;b.innerHTML=ic(on?'sound':'mute');b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',t(on?'voiceOff':'voiceOn'));b.title=t(on?'voiceOff':'voiceOn')}
-$('#voiceBtn').onclick=()=>{const on=cfg.speak!=='always';cfg.speak=on?'always':'never';saveCfg();drawVoice();if(on)speak(line('voice'));else{hush();toast(line('quiet'))}};
+$('#voiceBtn').onclick=()=>{const on=cfg.speak!=='always';cfg.speak=on?'always':'never';saveCfg();drawVoice();if(!on){hush();toast(line('quiet'));return}speak(line('voice'));if(OWN.can&&!OWN.voices&&!LS.get('voicesAsked',0)){LS.set('voicesAsked',1);ownAsk('voices')}};
 
 /* ---------- voice in ---------- */
 let DICT=null,live=null;
 const V={proc:null,ready:false,buf:'',until:0,lang:null,pend:[],timer:0,home:''};
 const SR=window.claude||DK?null:window.SpeechRecognition||window.webkitSpeechRecognition;
-const micKind=()=>V.ready?'wake':NAT||SR?'one':DICT?'dict':null;
+const micKind=()=>OWN.can?'own':V.ready?'wake':NAT||SR?'one':DICT?'dict':null;
 const micLang=()=>cfg.vlang==='auto'?cfg.lang:cfg.vlang;
 function setLive(v){live=v;$$('[data-mic]').forEach(b=>b.classList.toggle('live',!!v));orb(v?'listen':'idle')}
 const box=()=>$('#v-'+(view==='today'?'today':'chat')+' textarea');
@@ -440,6 +445,7 @@ function heard(s){setLive(null);const b=box();if(b)b.value='';if(s&&s.trim())ask
 function mic(){if(speaking){hush();return}if(busy)return;const k=micKind();
  if(k==='wake'){arm(null);return}
  if(live){live.stop();return}
+ if(k==='own'){listenOwn();return}
  const b=box(),hear=s=>{if(b)b.value=s};
  if(k==='one'&&NAT){setLive({stop(){try{NAT.stopListening()}catch{}}});NAT.listen(micLang()==='ru'?'ru-RU':'en-US');return}
  if(k==='one'){const r=new SR();let got='';r.lang=micLang()==='ru'?'ru-RU':'en-US';r.interimResults=true;r.onresult=e=>{got=[...e.results].map(x=>x[0].transcript).join('');hear(got)};r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')toast(t('micDenied'))};r.onend=()=>heard(got);setLive({stop(){r.stop()}});try{r.start()}catch{setLive(null)}return}
@@ -498,6 +504,10 @@ async function initDesk(){DESK=await use('desktop');if(!DESK)return;if(!DESK.fs)
  if(p['full-access']==='granted'){try{V.home=await DESK.os.homedir();autoOn=await DESK.fs.exists(startDir()+'/Startup/Midas.lnk')}catch{}if(cfg.voiceReady)startVoice()}drawSettings()}
 
 /* ---------- settings panel ---------- */
+function neuSettings(){if(!OWN.can)return'';const who=cfg.voice in VOICES?cfg.voice:'butler',now=cfg.neu[who]||VOICES[who].neu[0];
+ if(!OWN.voices)return`<div class="prov"><h4>${esc(t('voicesH'))}</h4><p class="small mute">${esc(t('voicesT',{n:mb(OWN.size.voices)}))}</p><button class="btn pri" data-own="voices">${esc(t('ownGet'))}</button></div>`;
+ return voiceSrc()!=='neu'?'':`<label class="fld"><span>${esc(t('neuPick',{x:t(who)}))}</span><select id="neuSel">${['M','F'].flatMap(g=>[1,2,3,4,5].map(n=>`<option value="${g+n}" ${now===g+n?'selected':''}>${esc(t(g==='M'?'neuMan':'neuWoman',{n}))}</option>`)).join('')}</select></label><p class="small mute">${esc(t('voicesOn'))}</p><button class="btn bad" data-owndel="voices">${esc(t('ownDel'))}</button>`}
+function earsSettings(){return!OWN.can?`<p class="small mute">${esc(t('voiceOS'))}</p>`:OWN.ears?`<p class="small mute">${esc(t('earsOn'))}</p><button class="btn bad" data-owndel="ears">${esc(t('ownDel'))}</button>`:`<p class="small mute">${esc(t('earsT',{n:mb(OWN.size.ears)}))}</p><button class="btn pri" data-own="ears">${esc(t('ownGet'))}</button>`}
 function xiSettings(){const x=t(cfg.voice in VOICES?cfg.voice:'butler'),auto=pickXi(AI.xiList,cfg.voice),on=voiceSrc()==='xi';
  return `<div class="prov"><h4>ElevenLabs</h4><p class="small mute">${esc(t('xiHelp'))}</p>${AI.xi?`<div class="sw"><span>${esc(t('connected',{x:'ElevenLabs'}))}</span><button class="btn" id="xiOff">${esc(t('disconnect'))}</button></div>${!on?'':AI.xiList.length?`<label class="fld"><span>${esc(t('xiVoice',{x}))}</span><select id="xiSel"><option value="">${esc(t('xiAuto',{x:auto?auto.name:'?'}))}</option>${AI.xiList.map(v=>`<option value="${esc(v.id)}" ${cfg.xi[cfg.voice]===v.id?'selected':''}>${esc(v.name+(v.about?' ('+v.about.slice(0,60)+')':''))}</option>`).join('')}</select></label>${VOICES[cfg.voice]&&VOICES[cfg.voice].fx?`<label class="sw"><span>${esc(t('xiFx',{x}))}</span><input type="checkbox" id="c-xiFx" data-chk="xiFx" ${cfg.xiFx?'checked':''}></label>`:''}<p class="small mute">${esc(t('xiMore'))}</p>`:`<p class="small">${esc(t('xiNone'))}</p>`}${on?`<button class="btn" id="xiNew">${esc(t('xiRefresh'))}</button>`:''}`
  :`<form id="xiF" style="display:grid;gap:10px"><label class="fld"><span>${esc(t('key',{x:'ElevenLabs'}))}</span><input id="xi-key" type="password" autocomplete="off" spellcheck="false" placeholder="sk_…" required></label><div class="row"><button class="btn pri">${esc(t('connect'))}</button><a href="https://elevenlabs.io/app/developers/api-keys" target="_blank" rel="noopener" class="small">${esc(t('getKey'))}</a></div></form>`}</div>`}
@@ -506,6 +516,7 @@ function xiWire(){const say=()=>speak(line('voice')),oops=q=>toast(q.code==='bad
  const off=$id('xiOff');if(off)off.onclick=()=>{AI.xi='';AI.xiList=[];LS.set('key.elevenlabs','');LS.set('xi.voices',[]);cfg.vsrc='';saveCfg();drawSettings()};
  const pick=$id('xiSel');if(pick)pick.onchange=()=>{cfg.xi={...cfg.xi,[cfg.voice]:pick.value};rest.xi=0;saveCfg();say()};
  const nw=$id('xiNew');if(nw)nw.onclick=async()=>{nw.disabled=true;try{await xiLoad(AI.xi);rest.xi=0}catch(q){oops(q)}drawSettings()};
+ const ns=$id('neuSel');if(ns)ns.onchange=()=>{cfg.neu={...cfg.neu,[cfg.voice]:ns.value};rest.neu=0;saveCfg();say()};ownDraw();
  const src=$id('c-vsrc');if(src)src.onchange=()=>{cfg.vsrc=src.value;rest[src.value]=0;saveCfg();drawSettings();say()}}
 function openSettings(){const d=$('#settings');drawSettings(true);if(!d.open)d.showModal()}
 function notifState(){if(DK)return'granted';if(NAT)try{return NAT.notifState()}catch{return'off'}if(window.claude)return'art';return window.Notification?Notification.permission:'art'}
@@ -518,8 +529,8 @@ function drawSettings(force){const d=$('#settings');if(!force&&!d.open)return;co
  <section class="set"><h3>${esc(t('persona'))}</h3>${['savage','sassy','polite'].map(a=>opt('att',a,t(a),t(a+'D'))).join('')}${sw('nag')}${cfg.nag?sel('nagEvery',t('nagEvery'),[.5,1,2,3,4,6].map(n=>[n,t('h',{n})]))+sw('speakScold'):''}<p class="small mute">${esc(t('nagHelp'))}</p><button class="btn" id="tryS">${esc(t('testScold'))}</button></section>
  <section class="set"><h3>${esc(t('remind'))}</h3><p class="small mute">${esc(ns==='denied'?t('notifOff'):t(DK?'notifDesk':NAT?'notifNative':ns==='art'?'notifArt':'notifWeb'))}</p>${ns==='granted'?`<p class="small">${esc(t('notifOn'))}</p>`:ns==='default'||(NAT&&ns==='denied')?`<button class="btn pri" id="askN">${esc(t('allowN'))}</button>`:''}${sel('lead',t('lead'),[0,5,10,15,30,60].map(n=>[n,n+' '+t('min')]))}</section>
  <section class="set"><h3>${esc(t('you'))}</h3><label class="fld"><span>${esc(t('name'))}</span><input id="c-name" data-txt="name" value="${esc(cfg.name)}" maxlength="40" autocomplete="given-name"></label><div class="fld"><span>${esc(t('language'))}</span><div class="seg">${[['en','English'],['ru','Русский']].map(([v,n])=>`<button data-opt="lang" data-val="${v}" aria-pressed="${cfg.lang===v}">${n}</button>`).join('')}</div></div>${cfg.lang==='ru'?`<div class="fld"><span>${esc(t('callMe'))}</span><div class="seg">${[['m',t('sexM')],['f',t('sexF')]].map(([v,n])=>`<button data-opt="sex" data-val="${v}" aria-pressed="${cfg.sex===v}">${esc(n)}</button>`).join('')}</div></div>`:''}</section>
- <section class="set"><h3>${esc(t('voice'))}</h3>${Object.keys(VOICES).map(k=>opt('voice',k,t(k),t(k+'D'))).join('')}<button class="btn" id="hearV">${esc(t('hear'))}</button>${sel('speak',t('speakR'),[['always',t('spA')],['voice',t('spV')],['never',t('spN')]])}${sw('speakRem')}${NAT&&(cfg.speakRem||cfg.speakScold)?sw('speakBg')+`<p class="small mute">${esc(t('bgHelp')+(voiceSrc()==='dev'?'':' '+t('bgDevice')))}</p>`:''}${voiceSrcs().length>1?`<label class="fld"><span>${esc(t('vsrc'))}</span><select id="c-vsrc">${voiceSrcs().map(k=>`<option value="${k}" ${k===voiceSrc()?'selected':''}>${esc(t({xi:'srcXi',gem:'srcGem',dev:'srcDev'}[k]))}</option>`).join('')}</select></label>`:''}${window.claude||voiceSrc()==='xi'?'':`<p class="small mute">${esc(voiceSrc()==='gem'?t('gvoiceHelp'):t(SWEAT&&!NAT&&!DK?'voiceWeb':'voiceDev')+(SWEAT&&voiceSrcs().length<2?' '+t('gvoiceAd'):''))}</p>`}${SWEAT?xiSettings():''}</section>
- <section class="set"><h3>${esc(t('mic'))}</h3><p class="small mute">${esc(t(app?'voiceDesk':DK?'voiceOS':micKind()?'voiceHelpMic':'voiceNone'))}</p>${app||micKind()==='one'?`<div class="fld"><span>${esc(t('micLang'))}</span><div class="seg">${[...(app?[['auto',t('both')]]:[]),['en','English'],['ru','Русский']].map(([v,n])=>`<button data-opt="vlang" data-val="${v}" aria-pressed="${app?cfg.vlang===v:micLang()===v}">${esc(n)}</button>`).join('')}</div></div>`:''}${app?`<label class="fld"><span>${esc(t('wake'))}</span><input id="c-wake" data-txt="wake" value="${esc(cfg.wake)}"></label><div class="row"><button class="btn${cfg.voiceReady?'':' pri'}" id="vSet">${esc(t('setupVoice'))}</button>${cfg.voiceReady?`<button class="btn pri" id="vTog">${esc(t(V.proc?'stopVoice':'startVoice'))}</button>`:''}</div><pre class="vlog${vtext?'':' hide'}" id="vlog">${esc(vtext)}</pre>`:''}</section>
+ <section class="set"><h3>${esc(t('voice'))}</h3>${Object.keys(VOICES).map(k=>opt('voice',k,t(k),t(k+'D'))).join('')}<button class="btn" id="hearV">${esc(t('hear'))}</button>${sel('speak',t('speakR'),[['always',t('spA')],['voice',t('spV')],['never',t('spN')]])}${sw('speakRem')}${NAT&&(cfg.speakRem||cfg.speakScold)?sw('speakBg')+`<p class="small mute">${esc(t('bgHelp')+(voiceSrc()==='dev'?'':' '+t('bgDevice')))}</p>`:''}${voiceSrcs().length>1?`<label class="fld"><span>${esc(t('vsrc'))}</span><select id="c-vsrc">${voiceSrcs().map(k=>`<option value="${k}" ${k===voiceSrc()?'selected':''}>${esc(t({xi:'srcXi',neu:'srcNeu',gem:'srcGem',dev:'srcDev'}[k]))}</option>`).join('')}</select></label>`:''}${neuSettings()}${window.claude||/xi|neu/.test(voiceSrc())?'':`<p class="small mute">${esc(voiceSrc()==='gem'?t('gvoiceHelp'):t(SWEAT&&!NAT&&!DK?'voiceWeb':'voiceDev')+(SWEAT&&voiceSrcs().length<2?' '+t('gvoiceAd'):''))}</p>`}${SWEAT?xiSettings():''}</section>
+ <section class="set"><h3>${esc(t('mic'))}</h3>${DK&&DK.models?earsSettings():`<p class="small mute">${esc(t(app?'voiceDesk':DK?'voiceOS':micKind()?'voiceHelpMic':'voiceNone'))}</p>`}${app||micKind()==='one'?`<div class="fld"><span>${esc(t('micLang'))}</span><div class="seg">${[...(app?[['auto',t('both')]]:[]),['en','English'],['ru','Русский']].map(([v,n])=>`<button data-opt="vlang" data-val="${v}" aria-pressed="${app?cfg.vlang===v:micLang()===v}">${esc(n)}</button>`).join('')}</div></div>`:''}${app?`<label class="fld"><span>${esc(t('wake'))}</span><input id="c-wake" data-txt="wake" value="${esc(cfg.wake)}"></label><div class="row"><button class="btn${cfg.voiceReady?'':' pri'}" id="vSet">${esc(t('setupVoice'))}</button>${cfg.voiceReady?`<button class="btn pri" id="vTog">${esc(t(V.proc?'stopVoice':'startVoice'))}</button>`:''}</div><pre class="vlog${vtext?'':' hide'}" id="vlog">${esc(vtext)}</pre>`:''}</section>
  ${window.claude?`<section class="set"><h3>${esc(t('desk'))}</h3><p class="small mute">${esc(t(app?deskOn?'deskOn':'deskBanner':inst==='unavailable'?'deskNA':'deskHelp'))}</p><div class="row">${app?(deskOn?'':`<button class="btn pri" id="dOn">${esc(t('enable'))}</button>`)+`<button class="btn" id="dAuto">${esc(t(autoOn?'autoOn':'autoOff'))}</button>`:inst==='available'||(inst==='installed'&&DESK.install.open)?`<button class="btn pri" id="dInst">${esc(t(inst==='installed'?'openApp':'install'))}</button>`:''}</div></section>`:''}
  ${DK?`<section class="set"><h3>${esc(t('desk'))}</h3><p class="small mute">${esc(t('deskApp'))}</p>${DK.canLogin?`<label class="sw"><span>${esc(t('login'))}</span><input type="checkbox" id="dkLogin" ${DKlogin?'checked':''}></label>`:''}${DK.quit?`<button class="btn" data-exit>${esc(t('exit'))}</button>`:''}</section>`:''}
  <section class="set"><h3>${esc(t('memory'))}</h3>${all('note').map(n=>`<div class="sw"><span style="overflow-wrap:anywhere">${esc(n.text)}</span><button class="btn bad" data-forget="${esc(n.id)}">${esc(t('del'))}</button></div>`).join('')||`<p class="small mute">${esc(t('memNone'))}</p>`}</section>
@@ -531,7 +542,7 @@ function drawSettings(force){const d=$('#settings');if(!force&&!d.open)return;co
  on('askN',()=>{if(NAT)NAT.requestNotifications();else Notification.requestPermission().then(()=>drawSettings())});
  on('vSet',setupVoice);on('vTog',()=>V.proc?stopVoice():startVoice());on('dOn',enableDesk);on('dAuto',autostart);
  on('dInst',()=>DESK.install[inst==='installed'?'open':'request']().then(async()=>{try{inst=await DESK.install.state()}catch{}drawSettings()},e=>toast(e.message||String(e))));
- on('hearV',()=>{rest.xi=rest.gem=0;speak(line('voice'))});xiWire();
+ on('hearV',()=>{rest.xi=rest.gem=rest.neu=0;speak(line('voice'))});xiWire();
  const dl=$('#dkLogin');if(dl)dl.onchange=()=>DK.setLogin(dl.checked).then(v=>{DKlogin=v;drawSettings()});
  on('dCopy',()=>{const s=JSON.stringify({midas:1,items:[...S.items.values()].map(x=>({id:x.id,...clean(x)}))});navigator.clipboard.writeText(s).then(()=>toast(t('copied')),()=>{$('#pasteF').classList.remove('hide');$('#pasteT').value=s;$('#pasteT').select();toast(t('copyFail'))})});
  on('dPaste',()=>{$('#pasteF').classList.toggle('hide');$('#pasteT').focus()});
@@ -541,7 +552,7 @@ function drawSettings(force){const d=$('#settings');if(!force&&!d.open)return;co
  for(const b of $$('#settings [data-unkey]'))b.onclick=()=>{const p=b.dataset.unkey;AI.keys[p]='';LS.set(PROV[p].key,'');const q=Object.keys(PROV).find(k=>AI.keys[k]);if(q&&cur()[4]===p)pickModel(PROV[q].first);relabel();drawSettings()};
  const of=$('#otherF');if(of)of.onsubmit=e=>{e.preventDefault();const id=$('#otherM').value.trim();if(!MODELS.some(m=>m[0]===id)){cfg.extra=[...(cfg.extra||[]),id].slice(-6);MODELS.push([id,id,'','',provOf(id)])}$('#otherM').value='';pickModel(id);relabel();drawSettings();toast(t('using',{x:id}))}}
 const pickModel=id=>{cfg.model=id;saveCfg()};
-let DKlogin=false;if(DK){DK.getLogin().then(v=>{DKlogin=v});DK.onCommand(c=>{if(c==='new')openSheet('task',null,{date:today()});else if(c==='brief'){show('chat');act('aBrief')}else if(c==='focus'){startFocus(25,'');show('focus')}else if(c==='chat'){show('chat');box().focus()}else if(c==='shown')cameBack();else if(c==='hidden')left()})}
+let DKlogin=false,shownAt=0;if(DK){DK.getLogin().then(v=>{DKlogin=v});setTimeout(ownLook,0);DK.onCommand(c=>{if(c==='new')openSheet('task',null,{date:today()});else if(c==='brief'){show('chat');act('aBrief')}else if(c==='focus'){startFocus(25,'');show('focus')}else if(c==='chat'){const again=view==='chat'&&document.hasFocus()&&Date.now()-shownAt>400;show('chat');box().focus();if(again)mic()}else if(c==='shown'){shownAt=Date.now();cameBack()}else if(c==='hidden')left()})}
 $('#settings').addEventListener('click',e=>{const b=e.target.closest('[data-opt],[data-forget]');if(!b)return;if(b.dataset.forget){del(b.dataset.forget,true);drawSettings();return}const k=b.dataset.opt;cfg[k]=b.dataset.val;saveCfg();
  if(k==='skin')applySkin();if(k==='lang')relabel();if(k==='att'||k==='sex'||k==='voice')planNative();if(k==='voice')speak(line('voice'));if(k==='model')$('#modelSel').value=cur()[0];if(k==='vlang'){composers();if(V.proc){stopVoice();setTimeout(startVoice,600)}}drawSettings()});
 $('#settings').addEventListener('change',e=>{const d=e.target.dataset,v=e.target.value;if(d.chk)cfg[d.chk]=e.target.checked;else if(d.sel)cfg[d.sel]=d.sel==='speak'?v:+v;else if(d.txt)cfg[d.txt]=v.trim()||(d.txt==='wake'?WAKE:'');else if(d.tm&&okTime(v)&&v!==cfg[d.tm==='dayFrom'?'dayTo':'dayFrom']){cfg[d.tm]=v;saveCfg();applySkin();drawSettings();return}else return;saveCfg();if(d.txt==='name'){renderToday();if(!chat.length)renderChat()}if(d.sel==='speak')drawVoice();if(d.chk==='nag'||d.chk==='speakRem'||d.chk==='speakScold')drawSettings();planNative()});

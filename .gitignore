@@ -6,3 +6,4 @@ out/
 .env
 desktop/app/
 desktop/dist/
+desktop/check/
