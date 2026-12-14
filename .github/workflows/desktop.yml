@@ -7,6 +7,14 @@ on:
         description: Release to add the files to, such as v3.0.0. Leave empty to only build and check.
         required: false
         default: ""
+      os:
+        description: The machines to build on, if not all three
+        required: false
+        default: '["windows-latest","macos-latest","ubuntu-latest"]'
+      edition:
+        description: The editions to build, if not both
+        required: false
+        default: '["simple","sweat"]'
 permissions:
   contents: write
 jobs:
@@ -14,8 +22,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-latest]
-        edition: [simple, sweat]
+        os: ${{ fromJSON(inputs.os) }}
+        edition: ${{ fromJSON(inputs.edition) }}
     runs-on: ${{ matrix.os }}
     env:
       EDITION: ${{ matrix.edition }}
