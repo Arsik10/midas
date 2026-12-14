@@ -139,8 +139,9 @@ function schedule(from,to){const out=[],lead=(+cfg.lead||0)*MIN,add=(when,o)=>{i
   for(const x of open()){const d=Math.max(dueAt(x),x.snooze||0);let k=d+30*MIN,n=0;while(k<to&&n++<600){const w=Math.ceil(awake(k)/(5*MIN))*5*MIN;if(w>=from&&w<to){if(!b.has(w))b.set(w,new Map());b.get(w).set(x.id,x)}k+=k-d>48*HOUR?24*HOUR:every}}
   for(const[w,m]of b){const xs=[...m.values()].sort((p,q)=>dueAt(p)-dueAt(q));add(w,{key:'n'+w,title:t('scold'),body:roast(xs,w),ids:xs.map(x=>x.id),scold:true})}}
  return out.sort((a,b)=>a.at-b.at)}
-let started=Date.now();
-function check(){if(DEMO)return;const now=Date.now(),seen=LS.get('seen',{});
+let started=Date.now(),away=false;
+// With the Android app in the background the phone itself reminds, so the page keeps quiet.
+function check(){if(DEMO||away)return;const now=Date.now(),seen=LS.get('seen',{});
  for(const o of schedule(now-15*MIN,now+1)){if(seen[o.key])continue;seen[o.key]=now;if(o.scold)seen.last=now;if(NAT&&o.at<started)continue;note(o.body,{title:o.title,ids:o.ids,scold:o.scold,say:o.say})}
  for(const k in seen)if(now-seen[k]>4*864e5)delete seen[k];LS.set('seen',seen)}
 function catchUp(){if(NAT||DEMO||!cfg.nag)return;const now=Date.now(),seen=LS.get('seen',{}),od=overdue().filter(x=>now-dueAt(x)>30*MIN&&!(x.snooze>now));
@@ -396,7 +397,8 @@ function mic(){if(speaking){hush();return}if(busy)return;const k=micKind();
  if(k==='dict'){let got='';setLive({stop(){DICT.stop().catch(()=>{})}});mic.part=s=>hear(got+s);mic.fin=s=>{got+=s+' ';hear(got)};mic.end=()=>heard(got);DICT.start().catch(e=>{setLive(null);if(e&&e.code==='not_granted'){DICT=null;composers()}});return}
  if(b)b.focus();toast(t(DK?'voiceOS':'voiceNone'))}
 window.midasEvent=e=>{if(e.type==='partial'){const b=box();if(b&&live)b.value=e.text}else if(e.type==='final')heard(e.text);else if(e.type==='mic-error'){setLive(null);const b=box();if(b)b.value='';toast(t(e.text==='denied'?'micDenied':'micErr'))}else if(e.type==='speak-start')spoke(true);else if(e.type==='speak-end')spoke(false);
- else if(e.type==='resume'){if(live)setLive(null);started=Date.now();takeNative();if(day<today())day=today();render();planNative()}else if(e.type==='notify')drawSettings();else if(e.type==='add')openSheet('task',null,{date:today()})};
+ else if(e.type==='pause')away=true;
+ else if(e.type==='resume'){away=false;if(live)setLive(null);started=Date.now();takeNative();if(day<today())day=today();render();planNative()}else if(e.type==='notify')drawSettings();else if(e.type==='add')openSheet('task',null,{date:today()})};
 
 /* Wake words on a PC, heard by the offline listener (src/listener.py). */
 const wakes=()=>cfg.wake.split(',').map(s=>s.trim().toLowerCase()).filter(Boolean);

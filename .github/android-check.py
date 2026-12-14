@@ -82,7 +82,7 @@ tap(lambda n: words(n).strip() == "Done")
 print("back on:", screen()[:12])
 tap(lambda n: n.get("class", "").endswith("EditText"))
 time.sleep(2)
-for word in ("remind%s", "me%s", "in%s", "1%s", "minute%s", "to%s", "stretch"):  # Slowly: the emulator drops letters.
+for word in ("remind%s", "me%s", "in%s", "3%s", "minutes%s", "to%s", "stretch"):  # Slowly: the emulator drops letters.
     adb("shell", "input", "text", word)
     time.sleep(1.5)
 time.sleep(4)
@@ -100,18 +100,23 @@ print("chat:", [words(n) for n in nodes() if "Stretch" in words(n)][:2])
 
 adb("shell", "input", "keyevent", "3")
 shown = ""
-for _ in range(40):
+for _ in range(75):
     time.sleep(3)
     s = adb("shell", "dumpsys", "notification", "--noredact")
     if f"pkg={PACKAGE}" in s and "Stretch" in s:
         shown = s
         break
-assert shown, "no notification arrived"
+if not shown:
+    focus = [l.strip() for l in adb("shell", "dumpsys", "window").splitlines() if "mCurrentFocus" in l]
+    alarms = [l.strip() for l in adb("shell", "dumpsys", "alarm").splitlines() if PACKAGE in l][:6]
+    raise SystemExit(f"no notification arrived. In front: {focus}. Alarms: {alarms}")
 print("notification arrived while closed")
-time.sleep(12)
+time.sleep(25)
 log = adb("logcat", "-d")
-speech = [l for l in log.splitlines() if re.search(r"TextToSpeech|SynthesisPlayback|TTS", l)]
-print("speech log:", *speech[-14:], sep="\n  ")
+speech = [l for l in log.splitlines() if "Synthesis request" in l]
+print("spoken:", len(speech), *speech, sep="\n  ")
+if on == ["true"]:
+    assert len(speech) == 1, "the reminder should be said exactly once"
 crash = [l for l in log.splitlines() if "FATAL EXCEPTION" in l or f"Process: {PACKAGE}" in l]
 assert not crash, "\n".join(crash)
 print("no crashes. All good.")

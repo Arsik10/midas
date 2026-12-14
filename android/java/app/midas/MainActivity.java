@@ -131,6 +131,7 @@ public class MainActivity extends Activity {
     protected void onPause() {
         visible = false;
         if (ears != null) ears.cancel();
+        if (loaded) send("pause", "");
         web.onPause();
         super.onPause();
     }
