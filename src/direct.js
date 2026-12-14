@@ -87,4 +87,4 @@ async function check(key) {
 }
 
 const all = { claude: { ask, check }, ...others };
-window.MidasDirect = { say: others.say, ask: ({ provider, ...o }) => all[provider].ask(o), check: (provider, key) => all[provider].check(key) };
+window.MidasDirect = { say: others.say, xiSay: others.xiSay, xiVoices: others.xiVoices, ask: ({ provider, ...o }) => all[provider].ask(o), check: (provider, key) => all[provider].check(key) };

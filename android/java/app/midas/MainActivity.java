@@ -84,6 +84,7 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
         s.setTextZoom(100);
+        s.setMediaPlaybackRequiresUserGesture(false); // So a reminder can speak before the first tap.
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.setWebViewClient(new Pages());
         // Only the bundled page is ever loaded here, and it has no frames, so only it can reach this.

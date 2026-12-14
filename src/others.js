@@ -10,9 +10,11 @@ async function send(url, { headers, body, signal }) {
     throw e.name === "AbortError" ? { code: "cancelled", message: "" } : { code: "offline", message: e.message };
   }
   if (res.ok) return res;
-  const error = [].concat(await res.json().catch(() => null))[0]?.error || {}; // Google sometimes puts it in a list.
-  const badKey = res.status === 401 || JSON.stringify(error.details || "").includes("API_KEY_INVALID");
-  throw { code: badKey ? "bad_key" : res.status === 429 ? "rate_limited" : "upstream_error", status: res.status, message: error.message || "HTTP " + res.status };
+  const said = [].concat(await res.json().catch(() => null))[0]; // Google sometimes puts it in a list.
+  const error = said?.error || [].concat(said?.detail)[0] || {}; // ElevenLabs calls it "detail".
+  const why = String(error.status || error.code || "");
+  const badKey = (res.status === 401 && !/permission/.test(why)) || JSON.stringify(error.details || "").includes("API_KEY_INVALID");
+  throw { code: badKey ? "bad_key" : res.status === 429 || res.status === 402 ? "rate_limited" : "upstream_error", status: res.status, why, message: error.message || error.msg || "HTTP " + res.status };
 }
 
 // Server-sent events: one JSON object per "data:" block.
@@ -204,6 +206,31 @@ function wav(pcm, rate) {
   return b;
 }
 
+/* ---------- ElevenLabs' voices ---------- */
+const XI = "https://api.elevenlabs.io";
+// Every voice in the person's account, with what their owner says about them. Also how a key is checked.
+async function xiVoices(key) {
+  const all = [];
+  let next = "";
+  for (let page = 0; page < 5; page++) {
+    const j = await (await send(`${XI}/v2/voices?page_size=100${next ? "&next_page_token=" + encodeURIComponent(next) : ""}`, { headers: { "xi-api-key": key } })).json();
+    for (const v of j.voices || []) all.push({ id: v.voice_id, name: String(v.name || v.voice_id), about: [...Object.values(v.labels || {}), v.description].filter(Boolean).join(", ").slice(0, 200), cloned: v.category === "cloned" });
+    next = j.has_more && j.next_page_token;
+    if (!next) break;
+  }
+  return all;
+}
+// Eleven v4 acts out a note in square brackets. If the account can't use it, the older model reads the plain text.
+async function xiSay({ key, text, voice, act, lang, signal }) {
+  const ask = (body) =>
+    send(`${XI}/v1/text-to-speech/${encodeURIComponent(voice)}?output_format=mp3_44100_128`, { headers: { "xi-api-key": key }, signal, body: { voice_settings: { stability: 0.4, similarity_boost: 0.8 }, ...body } });
+  const res = await ask({ text: `[${act}] ${text}`, model_id: "eleven_v4", language_code: lang }).catch((e) => {
+    if (![400, 403, 422].includes(e.status) || /permission|voice/.test(e.why)) throw e;
+    return ask({ text, model_id: "eleven_multilingual_v2" });
+  });
+  return new Uint8Array(await res.arrayBuffer());
+}
+
 // Listing models checks a key without spending anything.
 async function checkOpenai(key) {
   try {
@@ -214,4 +241,4 @@ async function checkOpenai(key) {
 }
 const checkGemini = (key) => send(BASE + "?pageSize=1", { headers: { "x-goog-api-key": key } });
 
-export const others = { openai: { ask: openai, check: checkOpenai }, gemini: { ask: gemini, check: checkGemini }, say: geminiSay };
+export const others = { openai: { ask: openai, check: checkOpenai }, gemini: { ask: gemini, check: checkGemini }, say: geminiSay, xiSay, xiVoices };

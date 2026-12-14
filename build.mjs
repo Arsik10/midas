@@ -56,7 +56,7 @@ ${js("claude")}}
 
 /* ---------- the two editions ---------- */
 // The page can hold API keys, so it runs only its own scripts and talks only to the AI companies. The simple edition talks to nobody.
-const AI_HOSTS = " https://api.anthropic.com https://api.openai.com https://generativelanguage.googleapis.com";
+const AI_HOSTS = " https://api.anthropic.com https://api.openai.com https://generativelanguage.googleapis.com https://api.elevenlabs.io";
 const csp = (ed) =>
   "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; " +
   `img-src 'self' data:; connect-src 'self'${ed === "sweat" ? AI_HOSTS : ""}; ` +

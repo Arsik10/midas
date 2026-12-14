@@ -29,7 +29,7 @@ const MODELS=[['claude-opus-5-5','Opus 5.5','complex','mOpus','claude'],['claude
  ['gpt-6.2-sol','GPT-6.2 Sol','','mSol','openai'],['gpt-6.3-astra','GPT-6.3 Astra','','mAstra','openai'],['gpt-6-luna','GPT-6 Luna','','mLuna','openai'],
  ['gemini-4-hydrogen','Gemini 4 Hydrogen','','mHydro','gemini'],['gemini-4-carbon','Gemini 4 Carbon','','mCarbon','gemini'],['gemini-3.5-flash-lite','Gemini 3.5 Flash-Lite','','mLite','gemini']].filter(m=>SWEAT||m[4]==='claude');
 const provOf=id=>/^claude/.test(id)?'claude':/^gem/.test(id)?'gemini':'openai';
-const cfg=Object.assign({lang:(navigator.language||'').startsWith('ru')?'ru':'en',name:'',speak:'voice',lead:10,vlang:'auto',wake:WAKE,voiceReady:false,py:'',skin:'auto',att:'savage',nag:true,nagEvery:2,speakScold:true,model:MODELS[0][0],voice:'butler',speakRem:true,speakBg:false,gvoice:null,sex:'m'},LS.get('cfg',{}));
+const cfg=Object.assign({lang:(navigator.language||'').startsWith('ru')?'ru':'en',name:'',speak:'voice',lead:10,vlang:'auto',wake:WAKE,voiceReady:false,py:'',skin:'auto',att:'savage',nag:true,nagEvery:2,speakScold:true,model:MODELS[0][0],voice:'butler',speakRem:true,speakBg:false,gvoice:null,vsrc:'',xi:{},xiFx:true,sex:'m'},LS.get('cfg',{}));
 if(cfg.wake==='atlas, атлас, jarvis, джарвис')cfg.wake=WAKE;
 if(SWEAT)for(const id of cfg.extra||[])MODELS.push([id,id,'','',provOf(id)]);
 const cur=()=>MODELS.find(m=>m[0]===cfg.model)||MODELS[0];
@@ -268,7 +268,7 @@ $('#fReset').onclick=()=>setMin(F.minutes);
 setInterval(()=>{if(!F.end)return;if(Date.now()>=F.end){const l=F.label;F.end=0;F.remain=F.minutes*60;saveF();put({id:uid('fc'),kind:'focus',date:today(),minutes:F.minutes,label:l});note(t('focusDone')+(l?': '+l:''),{title:t('focus')})}else if(view==='focus')drawFocus()},1000);
 
 /* ---------- Claude ---------- */
-const AI={sample:null,keys:Object.fromEntries(Object.keys(PROV).map(p=>[p,SWEAT?LS.get(PROV[p].key,''):'']))};
+const AI={sample:null,xi:SWEAT?LS.get('key.elevenlabs',''):'',xiList:LS.get('xi.voices',[]),keys:Object.fromEntries(Object.keys(PROV).map(p=>[p,SWEAT?LS.get(PROV[p].key,''):'']))};
 const aiReady=()=>!!(HASAI&&(AI.sample||(DIRECT&&AI.keys[cur()[4]])));
 const aiName=()=>PROV[cur()[4]].name;
 async function claude({stable,live='',messages,tools,onText,signal,effort='low',model=cur()[0]}){const m=MODELS.find(x=>x[0]===model);
@@ -352,22 +352,30 @@ $('#clearChat').onclick=()=>{if(busy||!chat.length)return;const old=chat;chat=[]
 $('#modelSel').onchange=e=>{cfg.model=e.target.value;saveCfg();if(!aiReady())openSettings()};
 
 /* ---------- voice out ---------- */
-let TTS=null,speaking=false,playing=null,talk=0,ended=null,gemRest=0,sayQ=Promise.resolve();const warned={};
+let TTS=null,speaking=false,playing=null,talk=0,ended=null,sayQ=Promise.resolve();const warned={},rest={};
 const spoke=v=>{speaking=v;orb(v?'speak':busy?'think':'idle');if(!v&&ended){const f=ended;ended=null;f()}};
 const nap=ms=>new Promise(r=>setTimeout(r,ms));
-const gemVoice=()=>SWEAT&&!!AI.keys.gemini&&(cfg.gvoice==null?cur()[4]==='gemini':cfg.gvoice);
+// Where the voice comes from: the person's choice, else ElevenLabs if connected, else Gemini if that is the AI in use, else the device.
+const voiceSrcs=()=>SWEAT?[...(AI.xi?['xi']:[]),...(AI.keys.gemini?['gem']:[]),'dev']:['dev'];
+const voiceSrc=()=>{const a=voiceSrcs();return a.includes(cfg.vsrc)?cfg.vsrc:a.includes('xi')?'xi':a.includes('gem')&&(cfg.gvoice==null?cur()[4]==='gemini':cfg.gvoice)?'gem':'dev'};
+const xiPick=name=>AI.xiList.find(v=>v.id===cfg.xi[name])||pickXi(AI.xiList,name);
+const xiLoad=async key=>{AI.xiList=await DIRECT.xiVoices(key);LS.set('xi.voices',AI.xiList)};
+async function xiSpeak(s,l,name){const go=async()=>{if(!AI.xiList.length)await xiLoad(AI.xi);const p=xiPick(name);if(!p)throw{message:t('xiNone')};return DIRECT.xiSay({key:AI.xi,text:s,voice:p.id,act:VOICES[name].act,lang:l})};
+ try{return await go()}catch(e){if(!/voice_not_found/.test(e.why))throw e;AI.xiList=[];return go()}} // The voice is gone from the account: look again.
 const natVoice=s=>{const l=speechLang(s),v=VOICES[cfg.voice]||VOICES.butler;return{lang:l==='ru'?'ru-RU':cfg.voice==='butler'?'en-GB':'en-US',male:v.male,pitch:v.dev[0],rate:v.dev[1]}};
 // Reminders wait their turn, so two at once don't talk over each other.
 function sayLater(s){sayQ=sayQ.then(()=>nap(650)).then(()=>live||busy?0:Promise.race([speak(s),nap(8000+s.length*130)])).catch(()=>{})}
-async function playSound(bytes,name,shift,me){const ctx=actx||(actx=new(window.AudioContext||window.webkitAudioContext)());await Promise.race([ctx.resume(),nap(700)]);if(ctx.state!=='running')throw new Error('no sound yet');
- const buf=await ctx.decodeAudioData(bytes.buffer?bytes.slice().buffer:bytes);if(me!==talk)return;const v=voiceSound(ctx,buf,name,shift);playing=v.src;v.src.start();spoke(true);nap(v.length*1000).then(()=>{if(me===talk){playing=null;spoke(false)}})}
-/* Says something in the chosen voice: Claude's own on claude.ai, Gemini's if wanted, else the phone's, the computer's or the browser's.
+async function playSound(bytes,name,shift,me,wet){const ctx=actx||(actx=new(window.AudioContext||window.webkitAudioContext)());await Promise.race([ctx.resume(),nap(700)]);if(ctx.state!=='running')throw{quiet:true}; // The browser allows no sound before the first tap.
+ const buf=await ctx.decodeAudioData(bytes.buffer?bytes.slice().buffer:bytes);if(me!==talk)return;const v=voiceSound(ctx,buf,name,shift,wet);playing=v.src;v.src.start();spoke(true);nap(v.length*1000).then(()=>{if(me===talk){playing=null;spoke(false)}})}
+/* Says something in the chosen voice: Claude's own on claude.ai, ElevenLabs' or Gemini's if connected, else the phone's, the computer's or the browser's.
    The promise ends when the talking does. */
 async function speak(text){const s=forSpeech(text);if(!s)return;hush();const me=talk,l=speechLang(s),name=VOICES[cfg.voice]?cfg.voice:'butler',v=VOICES[name],over=new Promise(r=>{ended=r});
  if(TTS){TTS.speak(s,{language:l,voice:v.cl[0],rate:v.cl[1]}).catch(()=>spoke(false));return over}
  if(window.claude)return;
- if(gemVoice()&&Date.now()>gemRest)try{const a=await DIRECT.say({key:AI.keys.gemini,text:s,voice:v.gem[0],style:v.gem[1]});if(me!==talk)return;await playSound(a,name,v.gshift||1,me);return over}
-  catch(e){if(me!==talk)return;gemRest=Date.now()+5*MIN;toast(t('gvoiceErr',{x:e.message||e.code||e}))}
+ const src=voiceSrc();if(src!=='dev'&&Date.now()>(rest[src]||0))try{
+   if(src==='xi'){const a=await xiSpeak(s,l,name);if(me!==talk)return;await playSound(a,cfg.xiFx?name:'buddy',cfg.xiFx&&v.fx==='metal'?.95:1,me,.45)}
+   else{const a=await DIRECT.say({key:AI.keys.gemini,text:s,voice:v.gem[0],style:v.gem[1]});if(me!==talk)return;await playSound(a,name,v.gshift||1,me)}return over}
+  catch(e){if(me!==talk)return;if(!e.quiet){rest[src]=Date.now()+2*MIN;toast(t('gvoiceErr',{y:t(src==='xi'?'srcXi':'srcGem'),x:e.message||e.code||e}))}}
  if(NAT){const n=natVoice(s);try{NAT.speak(s,n.lang,n.male,n.pitch,n.rate)}catch{spoke(false)}return over}
  if(DK&&DK.speak)try{const r=await DK.speak({text:s,lang:natVoice(s).lang,male:v.male,pitch:v.pc[0],rate:v.pc[1]});if(me!==talk)return;if(r){await playSound(r.wav,name,(v.shift||1)*(v.male&&!r.male?.82:1),me);return over}}catch{if(me!==talk)return}
  const syn=window.speechSynthesis;if(!syn){spoke(false);return}let list=syn.getVoices();for(let i=0;!list.length&&i<8;i++){await nap(120);list=syn.getVoices()}if(me!==talk)return;
@@ -449,10 +457,19 @@ async function initDesk(){DESK=await use('desktop');if(!DESK)return;if(!DESK.fs)
  if(p['full-access']==='granted'){try{V.home=await DESK.os.homedir();autoOn=await DESK.fs.exists(startDir()+'/Startup/Midas.lnk')}catch{}if(cfg.voiceReady)startVoice()}drawSettings()}
 
 /* ---------- settings panel ---------- */
+function xiSettings(){const x=t(cfg.voice in VOICES?cfg.voice:'butler'),auto=pickXi(AI.xiList,cfg.voice),on=voiceSrc()==='xi';
+ return `<div class="prov"><h4>ElevenLabs</h4><p class="small mute">${esc(t('xiHelp'))}</p>${AI.xi?`<div class="sw"><span>${esc(t('connected',{x:'ElevenLabs'}))}</span><button class="btn" id="xiOff">${esc(t('disconnect'))}</button></div>${!on?'':AI.xiList.length?`<label class="fld"><span>${esc(t('xiVoice',{x}))}</span><select id="xiSel"><option value="">${esc(t('xiAuto',{x:auto?auto.name:'?'}))}</option>${AI.xiList.map(v=>`<option value="${esc(v.id)}" ${cfg.xi[cfg.voice]===v.id?'selected':''}>${esc(v.name+(v.about?' ('+v.about.slice(0,60)+')':''))}</option>`).join('')}</select></label>${VOICES[cfg.voice]&&VOICES[cfg.voice].fx?`<label class="sw"><span>${esc(t('xiFx',{x}))}</span><input type="checkbox" id="c-xiFx" data-chk="xiFx" ${cfg.xiFx?'checked':''}></label>`:''}<p class="small mute">${esc(t('xiMore'))}</p>`:`<p class="small">${esc(t('xiNone'))}</p>`}${on?`<button class="btn" id="xiNew">${esc(t('xiRefresh'))}</button>`:''}`
+ :`<form id="xiF" style="display:grid;gap:10px"><label class="fld"><span>${esc(t('key',{x:'ElevenLabs'}))}</span><input id="xi-key" type="password" autocomplete="off" spellcheck="false" placeholder="sk_…" required></label><div class="row"><button class="btn pri">${esc(t('connect'))}</button><a href="https://elevenlabs.io/app/developers/api-keys" target="_blank" rel="noopener" class="small">${esc(t('getKey'))}</a></div></form>`}</div>`}
+function xiWire(){const say=()=>speak(line('voice')),oops=q=>toast(q.code==='bad_key'?t('badKey',{x:'ElevenLabs'}):q.code==='offline'?t('offline',{x:'ElevenLabs'}):t('err',{x:q.message})),$id=i=>document.getElementById(i);
+ const f=$id('xiF');if(f)f.onsubmit=async e=>{e.preventDefault();const k=$id('xi-key').value.trim(),b=f.querySelector('button');b.disabled=true;b.textContent=t('checking');try{await xiLoad(k);$id('xi-key').value='';AI.xi=k;LS.set('key.elevenlabs',k);cfg.vsrc='xi';rest.xi=0;saveCfg();toast(t('connected',{x:'ElevenLabs'}));drawSettings();say()}catch(q){b.disabled=false;b.textContent=t('connect');oops(q)}};
+ const off=$id('xiOff');if(off)off.onclick=()=>{AI.xi='';AI.xiList=[];LS.set('key.elevenlabs','');LS.set('xi.voices',[]);cfg.vsrc='';saveCfg();drawSettings()};
+ const pick=$id('xiSel');if(pick)pick.onchange=()=>{cfg.xi={...cfg.xi,[cfg.voice]:pick.value};rest.xi=0;saveCfg();say()};
+ const nw=$id('xiNew');if(nw)nw.onclick=async()=>{nw.disabled=true;try{await xiLoad(AI.xi);rest.xi=0}catch(q){oops(q)}drawSettings()};
+ const src=$id('c-vsrc');if(src)src.onchange=()=>{cfg.vsrc=src.value;rest[src.value]=0;saveCfg();drawSettings();say()}}
 function openSettings(){const d=$('#settings');drawSettings(true);if(!d.open)d.showModal()}
 function notifState(){if(DK)return'granted';if(NAT)try{return NAT.notifState()}catch{return'off'}if(window.claude)return'art';return window.Notification?Notification.permission:'art'}
 const SWATCH={auto:'linear-gradient(90deg,#fff 50%,#000 50%)',day:'radial-gradient(circle,#f2b632 42%,#fff 44%)',night:'radial-gradient(circle,#b4c0da 42%,#000 44%)',iron:'radial-gradient(circle,#f7c242 42%,#7d0f16 44%)',tron:'radial-gradient(circle,#2de2ff 42%,#02060b 44%)',soft:'radial-gradient(circle,#2f6b46 42%,#d3e8d2 44%)'};
-function drawSettings(force){const d=$('#settings');if(!force&&!d.open)return;const old=d.querySelector('.db'),top=old?old.scrollTop:0,foc=document.activeElement&&d.contains(document.activeElement)?document.activeElement.id:'',keyV=$$('#settings [data-key] input').map(e=>[e.id,e.value]);
+function drawSettings(force){const d=$('#settings');if(!force&&!d.open)return;const old=d.querySelector('.db'),top=old?old.scrollTop:0,foc=document.activeElement&&d.contains(document.activeElement)?document.activeElement.id:'',keyV=$$('#settings [data-key] input,#xi-key').map(e=>[e.id,e.value]);
  const app=!!(DESK&&DESK.fs),ns=notifState(),opt=(g,v,a,b)=>`<button class="opt" data-opt="${g}" data-val="${v}" aria-pressed="${(g==='model'?cur()[0]:cfg[g])===v}"><span>${esc(a)}<small>${esc(b)}</small></span><i></i></button>`,sw=(k)=>`<label class="sw"><span>${esc(t(k))}</span><input type="checkbox" id="c-${k}" data-chk="${k}" ${cfg[k]?'checked':''}></label>`,sel=(k,l,o)=>`<label class="fld"><span>${esc(l)}</span><select id="c-${k}" data-sel="${k}">${o.map(([v,n])=>`<option value="${v}" ${String(cfg[k])===String(v)?'selected':''}>${esc(n)}</option>`).join('')}</select></label>`;
  d.innerHTML=head('seT',t('settings'))+`<div class="db">
  <section class="set"><h3>${esc(t('look'))}</h3><div class="skins">${SKINS.map(s=>`<button class="skin" data-opt="skin" data-val="${s}" aria-pressed="${cfg.skin===s}"><i style="background:${SWATCH[s]}"></i>${esc(t(s))}</button>`).join('')}</div></section>
@@ -460,7 +477,7 @@ function drawSettings(force){const d=$('#settings');if(!force&&!d.open)return;co
  <section class="set"><h3>${esc(t('persona'))}</h3>${['savage','sassy','polite'].map(a=>opt('att',a,t(a),t(a+'D'))).join('')}${sw('nag')}${cfg.nag?sel('nagEvery',t('nagEvery'),[.5,1,2,3,4,6].map(n=>[n,t('h',{n})]))+sw('speakScold'):''}<p class="small mute">${esc(t('nagHelp'))}</p><button class="btn" id="tryS">${esc(t('testScold'))}</button></section>
  <section class="set"><h3>${esc(t('remind'))}</h3><p class="small mute">${esc(ns==='denied'?t('notifOff'):t(DK?'notifDesk':NAT?'notifNative':ns==='art'?'notifArt':'notifWeb'))}</p>${ns==='granted'?`<p class="small">${esc(t('notifOn'))}</p>`:ns==='default'||(NAT&&ns==='denied')?`<button class="btn pri" id="askN">${esc(t('allowN'))}</button>`:''}${sel('lead',t('lead'),[0,5,10,15,30,60].map(n=>[n,n+' '+t('min')]))}</section>
  <section class="set"><h3>${esc(t('you'))}</h3><label class="fld"><span>${esc(t('name'))}</span><input id="c-name" data-txt="name" value="${esc(cfg.name)}" maxlength="40" autocomplete="given-name"></label><div class="fld"><span>${esc(t('language'))}</span><div class="seg">${[['en','English'],['ru','Русский']].map(([v,n])=>`<button data-opt="lang" data-val="${v}" aria-pressed="${cfg.lang===v}">${n}</button>`).join('')}</div></div>${cfg.lang==='ru'?`<div class="fld"><span>${esc(t('callMe'))}</span><div class="seg">${[['m',t('sexM')],['f',t('sexF')]].map(([v,n])=>`<button data-opt="sex" data-val="${v}" aria-pressed="${cfg.sex===v}">${esc(n)}</button>`).join('')}</div></div>`:''}</section>
- <section class="set"><h3>${esc(t('voice'))}</h3>${Object.keys(VOICES).map(k=>opt('voice',k,t(k),t(k+'D'))).join('')}<button class="btn" id="hearV">${esc(t('hear'))}</button>${sel('speak',t('speakR'),[['always',t('spA')],['voice',t('spV')],['never',t('spN')]])}${sw('speakRem')}${NAT&&(cfg.speakRem||cfg.speakScold)?sw('speakBg')+`<p class="small mute">${esc(t('bgHelp'))}</p>`:''}${SWEAT&&AI.keys.gemini?`<label class="sw"><span>${esc(t('gvoice'))}</span><input type="checkbox" id="gvoice" ${gemVoice()?'checked':''}></label><p class="small mute">${esc(t('gvoiceHelp'))}</p>`:window.claude?'':`<p class="small mute">${esc(t(SWEAT&&!NAT&&!DK?'voiceWeb':'voiceDev')+(SWEAT?' '+t('gvoiceAd'):''))}</p>`}</section>
+ <section class="set"><h3>${esc(t('voice'))}</h3>${Object.keys(VOICES).map(k=>opt('voice',k,t(k),t(k+'D'))).join('')}<button class="btn" id="hearV">${esc(t('hear'))}</button>${sel('speak',t('speakR'),[['always',t('spA')],['voice',t('spV')],['never',t('spN')]])}${sw('speakRem')}${NAT&&(cfg.speakRem||cfg.speakScold)?sw('speakBg')+`<p class="small mute">${esc(t('bgHelp')+(voiceSrc()==='dev'?'':' '+t('bgDevice')))}</p>`:''}${voiceSrcs().length>1?`<label class="fld"><span>${esc(t('vsrc'))}</span><select id="c-vsrc">${voiceSrcs().map(k=>`<option value="${k}" ${k===voiceSrc()?'selected':''}>${esc(t({xi:'srcXi',gem:'srcGem',dev:'srcDev'}[k]))}</option>`).join('')}</select></label>`:''}${window.claude||voiceSrc()==='xi'?'':`<p class="small mute">${esc(voiceSrc()==='gem'?t('gvoiceHelp'):t(SWEAT&&!NAT&&!DK?'voiceWeb':'voiceDev')+(SWEAT&&voiceSrcs().length<2?' '+t('gvoiceAd'):''))}</p>`}${SWEAT?xiSettings():''}</section>
  <section class="set"><h3>${esc(t('mic'))}</h3><p class="small mute">${esc(t(app?'voiceDesk':DK?'voiceOS':micKind()?'voiceHelpMic':'voiceNone'))}</p>${app||micKind()==='one'?`<div class="fld"><span>${esc(t('micLang'))}</span><div class="seg">${[...(app?[['auto',t('both')]]:[]),['en','English'],['ru','Русский']].map(([v,n])=>`<button data-opt="vlang" data-val="${v}" aria-pressed="${app?cfg.vlang===v:micLang()===v}">${esc(n)}</button>`).join('')}</div></div>`:''}${app?`<label class="fld"><span>${esc(t('wake'))}</span><input id="c-wake" data-txt="wake" value="${esc(cfg.wake)}"></label><div class="row"><button class="btn${cfg.voiceReady?'':' pri'}" id="vSet">${esc(t('setupVoice'))}</button>${cfg.voiceReady?`<button class="btn pri" id="vTog">${esc(t(V.proc?'stopVoice':'startVoice'))}</button>`:''}</div><pre class="vlog${vtext?'':' hide'}" id="vlog">${esc(vtext)}</pre>`:''}</section>
  ${window.claude?`<section class="set"><h3>${esc(t('desk'))}</h3><p class="small mute">${esc(t(app?deskOn?'deskOn':'deskBanner':inst==='unavailable'?'deskNA':'deskHelp'))}</p><div class="row">${app?(deskOn?'':`<button class="btn pri" id="dOn">${esc(t('enable'))}</button>`)+`<button class="btn" id="dAuto">${esc(t(autoOn?'autoOn':'autoOff'))}</button>`:inst==='available'||(inst==='installed'&&DESK.install.open)?`<button class="btn pri" id="dInst">${esc(t(inst==='installed'?'openApp':'install'))}</button>`:''}</div></section>`:''}
  ${DK?`<section class="set"><h3>${esc(t('desk'))}</h3><p class="small mute">${esc(t('deskApp'))}</p>${DK.canLogin?`<label class="sw"><span>${esc(t('login'))}</span><input type="checkbox" id="dkLogin" ${DKlogin?'checked':''}></label>`:''}</section>`:''}
@@ -472,7 +489,7 @@ function drawSettings(force){const d=$('#settings');if(!force&&!d.open)return;co
  on('askN',()=>{if(NAT)NAT.requestNotifications();else Notification.requestPermission().then(()=>drawSettings())});
  on('vSet',setupVoice);on('vTog',()=>V.proc?stopVoice():startVoice());on('dOn',enableDesk);on('dAuto',autostart);
  on('dInst',()=>DESK.install[inst==='installed'?'open':'request']().then(async()=>{try{inst=await DESK.install.state()}catch{}drawSettings()},e=>toast(e.message||String(e))));
- on('hearV',()=>speak(line('voice')));const gv=$('#gvoice');if(gv)gv.onchange=()=>{cfg.gvoice=gv.checked;gemRest=0;saveCfg();speak(line('voice'))};
+ on('hearV',()=>{rest.xi=rest.gem=0;speak(line('voice'))});xiWire();
  const dl=$('#dkLogin');if(dl)dl.onchange=()=>DK.setLogin(dl.checked).then(v=>{DKlogin=v;drawSettings()});
  on('dCopy',()=>{const s=JSON.stringify({midas:1,items:[...S.items.values()].map(x=>({id:x.id,...clean(x)}))});navigator.clipboard.writeText(s).then(()=>toast(t('copied')),()=>{$('#pasteF').classList.remove('hide');$('#pasteT').value=s;$('#pasteT').select();toast(t('copyFail'))})});
  on('dPaste',()=>{$('#pasteF').classList.toggle('hide');$('#pasteT').focus()});
