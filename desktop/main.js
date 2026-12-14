@@ -14,10 +14,25 @@ const TEXT = {
 };
 const BAR = 37; // One less than the strip in app.css, so the two never overlap the page.
 let win, tray, quitting = false, lang = "en", mood = "idle", wake = () => {};
-// The moving logo is one wide picture with all its moments side by side.
-function frames(size, shown = size) {
-  const all = nativeImage.createFromPath(path.join(PAGE, `move-${size}.png`)), { width } = all.getSize();
-  return Array.from({ length: width / size }, (_, i) => { const one = all.crop({ x: i * size, y: 0, width: size, height: size }); return shown === size ? one : one.resize({ width: shown, height: shown }); });
+// The moving logo for the icon by the clock: one wide picture with all its moments side by side. Each is made a picture of its own.
+function frames(shown) {
+  const size = 32, all = nativeImage.createFromPath(path.join(PAGE, "move.png")), { width } = all.getSize();
+  return Array.from({ length: width / size }, (_, i) => nativeImage.createFromBuffer(all.crop({ x: i * size, y: 0, width: size, height: size }).resize({ width: shown, height: shown }).toPNG()));
+}
+// Windows keeps showing an old logo from its own memory, in the Start menu and on the desktop. A new file name makes it look again.
+const LOGO = path.join(process.resourcesPath, "logo-2.ico");
+function freshShortcuts() {
+  if (process.platform !== "win32" || smoke || !existsSync(LOGO)) return;
+  const roots = [path.join(app.getPath("appData"), "Microsoft", "Windows", "Start Menu", "Programs"), app.getPath("desktop"), path.join(app.getPath("appData"), "Microsoft", "Internet Explorer", "Quick Launch", "User Pinned", "TaskBar")];
+  for (const root of roots) {
+    const file = path.join(root, app.getName() + ".lnk");
+    try {
+      const link = existsSync(file) && shell.readShortcutLink(file);
+      if (link && link.target.toLowerCase() === process.execPath.toLowerCase() && link.icon.toLowerCase() !== LOGO.toLowerCase()) shell.writeShortcutLink(file, "update", { ...link, icon: LOGO, iconIndex: 0 });
+    } catch {
+      // A shortcut that can't be changed keeps its old picture.
+    }
+  }
 }
 
 protocol.registerSchemesAsPrivileged([{ scheme: "midas", privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
@@ -59,7 +74,7 @@ function start() {
     width: 1160, height: 780, minWidth: 380, minHeight: 560, show: !hidden && !smoke, title: app.getName(), backgroundColor: "#17171a", autoHideMenuBar: true,
     // No frame and no name at the top. The system still draws its own three buttons, in the colours of the theme (see "bars").
     titleBarStyle: MAC ? "hiddenInset" : "hidden", titleBarOverlay: MAC ? undefined : { color: "#17171a", symbolColor: "#f3f3f1", height: BAR },
-    icon: path.join(PAGE, "icon.png"),
+    icon: path.join(PAGE, process.platform === "win32" ? "logo.ico" : "icon.png"),
     // No throttling: reminders have to fire while the window is hidden.
     webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, sandbox: true, nodeIntegration: false, backgroundThrottling: false, autoplayPolicy: "no-user-gesture-required" },
   });
@@ -83,8 +98,8 @@ function start() {
   win.loadURL(HOME);
   if (smoke) return void win.webContents.once("did-finish-load", pretendMic ? checkMic : check);
 
-  const small = frames(32, MAC ? 18 : 32), big = frames(96);
-  win.setIcon?.(big[0]);
+  freshShortcuts();
+  const small = frames(MAC ? 18 : 32);
   try {
     tray = new Tray(small[0]);
     tray.setToolTip(app.getName());
@@ -93,12 +108,12 @@ function start() {
   } catch {
     tray = null; // Some Linux desktops have no tray. Opening Midas again brings the window back.
   }
-  // The icon by the clock and on the taskbar is the living sphere: slow while nothing happens, quick while Midas listens, thinks or talks.
+  // The icon by the clock is the living sphere: slow while nothing happens, quick while Midas listens, thinks or talks.
+  // Only that one moves. On the taskbar Windows can't keep up with a changing icon and shows pieces of it.
   let frame = 0;
   const move = () => {
     frame = (frame + 1) % small.length;
     tray?.setImage(small[frame]);
-    if (win.isVisible()) MAC ? app.dock.setIcon(big[frame]) : win.setIcon(big[frame]);
     clock = setTimeout(move, mood === "idle" ? 420 : 90);
   };
   let clock = setTimeout(move, 1000);
@@ -363,7 +378,7 @@ async function checkMic() {
 /* Run by the build on every system: `Midas --smoke=result.json` opens the finished app hidden, sends it one message,
    and writes down what happened. Uses a throwaway data folder. */
 async function check() {
-  const result = { name: app.getName(), version: app.getVersion(), platform: process.platform, arch: process.arch, logo: frames(32).length };
+  const result = { name: app.getName(), version: app.getVersion(), platform: process.platform, arch: process.arch, logo: frames(32).filter((f) => f.getSize().width === 32).length };
   try {
     Object.assign(result, await win.webContents.executeJavaScript(`new Promise(r => setTimeout(() => {
       const f = document.querySelector('#v-today [data-composer]'), a = f.querySelector('textarea');

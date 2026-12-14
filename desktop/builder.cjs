@@ -4,7 +4,8 @@ const sweat = process.env.EDITION === "sweat", ed = sweat ? "sweat" : "simple", 
 rmSync("app", { recursive: true, force: true });
 cpSync("../out/assets/" + ed, "app", { recursive: true });
 cpSync("../out/icons/" + ed + ".png", "app/icon.png");
-for (const n of [32, 96]) cpSync("../out/icons/" + ed + "-move-" + n + ".png", "app/move-" + n + ".png");
+cpSync("../out/icons/" + ed + "-move.png", "app/move.png");
+cpSync("../out/icons/" + ed + ".ico", "app/logo.ico");
 cpSync("mic.js", "app/mic.js");
 const name = sweat ? "Midas Sweat" : "Midas";
 module.exports = {
@@ -19,10 +20,11 @@ module.exports = {
     "!node_modules/onnxruntime-node/bin/napi-v6/{win32,linux}/arm64", "!node_modules/onnxruntime-node/bin/**/{dxcompiler,dxil}.dll", "!node_modules/onnxruntime-node/{lib,script,__commit.txt}", "!**/*.{map,ts,md}",
   ],
   asarUnpack: ["node_modules/onnxruntime-node/bin/**"],
-  extraResources: [{ from: "speak.ps1", to: "speak.ps1" }],
+  // Windows remembers icons by file name, so when the logo changes, this name has to change too (LOGO in main.js).
+  extraResources: [{ from: "speak.ps1", to: "speak.ps1" }, { from: "app/logo.ico", to: "logo-2.ico" }],
   icon: "app/icon.png",
   electronLanguages: ["en", "en-US", "ru"],
-  win: { target: [{ target: "nsis", arch: ["x64"] }], artifactName: file + "-Windows.exe" },
+  win: { icon: "app/logo.ico", target: [{ target: "nsis", arch: ["x64"] }], artifactName: file + "-Windows.exe" },
   nsis: { oneClick: true, perMachine: false },
   // Signed "ad hoc": enough for Apple chips to run it, though macOS still asks the first time.
   mac: { target: [{ target: "dmg", arch: ["universal"] }], artifactName: file + "-Mac.dmg", identity: "-", hardenedRuntime: false, category: "public.app-category.productivity", x64ArchFiles: "**/onnxruntime-node/bin/**", extendInfo: { NSMicrophoneUsageDescription: "Midas listens only while you use its microphone. Your voice stays on this computer." } },

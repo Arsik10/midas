@@ -20,8 +20,8 @@ const css = read("src/app.css");
 const body = read("src/app.html");
 const js = (ed) => `const ED=${JSON.stringify(ed)},VER=${JSON.stringify(version)};\n` + ["text", "voice", "brain", "own", "app"].map((f) => read(`src/${f}.js`)).join("\n");
 const EDITIONS = {
-  simple: { web: "app", name: "Midas", ground: [58, 38, 8], colours: [[255, 246, 214], [242, 182, 50], [168, 95, 0]], about: "Midas keeps track of your day, reminds you on time and swears at you when you slack." },
-  sweat: { web: "sweat", name: "Midas Sweat", ground: [84, 10, 18], colours: [[255, 244, 204], [247, 194, 66], [192, 24, 36]], about: "Midas with Claude, ChatGPT or Gemini inside, on your own API keys." },
+  simple: { web: "app", name: "Midas", ground: [58, 38, 8], colours: [[255, 246, 214], [242, 182, 50], [168, 95, 0], [134, 92, 22]], about: "Midas keeps track of your day, reminds you on time and swears at you when you slack." },
+  sweat: { web: "sweat", name: "Midas Sweat", ground: [84, 10, 18], colours: [[255, 244, 204], [247, 194, 66], [192, 24, 36], [143, 98, 38]], about: "Midas with Claude, ChatGPT or Gemini inside, on your own API keys." },
 };
 const fonts =
   '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' +
@@ -99,11 +99,11 @@ for (const ed in EDITIONS)
   }
 
 /* ---------- the logo ---------- */
-// The same living sphere as in the app (Orb in src/app.js), drawn dot by dot: no background, a soft outer ring, three waves and a
+// The same living sphere as in the app (Orb in src/app.js), drawn dot by dot: no background, a dark gold ring, three waves and a
 // highlight. turn, from 0 to 1, is the moment of its movement; the shape at 1 is the shape at 0, so the pictures make a loop.
 const FRAMES = 24;
 function orb(n, colours, { turn = 0.36, size = 0.5, ground = null } = {}) {
-  const [light, main, deep] = colours, P = turn * 2 * Math.PI, R = n * size, c = n / 2, S = n > 300 ? 2 : 4, px = new Float32Array(n * n * 4);
+  const [light, main, deep, ring] = colours, P = turn * 2 * Math.PI, R = n * size, c = n / 2, S = n > 300 ? 2 : 4, px = new Float32Array(n * n * 4);
   const edge = (a, k, p) => 1 + k * (Math.sin(3 * a + p) + 0.6 * Math.sin(5 * a - p) + 0.4 * Math.sin(2 * a + p));
   const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
   for (let y = 0; y < n; y++)
@@ -114,7 +114,7 @@ function orb(n, colours, { turn = 0.36, size = 0.5, ground = null } = {}) {
         let col = null, a = 0;
         const lay = (colour, strength) => { if (strength <= 0) return; col = col ? mix(col, colour, strength / (strength + a * (1 - strength))) : colour; a = strength + a * (1 - strength); };
         if (ground) lay(ground, 1);
-        if (far < 0.91 * edge(angle, 0.033, P + 2.2)) lay(main, 0.42);
+        if (far < 0.91 * edge(angle, 0.033, P + 2.2)) lay(ring, 1); // Solid, so it looks the same on a light menu as in the dark app.
         if (far < 0.79 * edge(angle, 0.021, P)) {
           const t = Math.min(1, Math.hypot(X + 0.3, Y + 0.42) / 1.22);
           lay(t < 0.42 ? mix(light, main, t / 0.42) : mix(main, deep, (t - 0.42) / 0.58), 1);
@@ -134,6 +134,44 @@ function strip(list) {
   const n = list[0].w, w = n * list.length, px = new Float32Array(w * n * 4);
   list.forEach((o, i) => { for (let y = 0; y < n; y++) px.set(o.px.subarray(y * n * 4, (y + 1) * n * 4), (y * w + i * n) * 4); });
   return { w, h: n, px };
+}
+// The classic picture format inside Windows icons: rows from the bottom up, blue first, then a one-bit mask.
+function bitmap({ w, h, px }) {
+  const line = Math.ceil(w / 32) * 4, b = Buffer.alloc(40 + w * h * 4 + line * h), byte = (v) => Math.max(0, Math.min(255, Math.round(v)));
+  b.writeUInt32LE(40, 0);
+  b.writeInt32LE(w, 4);
+  b.writeInt32LE(h * 2, 8);
+  b.writeUInt16LE(1, 12);
+  b.writeUInt16LE(32, 14);
+  b.writeUInt32LE(w * h * 4 + line * h, 20);
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const from = (y * w + x) * 4, to = 40 + ((h - 1 - y) * w + x) * 4;
+      b[to] = byte(px[from + 2]);
+      b[to + 1] = byte(px[from + 1]);
+      b[to + 2] = byte(px[from]);
+      b[to + 3] = byte(px[from + 3]);
+      if (b[to + 3] < 128) b[40 + w * h * 4 + (h - 1 - y) * line + (x >> 3)] |= 128 >> (x & 7);
+    }
+  return b;
+}
+// A Windows icon: the same picture drawn separately for every size, so the small ones stay clear.
+// Only the biggest is a PNG: some parts of Windows can't read small ones stored that way.
+function ico(list) {
+  const files = list.map((o) => (o.w < 256 ? bitmap(o) : png(o))), head = Buffer.alloc(6 + 16 * files.length);
+  let at = head.length;
+  head.writeUInt16LE(1, 2);
+  head.writeUInt16LE(files.length, 4);
+  files.forEach((f, i) => {
+    const o = 6 + 16 * i;
+    head[o] = head[o + 1] = list[i].w % 256;
+    head.writeUInt16LE(1, o + 4);
+    head.writeUInt16LE(32, o + 6);
+    head.writeUInt32LE(f.length, o + 8);
+    head.writeUInt32LE(at, o + 12);
+    at += f.length;
+  });
+  return Buffer.concat([head, ...files]);
 }
 function png({ w, h, px }) {
   const crc = (b) => {
@@ -169,8 +207,9 @@ for (const [ed, { web, name, ground, colours, about }] of Object.entries(EDITION
     write(`${dir}/icon-${n}-full.png`, png(orb(n, colours, { size: 0.42, ground })));
   }
   write(`out/icons/${ed}.png`, png(orb(1024, colours)));
+  write(`out/icons/${ed}.ico`, ico([16, 20, 24, 32, 40, 48, 64, 128, 256].map((n) => orb(n, colours))));
   write(`out/icons/${ed}-android.png`, png(orb(432, colours, { size: 0.37 })));
-  for (const n of [32, 96]) write(`out/icons/${ed}-move-${n}.png`, png(strip(Array.from({ length: FRAMES }, (_, i) => orb(n, colours, { turn: (i / FRAMES + 0.36) % 1 })))));
+  write(`out/icons/${ed}-move.png`, png(strip(Array.from({ length: FRAMES }, (_, i) => orb(32, colours, { turn: (i / FRAMES + 0.36) % 1 })))));
   write(dir + "/manifest.webmanifest", JSON.stringify({ name, short_name: name, description: about, id: "./", start_url: "./", scope: "./", display: "standalone", background_color: "#17171a", theme_color: "#17171a", icons: [icon(192), icon(512), icon(192, true), icon(512, true)] }));
   write(dir + "/sw.js", read("src/sw.js").replace("__EDITION__", ed).replace("__VERSION__", version + "-" + Date.now().toString(36)).replace('"__FILES__"', JSON.stringify(files)));
 }
