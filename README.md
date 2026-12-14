@@ -21,15 +21,20 @@ The desktop apps aren't signed with paid certificates, so Windows and macOS ask 
 
 ## Voice
 
-Midas can answer, remind and scold out loud in four voices: Butler, Overlord, Buddy and Bestie. They are our own characters, made from the voices your system already has plus sound effects (`src/voice.js`), and in the apps they work offline. In a browser, Midas Sweat may pick one of the browser's online voices, which get the text. Midas Sweat can also speak through ElevenLabs or Gemini with your own key; then what it says out loud is sent to that company. For ElevenLabs you choose a voice from your account for each character. Use voices you have the right to use.
+Midas can answer, remind and scold out loud as four characters: Butler, Overlord, Buddy and Bestie. They are our own, and nobody's real voice is copied.
 
-Voice input works on Android and in browsers that support it, such as Chrome. Browsers and Android may send your speech to their own speech service.
+In the desktop apps, Midas has its own voice and its own microphone. Each is a free model that the app downloads once, when you ask, and that then runs on your computer without internet:
+
+- **Voices:** [Supertonic 3](https://huggingface.co/Supertone/supertonic-3), ten voices in Russian and English, 201 MB (OpenRAIL-M license, with use restrictions: see the [models release](https://github.com/Arsik10/midas/releases/tag/models-1)). The speech is made by a neural network.
+- **Microphone:** [GigaAM Multilingual](https://huggingface.co/ai-sage/GigaAM-Multilingual), which understands Russian, English and Uzbek, 225 MB (MIT license).
+
+Nothing said or heard this way leaves the computer. Macs with Intel chips can't run them and use the system's voice instead. Elsewhere Midas uses the voices of the phone or browser; in a browser, Midas Sweat may pick an online voice, which gets the text, and speech recognition there may go through the browser's or Android's own service. Midas Sweat can also speak through ElevenLabs or Gemini with your own key; then what it says out loud is sent to that company.
 
 ## Where things are
 
 - `src/` is the app. `text.js` has every word of it in both languages, scolding included. `brain.js` is the built-in chat, `direct.js` talks to Claude, `others.js` to ChatGPT, Gemini and ElevenLabs.
 - `site/` is the website. `docs/` is the built site that GitHub Pages serves.
-- `voice.js` picks the voices and adds the effects.
+- `src/voice.js` picks the voices and adds the effects. `src/own.js` is the desktop app's microphone and live voices on the page's side, and `desktop/engine.js` runs the models.
 - `android/` is the Android app, `desktop/` the Windows, Mac and Linux app.
 
 ## Building
