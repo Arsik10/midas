@@ -13,6 +13,8 @@ Website and downloads: https://arsik10.github.io/midas/
 | Sends your messages | Nowhere | To the AI company you picked, and to the voice company if you connect one |
 | In the browser | [/app](https://arsik10.github.io/midas/app/) | [/sweat](https://arsik10.github.io/midas/sweat/) |
 
+The apps ask GitHub now and then whether there is a newer version, and install it when you press Update. Nothing about you is sent.
+
 Both run on Windows, Mac, Linux and Android, and in any modern browser. On an iPhone, open the web version in Safari and choose Share, then "Add to Home Screen".
 
 The desktop apps aren't signed with paid certificates, so Windows and macOS ask before opening them the first time.

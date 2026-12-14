@@ -16,7 +16,7 @@ const at=(date,time)=>{const d=pD(date),[h,m]=(time||'00:00').split(':').map(Num
 const hm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
 const uid=k=>k+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const okDate=s=>/^\d{4}-\d\d-\d\d$/.test(s||''),okTime=s=>/^([01]\d|2[0-3]):[0-5]\d$/.test(s||'');
-const I={today:'<path d="M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M8 3v4M16 3v4"/>',chat:'<path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"/>',tasks:'<path d="M9 6h11M9 12h11M9 18h11M4 6l.8.8L6.300 5M4 12l.8.8L6.300 11M4 18l.8.8L6.300 17"/>',focus:'<circle cx="12" cy="13" r="7.500"/><path d="M12 9v4l2.500 2M9.500 2.500h5"/>',plus:'<path d="M12 5v14M5 12h14"/>',sound:'<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/>',mute:'<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path d="M16 9.500l5 5M21 9.500l-5 5"/>',power:'<path d="M12 4v8"/><path d="M7.200 6.800a7 7 0 1 0 9.600 0"/>',settings:'<path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/>',go:'<path d="M12 19V5M6 11l6-6 6 6"/>',stop:'<rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>'};
+const I={today:'<path d="M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M8 3v4M16 3v4"/>',chat:'<path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"/>',tasks:'<path d="M9 6h11M9 12h11M9 18h11M4 6l.8.8L6.300 5M4 12l.8.8L6.300 11M4 18l.8.8L6.300 17"/>',focus:'<circle cx="12" cy="13" r="7.500"/><path d="M12 9v4l2.500 2M9.500 2.500h5"/>',plus:'<path d="M12 5v14M5 12h14"/>',sound:'<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/>',mute:'<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path d="M16 9.500l5 5M21 9.500l-5 5"/>',down:'<circle cx="12" cy="12" r="8.500"/><path d="M12 8v8M8.500 12.800L12 16.200l3.500-3.400"/>',power:'<path d="M12 4v8"/><path d="M7.200 6.800a7 7 0 1 0 9.600 0"/>',settings:'<path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/>',go:'<path d="M12 19V5M6 11l6-6 6 6"/>',stop:'<rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>'};
 const ic=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
 
 /* ---------- settings store ---------- */
@@ -156,7 +156,7 @@ function takeNative(){if(!NAT)return;let a=[];try{a=JSON.parse(NAT.takeActions()
 /* ---------- views ---------- */
 const VIEWS=['today','chat','tasks','focus'];
 let view='today',day=today(),filter='all',pf=null,seg='tasks';
-function nav(){$('#nav').innerHTML=`<div class="brand"><i></i>Midas${SWEAT?'<em>Sweat</em>':''}</div>`+['today','chat','+','tasks','focus'].map(v=>v==='+'?`<button class="plus" data-new="task" aria-label="${esc(t('neu'))}">${ic('plus')}<span>${esc(t('neu'))}</span></button>`:`<button data-v="${v}" aria-current="${v===view}">${ic(v)}<span>${esc(t(v))}</span></button>`).join('')+`<div class="sp"></div><div class="vstat"><span class="dot" id="vDot"></span><span id="vStat"></span></div><button class="setb hide" id="hideB">${ic('x')}<span>${esc(t('hide'))}</span></button><button class="setb" data-settings>${ic('settings')}<span>${esc(t('settings'))}</span></button>${DK&&DK.quit?`<button class="setb" data-exit>${ic('power')}<span>${esc(t('exit'))}</span></button>`:''}`;status()}
+function nav(){$('#nav').innerHTML=`<div class="brand"><i></i>Midas${SWEAT?'<em>Sweat</em>':''}</div>`+['today','chat','+','tasks','focus'].map(v=>v==='+'?`<button class="plus" data-new="task" aria-label="${esc(t('neu'))}">${ic('plus')}<span>${esc(t('neu'))}</span></button>`:`<button data-v="${v}" aria-current="${v===view}">${ic(v)}<span>${esc(t(v))}</span></button>`).join('')+`<button class="setb" data-settings>${ic('settings')}<span>${esc(t('settings'))}</span></button><div class="sp"></div><div class="vstat"><span class="dot" id="vDot"></span><span id="vStat"></span></div><button class="setb hide" id="hideB">${ic('x')}<span>${esc(t('hide'))}</span></button>${DK&&DK.checkUpdate?`<button class="setb" id="updB" data-upd></button>`:''}${DK&&DK.quit?`<button class="setb out" data-exit>${ic('power')}<span>${esc(t('exit'))}</span></button>`:''}`;status();drawUpd()}
 function show(v){if(!VIEWS.includes(v))return;view=v;$$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));$$('#nav [data-v]').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));
  // Never the word "settings" here: claude.ai keeps that address for its own window.
  try{history.replaceState(null,'','#'+v)}catch{}if(v==='chat')bottom()}
@@ -247,6 +247,7 @@ const needProject=n=>{if(n&&!all('project').some(p=>p.name===n))put({id:uid('pj'
 document.addEventListener('click',e=>{const b=e.target.closest('button,[data-orb]');if(!b){if(e.target.tagName==='DIALOG')e.target.close();return}const d=b.dataset;
  if('close'in d)b.closest('dialog').close();
  else if('exit'in d)openExit();
+ else if('upd'in d)upd.s==='found'?getUpdate():checkUpdate(true);
  else if(d.leave){$('#exit').close();DK[d.leave]()}
  else if('settings'in d)openSettings();
  else if(d.v)show(d.v);
@@ -272,8 +273,29 @@ function act(k){const ru=cfg.lang==='ru';if(!aiReady()){ask(t(k),{intent:{aBrief
  aNext:t('aNext'),aRoast:ru?'Наори на меня за всё, что просрочено, а потом скажи, с чего начать.':'Roast me for everything I haven’t done, then tell me where to start.'}[k],{label:t(k),effort:k==='aPlan'?'medium':'low',speak:k==='aBrief'})}
 
 // The window has no frame, and its X only hides it. This is the way to really switch Midas off.
-function openExit(){const d=$('#exit'),row=(k,a,b,i)=>`<button class="opt" data-leave="${k}">${ic(i)}<span>${esc(t(a))}<small>${esc(t(b))}</small></span></button>`;
- d.innerHTML=head('exT',t('exitH'))+`<div class="db" style="gap:10px">${row('hide','exitHide','exitHideD','x')}${row('quit','exitQuit','exitQuitD','power')}</div>`;d.showModal()}
+function openExit(){const d=$('#exit');if(d.open)return;
+ d.innerHTML=head('exT',t('exitH'))+`<div class="db"><p>${esc(t('exitT'))}</p></div><div class="df"><button class="btn bad" data-leave="quit">${esc(t('exitQuit'))}</button><span class="sp"></span><button class="btn" data-close>${esc(t('cancel'))}</button><button class="btn pri" data-leave="hide" autofocus>${esc(t('exitHide'))}</button></div>`;d.showModal()}
+
+/* ---------- updates ---------- */
+// The computer app downloads and installs a new version itself; on Android the browser fetches the file. The website is always up to date.
+const REPO='https://github.com/Arsik10/midas/releases/latest/download/';
+let upd={s:'',v:'',n:0};
+const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]>y[i];return false};
+const canUpdate=()=>!!(NAT||(DK&&DK.checkUpdate));
+function drawUpd(){const b=$('#updB'),found=upd.s==='found',w=found?t('updGo',{v:upd.v}):t({check:'updCheck',load:'updLoad',run:'updRun',open:'updOpen'}[upd.s]||'upd',{n:upd.n});
+ if(b){b.innerHTML=ic('down')+`<span>${esc(w)}</span>`;b.classList.toggle('new',found||upd.s==='load');b.disabled=/check|load|run/.test(upd.s)}
+ const p=$('#updP');if(p)p.innerHTML=updBox()}
+function updBox(){const s=upd.s,busy=/check|load|run/.test(s),how=t(NAT?'updHowApk':DK&&DK.mac?'updHowMac':'updHow');
+ return`<p>${esc(s==='found'||s==='load'?t('updFound',{v:upd.v})+' '+how:s==='none'?t('updNone',{v:VER}):t('updHave',{v:VER}))}</p><button class="btn${s==='found'?' pri':''}" data-upd ${busy?'disabled':''}>${esc(s==='found'?t('updGo',{v:upd.v}):s==='check'?t('updCheck'):s==='load'?t('updLoad',{n:upd.n}):s==='run'?t('updRun'):t('updNow'))}</button>`}
+async function checkUpdate(loud){if(!canUpdate()||/check|load|run/.test(upd.s))return;const had=upd.v;upd={s:'check',v:'',n:0};drawUpd();
+ try{let v;if(DK)v=await DK.checkUpdate();else{const r=await fetch('https://api.github.com/repos/Arsik10/midas/releases/latest');if(!r.ok)throw new Error('GitHub '+r.status);v=String((await r.json()).tag_name).replace(/^v/,'')}
+  if(!/^\d+\.\d+\.\d+$/.test(v))throw new Error(v);upd={s:newer(v,VER)?'found':'none',v,n:0};LS.set('updAt',Date.now());
+  if(upd.s==='found'&&(loud||had!==v))note(t('updFound',{v}),{quiet:true,ttl:20000,act:[t('updGo',{v}),getUpdate]});else if(loud)toast(t('updNone',{v:VER}))}
+ catch(e){upd={s:'',v:'',n:0};if(loud)toast(t('updErr',{x:why(e)}))}drawUpd()}
+const why=e=>String(e&&e.message||e).replace(/^Error invoking remote method '[^']*': (Error: )?/,'');
+async function getUpdate(){if(upd.s!=='found')return;if(NAT){location.href=REPO+(SWEAT?'Midas-Sweat':'Midas')+'.apk';return}
+ upd.s='load';upd.n=0;drawUpd();try{upd.s=await DK.installUpdate()==='open'?'open':'run';drawUpd()}catch(e){upd.s='found';drawUpd();toast(t('updErr',{x:why(e)}))}}
+if(DK&&DK.onUpdate)DK.onUpdate(n=>{if(upd.s==='load'&&n!==upd.n){upd.n=n;drawUpd()}});
 
 /* ---------- focus timer ---------- */
 const F=Object.assign({minutes:25,remain:1500,end:0,label:''},LS.get('focus',{}));
@@ -499,8 +521,9 @@ function drawSettings(force){const d=$('#settings');if(!force&&!d.open)return;co
  <section class="set"><h3>${esc(t('voice'))}</h3>${Object.keys(VOICES).map(k=>opt('voice',k,t(k),t(k+'D'))).join('')}<button class="btn" id="hearV">${esc(t('hear'))}</button>${sel('speak',t('speakR'),[['always',t('spA')],['voice',t('spV')],['never',t('spN')]])}${sw('speakRem')}${NAT&&(cfg.speakRem||cfg.speakScold)?sw('speakBg')+`<p class="small mute">${esc(t('bgHelp')+(voiceSrc()==='dev'?'':' '+t('bgDevice')))}</p>`:''}${voiceSrcs().length>1?`<label class="fld"><span>${esc(t('vsrc'))}</span><select id="c-vsrc">${voiceSrcs().map(k=>`<option value="${k}" ${k===voiceSrc()?'selected':''}>${esc(t({xi:'srcXi',gem:'srcGem',dev:'srcDev'}[k]))}</option>`).join('')}</select></label>`:''}${window.claude||voiceSrc()==='xi'?'':`<p class="small mute">${esc(voiceSrc()==='gem'?t('gvoiceHelp'):t(SWEAT&&!NAT&&!DK?'voiceWeb':'voiceDev')+(SWEAT&&voiceSrcs().length<2?' '+t('gvoiceAd'):''))}</p>`}${SWEAT?xiSettings():''}</section>
  <section class="set"><h3>${esc(t('mic'))}</h3><p class="small mute">${esc(t(app?'voiceDesk':DK?'voiceOS':micKind()?'voiceHelpMic':'voiceNone'))}</p>${app||micKind()==='one'?`<div class="fld"><span>${esc(t('micLang'))}</span><div class="seg">${[...(app?[['auto',t('both')]]:[]),['en','English'],['ru','Русский']].map(([v,n])=>`<button data-opt="vlang" data-val="${v}" aria-pressed="${app?cfg.vlang===v:micLang()===v}">${esc(n)}</button>`).join('')}</div></div>`:''}${app?`<label class="fld"><span>${esc(t('wake'))}</span><input id="c-wake" data-txt="wake" value="${esc(cfg.wake)}"></label><div class="row"><button class="btn${cfg.voiceReady?'':' pri'}" id="vSet">${esc(t('setupVoice'))}</button>${cfg.voiceReady?`<button class="btn pri" id="vTog">${esc(t(V.proc?'stopVoice':'startVoice'))}</button>`:''}</div><pre class="vlog${vtext?'':' hide'}" id="vlog">${esc(vtext)}</pre>`:''}</section>
  ${window.claude?`<section class="set"><h3>${esc(t('desk'))}</h3><p class="small mute">${esc(t(app?deskOn?'deskOn':'deskBanner':inst==='unavailable'?'deskNA':'deskHelp'))}</p><div class="row">${app?(deskOn?'':`<button class="btn pri" id="dOn">${esc(t('enable'))}</button>`)+`<button class="btn" id="dAuto">${esc(t(autoOn?'autoOn':'autoOff'))}</button>`:inst==='available'||(inst==='installed'&&DESK.install.open)?`<button class="btn pri" id="dInst">${esc(t(inst==='installed'?'openApp':'install'))}</button>`:''}</div></section>`:''}
- ${DK?`<section class="set"><h3>${esc(t('desk'))}</h3><p class="small mute">${esc(t('deskApp'))}</p>${DK.canLogin?`<label class="sw"><span>${esc(t('login'))}</span><input type="checkbox" id="dkLogin" ${DKlogin?'checked':''}></label>`:''}</section>`:''}
+ ${DK?`<section class="set"><h3>${esc(t('desk'))}</h3><p class="small mute">${esc(t('deskApp'))}</p>${DK.canLogin?`<label class="sw"><span>${esc(t('login'))}</span><input type="checkbox" id="dkLogin" ${DKlogin?'checked':''}></label>`:''}${DK.quit?`<button class="btn" data-exit>${esc(t('exit'))}</button>`:''}</section>`:''}
  <section class="set"><h3>${esc(t('memory'))}</h3>${all('note').map(n=>`<div class="sw"><span style="overflow-wrap:anywhere">${esc(n.text)}</span><button class="btn bad" data-forget="${esc(n.id)}">${esc(t('del'))}</button></div>`).join('')||`<p class="small mute">${esc(t('memNone'))}</p>`}</section>
+ ${canUpdate()?`<section class="set"><h3>${esc(t('upd'))}</h3><div id="updP" style="display:grid;gap:12px">${updBox()}</div></section>`:''}
  <section class="set"><h3>${esc(t('data'))}</h3><p class="small mute">${esc(t(S.cloud?'sync':'local'))}</p><div class="row"><button class="btn" id="dCopy">${esc(t('copy'))}</button><button class="btn" id="dPaste">${esc(t('paste'))}</button></div><form id="pasteF" class="hide" style="display:grid;gap:10px"><textarea id="pasteT" rows="4" placeholder="${esc(t('pasteHere'))}" aria-label="${esc(t('pasteHere'))}"></textarea><button class="btn pri">${esc(t('add'))}</button></form></section>
  </div><div class="df"><span class="sp"></span><button class="btn pri" data-close style="min-width:120px">${esc(t('doneB'))}</button></div>`;
  const on=(id,f)=>{const e=$('#'+id);if(e)e.onclick=f};d.querySelector('.db').scrollTop=top;for(const[k,v]of keyV){const e=document.getElementById(k);if(e&&v)e.value=v}if(foc&&$('#'+foc))$('#'+foc).focus({preventScroll:true});
@@ -538,6 +561,7 @@ if(DEMO){demoSeed();cfg.nag=cfg.speakScold=cfg.speakRem=false;window.addEventLis
 if(DK&&DK.setBars){root.classList.add('desk',DK.mac?'mac':'win');const m=new MutationObserver(bars);$$('dialog').forEach(d=>m.observe(d,{attributes:true,attributeFilter:['open']}))}
 Orb.init();applySkin();relabel();show(VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'today');orb('idle');takeNative();check();
 setInterval(()=>{followClock();check()},15000);setInterval(()=>{if(day<today()&&!document.hidden)day=today();if(!document.hidden)renderToday()},30000);
+if(!DEMO&&canUpdate()){const look=()=>{if(Date.now()-LS.get('updAt',0)>8*HOUR||!upd.s)checkUpdate()};setTimeout(look,6000);setInterval(look,HOUR)}
 if(!DEMO){initCloud().then(()=>setTimeout(()=>{status();catchUp()},4000));initDesk();
  use('sample').then(s=>{AI.sample=s;drawSettings()});use('tts').then(x=>{TTS=x;if(x)x.onState(({state})=>{if(state==='speaking')spoke(true);else if(state==='idle')spoke(false)})});
  use('dictation').then(d=>{DICT=d;if(d){d.onPartial(({text})=>mic.part&&mic.part(text));d.onFinal(({text})=>mic.fin&&mic.fin(text));d.onState(({state})=>{if(state==='idle'&&live&&mic.end)mic.end()})}composers()});

@@ -18,7 +18,7 @@ for (const d of ["docs", "out"]) rmSync(d, { recursive: true, force: true });
 
 const css = read("src/app.css");
 const body = read("src/app.html");
-const js = (ed) => `const ED=${JSON.stringify(ed)};\n` + ["text", "voice", "brain", "app"].map((f) => read(`src/${f}.js`)).join("\n");
+const js = (ed) => `const ED=${JSON.stringify(ed)},VER=${JSON.stringify(version)};\n` + ["text", "voice", "brain", "app"].map((f) => read(`src/${f}.js`)).join("\n");
 const EDITIONS = {
   simple: { web: "app", name: "Midas", ground: [23, 23, 26], about: "Midas keeps track of your day, reminds you on time and swears at you when you slack." },
   sweat: { web: "sweat", name: "Midas Sweat", ground: [92, 12, 20], about: "Midas with Claude, ChatGPT or Gemini inside, on your own API keys." },
@@ -55,18 +55,19 @@ ${js("claude")}}
 );
 
 /* ---------- the two editions ---------- */
-// The page can hold API keys, so it runs only its own scripts and talks only to the AI companies. The simple edition talks to nobody.
+// The page can hold API keys, so it runs only its own scripts and talks only to the AI companies. The simple edition talks to nobody;
+// the Android one only asks GitHub whether there is a newer version.
 const AI_HOSTS = " https://api.anthropic.com https://api.openai.com https://generativelanguage.googleapis.com https://api.elevenlabs.io";
-const csp = (ed) =>
+const csp = (ed, web) =>
   "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; " +
-  `img-src 'self' data:; connect-src 'self'${ed === "sweat" ? AI_HOSTS : ""}; ` +
+  `img-src 'self' data:; connect-src 'self'${ed === "sweat" ? AI_HOSTS : ""}${web ? "" : " https://api.github.com"}; ` +
   "manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'";
 const page = (ed, web) => `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="${csp(ed)}">
+<meta http-equiv="Content-Security-Policy" content="${csp(ed, web)}">
 <meta name="referrer" content="no-referrer">
 <title>${EDITIONS[ed].name}</title>
 ${web ? `<meta name="description" content="${EDITIONS[ed].about}"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="${EDITIONS[ed].name}">` : ""}

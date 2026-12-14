@@ -1,7 +1,8 @@
 // Midas for Windows, Mac and Linux: the web app in a window that stays by the clock when you close it.
 const { app, BrowserWindow, Menu, Notification, Tray, globalShortcut, ipcMain, nativeImage, net, protocol, session, shell } = require("electron");
 const { spawn } = require("node:child_process");
-const { mkdtempSync, readFileSync, rmSync, writeFileSync } = require("node:fs");
+const { createHash } = require("node:crypto");
+const { chmodSync, copyFileSync, createWriteStream, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } = require("node:fs");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 
@@ -93,6 +94,63 @@ ipcMain.on("bars", (_, page, ink) => {
   win?.setTitleBarOverlay({ color: colour(page), symbolColor: colour(ink), height: BAR });
   win?.setBackgroundColor(colour(page));
 });
+/* ---------- updates ---------- */
+// The newest release on GitHub, and this edition's file in it. Nothing but that address is ever downloaded or run.
+const REPO = "Arsik10/midas", KIND = { win32: "Windows.exe", darwin: "Mac.dmg", linux: "Linux.AppImage" }[process.platform];
+async function latest() {
+  const res = await net.fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers: { accept: "application/vnd.github+json" }, cache: "no-store" });
+  if (!res.ok) throw new Error("GitHub " + res.status);
+  const { tag_name, assets } = await res.json(), version = String(tag_name).replace(/^v/, "");
+  const file = assets.find((a) => a.name === (app.getName() === "Midas Sweat" ? "Midas-Sweat-" : "Midas-") + KIND);
+  if (!/^\d+\.\d+\.\d+$/.test(version) || !file?.browser_download_url.startsWith(`https://github.com/${REPO}/releases/download/`) || !/^sha256:[0-9a-f]{64}$/.test(file.digest)) throw new Error("no file for this system");
+  return { version, url: file.browser_download_url, name: file.name, size: file.size, sum: file.digest.slice(7) };
+}
+let updating = false;
+async function update() {
+  if (updating) throw new Error("already downloading");
+  updating = true;
+  try {
+    const { url, name, size, sum } = await latest(), file = path.join(mkdtempSync(path.join(app.getPath("temp"), "midas-update-")), name);
+    const res = await net.fetch(url);
+    if (!res.ok) throw new Error("GitHub " + res.status);
+    const out = createWriteStream(file), hash = createHash("sha256");
+    let done = 0, shown = -1;
+    for await (const part of res.body) {
+      hash.update(part);
+      if (!out.write(part)) await new Promise((r) => out.once("drain", r));
+      done += part.length;
+      const percent = Math.min(100, Math.floor((done / size) * 100));
+      if (percent !== shown) win?.webContents.send("update", (shown = percent));
+    }
+    await new Promise((resolve, reject) => out.end((e) => (e ? reject(e) : resolve())));
+    if (hash.digest("hex") !== sum) {
+      rmSync(file, { force: true });
+      throw new Error("the file arrived damaged");
+    }
+    if (process.platform === "win32") {
+      // The installer waits for Midas to close, replaces it and opens it again.
+      spawn(file, ["/S", "--updated", "--force-run"], { detached: true, stdio: "ignore" }).unref();
+      setTimeout(() => app.quit(), 700);
+      return "run";
+    }
+    if (process.platform === "linux" && process.env.APPIMAGE) {
+      const next = process.env.APPIMAGE + ".new";
+      copyFileSync(file, next);
+      chmodSync(next, 0o755);
+      renameSync(next, process.env.APPIMAGE);
+      app.relaunch({ execPath: process.env.APPIMAGE, args: [] });
+      setTimeout(() => app.quit(), 700);
+      return "run";
+    }
+    await shell.openPath(file);
+    return "open";
+  } finally {
+    updating = false;
+  }
+}
+ipcMain.handle("update:check", async () => (await latest()).version);
+ipcMain.handle("update:install", update);
+
 ipcMain.on("hide", () => win?.hide());
 ipcMain.on("quit", () => app.quit());
 ipcMain.on("notify", (_, { title, body }) => {
@@ -171,7 +229,7 @@ async function check() {
     Object.assign(result, await win.webContents.executeJavaScript(`new Promise(r => setTimeout(() => {
       const f = document.querySelector('#v-today [data-composer]'), a = f.querySelector('textarea');
       a.value = 'call the bank tomorrow at 10'; f.requestSubmit();
-      setTimeout(() => r({ bridge: !!window.MidasDesktop, frameless: document.documentElement.classList.contains('desk') && outerHeight - innerHeight < 20, exit: !!document.querySelector('[data-exit]'), skin: document.documentElement.dataset.skin, ai: !!window.MidasDirect, reply: document.querySelector('#msgs .assistant')?.textContent || '', saved: (localStorage.getItem('atlas.items') || '').includes('"time":"10:00"') }), 800);
+      setTimeout(async () => r({ bridge: !!window.MidasDesktop, frameless: document.documentElement.classList.contains('desk') && outerHeight - innerHeight < 20, exit: !!document.querySelector('[data-exit]'), updates: await window.MidasDesktop.checkUpdate().catch(e => 'failed: ' + e.message), skin: document.documentElement.dataset.skin, ai: !!window.MidasDirect, reply: document.querySelector('#msgs .assistant')?.textContent || '', saved: (localStorage.getItem('atlas.items') || '').includes('"time":"10:00"') }), 800);
     }, 1500))`));
     // The same call the page makes, for both languages. A build machine may have no Russian voice, so that one is only reported.
     result.voice = {};
@@ -183,7 +241,7 @@ async function check() {
         return { seconds: +b.duration.toFixed(2), male: r.male, sound: Math.max(...b.getChannelData(0).slice(0, b.sampleRate * 2)) > 0.02, state: c.state };
       })()`);
     const spoke = result.voice["en-GB"];
-    result.ok = (process.platform === "linux" || (spoke && spoke.seconds > 1 && spoke.sound)) && result.bridge && result.frameless && result.exit && result.saved && result.reply.length > 5 && result.tray === 64 && result.ai === (result.name === "Midas Sweat");
+    result.ok = (process.platform === "linux" || (spoke && spoke.seconds > 1 && spoke.sound)) && result.bridge && result.frameless && result.exit && /^(\d+\.\d+\.\d+$|failed: .*GitHub (403|429))/.test(result.updates) /* GitHub limits its own build machines */ && result.saved && result.reply.length > 5 && result.tray === 64 && result.ai === (result.name === "Midas Sweat");
   } catch (e) {
     result.error = String(e);
   }
