@@ -143,6 +143,11 @@ a{color:var(--ac)}
 .note .nh{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}.note .nh b{color:var(--ink)}.note .nh .ib{margin:-10px -4px -8px auto}
 .note p{font-size:15px;overflow-wrap:anywhere;padding-right:8px}.note .row{margin-top:10px}
 
+/* The desktop window has no frame: an empty strip at the top moves it, and the system draws its three buttons there. */
+#bar{display:none}.desk #bar{display:block;position:fixed;inset:0 0 auto;height:38px;-webkit-app-region:drag}
+.desk .nav{padding-top:44px}.desk .view{top:38px;padding-top:14px}
+.desk dialog{-webkit-app-region:no-drag;max-height:min(860px,calc(100dvh - 96px))}
+#exit .opt .i{flex:none;color:var(--mute)}
 @media(max-width:980px){.cols{grid-template-columns:minmax(0,1fr)}.cols>div+div{margin-top:-12px}}
 @media(max-width:720px){
  .app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
@@ -151,7 +156,7 @@ a{color:var(--ac)}
  .nav button{flex:1;flex-direction:column;gap:1px;font-size:12px;min-height:54px;padding:4px 0;justify-content:center;border-radius:18px}
  .nav button[aria-current=true]{background:none}
  .nav .plus{flex:0 0 54px;width:54px;height:54px;border-radius:27px;margin:0 4px;order:0}.nav .plus span{display:none}
- .view{padding:max(16px,env(safe-area-inset-top)) 16px 28px}
+ .view{padding:max(16px,env(safe-area-inset-top)) 16px 28px}.desk .nav{padding-top:6px}.desk .view{padding-top:6px}.desk #notes{top:46px}
  .gear{display:inline-grid;background:var(--sf)}
  .hero{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;margin-bottom:18px}
  .hero .orb{width:92px;height:92px;grid-column:1;grid-row:1}.hero .gear{grid-column:2;grid-row:1;align-self:start}

@@ -232,7 +232,17 @@ const TEXT={
  voice:["Midas’s voice","Голос Мидаса"],
  desk:["PC app","Приложение для компьютера"],
  data:["Your data","Твои данные"],
- auto:["Automatic","Как в системе"],
+ auto:["By the clock","По часам"],
+ clockDay:["It’s {t}, so it’s light. The night theme comes on at {x}.","Сейчас {t}, поэтому тема дневная. В {x} включится ночная."],
+ clockNight:["It’s {t}, so it’s dark. The day theme comes on at {x}.","Сейчас {t}, поэтому тема ночная. В {x} включится дневная."],
+ dayFrom:["Light from","Светло с"],
+ dayTo:["Dark from","Темно с"],
+ exit:["Exit","Выйти"],
+ exitH:["Leaving already?","Уже уходишь?"],
+ exitHide:["Hide it","Спрятать"],
+ exitHideD:["Midas stays by the clock and keeps reminding you","Мидас останется возле часов и будет напоминать"],
+ exitQuit:["Switch Midas off","Выключить Мидаса"],
+ exitQuitD:["No reminders until you open it again","Никаких напоминаний, пока не откроешь снова"],
  day:["Day","День"],
  night:["Night","Ночь"],
  iron:["Red and gold","Красная с золотом"],
@@ -494,6 +504,31 @@ const SAID={
  sayDel:["delete ","удали "],
  sayDone:["done ","готово "],
  helpB:["What can you do?","Что ты умеешь?"]
+};
+
+/* Greetings in Midas Sweat, per personality: [English, Russian]. "any" fits any hour; the rest are for the morning, the day,
+   the evening and the night. {n} is ", Name" or nothing. */
+const GREET={
+ savage:{
+  any:[["Ready to lock in{n}?","Let’s fire you up{n}.","Time to cook.","Lock in. We’ve got shit to do.","No mercy today.","Back for more{n}?","Let’s wreck that list.","You showed up. That’s half the fight.","Main character mode: on.","Phone down, head down, let’s go.","Who’s getting shit done today? You are.","Let’s go to war with that to-do list."],
+   ["Ну что, погнали{n}?","Залетаем. Дел дохуя.","Готов[|а] въёбывать{n}?","Хватит пиздеть, пора делать.","[Пришёл|Пришла]? Уже полдела.","Щас всех порвём.","Ну что, разъебём этот список?","Собрались, блядь, и погнали.","Сегодня без пощады.","Зажигаем{n}. Отмазки оставь за дверью.","Кто сегодня всё успеет? Ты, блядь.","Врубаем режим зверя."]],
+  morning:[["Morning. Lock in before your brain says no.","Up already? Let’s fire you up.","New day, same list. Let’s kill it."],["Подъём, блядь. Мир сам себя не захватит.","Утро. Погнали, пока лень не проснулась.","Новый день, старые дела. Добиваем."]],
+  day:[["Half the day’s gone. Lock in.","Lunch is over, champ. Back to it."],["Полдня проебали, погнали вторую половину.","Самое время втопить{n}."]],
+  evening:[["Last push{n}. Finish strong.","One more round before you crash?"],["Последний рывок{n}.","Дожимаем и отдыхаем."]],
+  night:[["Grinding at this hour? Respect.","It’s late as hell. Lock in or go to bed."],["Ночь на дворе, а ты пашешь. Уважаю, блядь.","Или работаем, или спать. Третьего не дано."]]},
+ sassy:{
+  any:[["Ready to lock in{n}?","Let’s fire you up{n}.","Time to cook, chef.","Look who decided to be productive.","Big plans, or just big talk?","Lock in, superstar.","Let’s pretend you’re organized.","The list missed you."],
+   ["Готов[|а] к подвигам{n}?","Ну что, звезда, зажигаем?","Смотрите, кто решил поработать.","Планы грандиозные или как обычно?","Включаем режим «я всё успею».","Список по тебе скучал.","Погнали{n}, пока запал не прошёл.","Сделаем вид, что всё под контролем?"]],
+  morning:[["Morning. Coffee first, world domination second."],["Утро. Сначала кофе, потом захват мира."]],
+  day:[["Second half. Let’s make it look planned."],["Вторая половина дня. Сделаем вид, что так и задумано."]],
+  evening:[["Evening shift. Overachiever."],["Вечерняя смена. Кто-то сегодня в ударе."]],
+  night:[["Still up? Bold."],["Не спишь? Смело."]]},
+ polite:{
+  any:[["Ready when you are{n}.","Shall we lock in{n}?","Everything is prepared. Let’s begin.","At your service{n}.","A fine moment to get things done."],["Готовы начать{n}?","Всё готово, можем приступать.","Сосредоточимся{n}?","К вашим услугам{n}.","Отличный момент, чтобы всё успеть."]],
+  morning:[["Good morning{n}. Shall we begin?"],["Доброе утро{n}. Начнём?"]],
+  day:[["Good afternoon{n}. Where were we?"],["Добрый день{n}. На чём мы остановились?"]],
+  evening:[["Good evening{n}. One last effort?"],["Добрый вечер{n}. Последнее усилие?"]],
+  night:[["It’s rather late{n}. I’m here if you need me."],["Уже поздно{n}. Но я здесь, если понадоблюсь."]]}
 };
 
 /* The four voices. They are characters of our own, made from the voices a device has (or Gemini's, or the person's own choice from ElevenLabs) plus sound effects:
