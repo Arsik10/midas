@@ -342,11 +342,12 @@ async function checkMic() {
     Object.assign(result, await win.webContents.executeJavaScript(`new Promise(async (r) => {
       const wait = (ms) => new Promise((f) => setTimeout(f, ms)), seen = [], box = document.querySelector('#v-today textarea'), t = Date.now();
       await wait(2000);
+      const old = document.querySelectorAll('#msgs .user').length;
       document.querySelector('#v-today [data-mic]').click();
       while (Date.now() - t < 60000) {
         if (box.value && seen[seen.length - 1] !== box.value) seen.push(box.value);
-        const said = document.querySelector('#msgs .user');
-        if (said) { await wait(500); return r({ heard: said.textContent, reply: document.querySelector('#msgs .assistant')?.textContent, whileTalking: seen.slice(0, 4), seconds: Math.round((Date.now() - t) / 1000), saved: /T18:30/.test(localStorage.getItem('atlas.items') || '') }); }
+        const said = [...document.querySelectorAll('#msgs .user')].slice(old).pop();
+        if (said) { await wait(500); return r({ heard: said.textContent, reply: [...document.querySelectorAll('#msgs .assistant')].pop()?.textContent, whileTalking: seen.slice(0, 4), seconds: Math.round((Date.now() - t) / 1000), saved: /T18:30/.test(localStorage.getItem('atlas.items') || '') }); }
         await wait(50);
       }
       r({ heard: '', notes: document.querySelector('#notes').innerText, ask: document.querySelector('#ask').innerText });
