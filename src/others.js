@@ -10,7 +10,7 @@ async function send(url, { headers, body, signal }) {
     throw e.name === "AbortError" ? { code: "cancelled", message: "" } : { code: "offline", message: e.message };
   }
   if (res.ok) return res;
-  const error = (await res.json().catch(() => null))?.error || {};
+  const error = [].concat(await res.json().catch(() => null))[0]?.error || {}; // Google sometimes puts it in a list.
   const badKey = res.status === 401 || JSON.stringify(error.details || "").includes("API_KEY_INVALID");
   throw { code: badKey ? "bad_key" : res.status === 429 ? "rate_limited" : "upstream_error", status: res.status, message: error.message || "HTTP " + res.status };
 }
