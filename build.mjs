@@ -18,7 +18,7 @@ for (const d of ["docs", "out"]) rmSync(d, { recursive: true, force: true });
 
 const css = read("src/app.css");
 const body = read("src/app.html");
-const js = (ed) => `const ED=${JSON.stringify(ed)};\n` + ["text", "brain", "app"].map((f) => read(`src/${f}.js`)).join("\n");
+const js = (ed) => `const ED=${JSON.stringify(ed)};\n` + ["text", "voice", "brain", "app"].map((f) => read(`src/${f}.js`)).join("\n");
 const EDITIONS = {
   simple: { web: "app", name: "Midas", ground: [23, 23, 26], about: "Midas keeps track of your day, reminds you on time and swears at you when you slack." },
   sweat: { web: "sweat", name: "Midas Sweat", ground: [92, 12, 20], about: "Midas with Claude, ChatGPT or Gemini inside, on your own API keys." },
@@ -144,7 +144,7 @@ for (const [ed, { web, name, ground, about }] of Object.entries(EDITIONS)) {
 }
 
 /* ---------- website ---------- */
-write("docs/index.html", read("site/index.html").replaceAll("__REPO__", repo).replaceAll("__VERSION__", version).replace("/*__TEXT__*/", read("src/text.js")));
+write("docs/index.html", read("site/index.html").replaceAll("__REPO__", repo).replaceAll("__VERSION__", version).replace("/*__TEXT__*/", () => read("src/text.js")).replace("/*__VOICE__*/", () => read("src/voice.js")));
 write("docs/.nojekyll", "");
 cpSync("docs/app/icon-192.png", "docs/icon.png");
 console.log(`Built Midas ${version}`);

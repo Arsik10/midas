@@ -8,7 +8,7 @@
 <meta property="og:title" content="Midas"><meta property="og:description" content="Keeps track of your day. Gives you hell when you slack."><meta property="og:image" content="icon.png">
 <link rel="icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&family=Caveat:wght@700&display=swap">
 <style>
 /* VOICE: blunt and funny, then exact. IDEA: everything on the page has been touched by Midas, so it is gold.
    PICTURE: the app itself, live in a phone, rising out of a gold field. COLOUR: gold, ink, white, one oxblood band.
@@ -31,6 +31,7 @@ header b{font-size:24px;letter-spacing:-.02em;flex:1}header a{font-weight:500;te
 .hero .in:last-child{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:40px;align-items:start;padding-top:clamp(20px,5vw,64px)}
 .hero p{font-size:clamp(18px,1.7vw,21px);max-width:32em;margin:24px 0 32px;color:#3b2f0e}
 .hero small{display:block;margin-top:18px;font-size:15px;color:var(--soft)}
+.try{display:flex;align-items:flex-end;justify-content:flex-end;gap:6px;margin:26px -18px 0 0;color:var(--ink)}.try span{font:700 clamp(34px,3.4vw,46px)/1 Caveat,"Segoe Print",cursive;transform:rotate(-6deg)}.try svg{width:clamp(120px,13vw,190px);fill:none;stroke:currentColor;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
 .phone{width:min(360px,100%);margin:0 auto -150px;background:var(--ink);border-radius:52px;padding:11px;position:relative;z-index:1;box-shadow:0 34px 80px rgb(60 35 0/.38)}
 .phone iframe{display:block;width:100%;height:690px;border:0;border-radius:42px;background:#fff}
 .looks{padding-block:120px 110px;transition:background-color .3s,color .3s}
@@ -42,6 +43,7 @@ header b{font-size:24px;letter-spacing:-.02em;flex:1}header a{font-weight:500;te
 .red .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
 .red p{margin:20px 0 26px;max-width:32em}
 .seg{display:inline-flex;flex-wrap:wrap;gap:8px}.seg button{min-height:46px;padding:0 20px;border-radius:23px;box-shadow:inset 0 0 0 2px #fff3dc66;font-weight:500}.seg button[aria-pressed=true]{background:var(--gold);color:var(--ink);box-shadow:none}
+.vh{margin:34px 0 14px}.red .vn{margin:14px 0 0;font-size:15px;min-height:1.5em}#who button{display:inline-flex;align-items:center;gap:10px}#who button::before{content:"";border:solid transparent;border-width:7px 0 7px 11px;border-left-color:currentColor}#who button.on::before{border:0;width:11px;height:11px;background:currentColor}
 .say{display:grid;gap:14px}.say div{background:var(--cream);color:var(--ink);border-radius:26px;padding:18px 22px;font-size:19px;line-height:1.4;box-shadow:0 14px 40px #0004}
 .say div:nth-child(2){margin-left:8%}.say div:nth-child(3){margin-left:3%}.key[hidden]{display:none}.say span{display:block;font-size:14px;font-weight:600;color:var(--red);margin-bottom:4px}
 .what{padding-block:clamp(70px,9vw,120px)}
@@ -50,14 +52,21 @@ header b{font-size:24px;letter-spacing:-.02em;flex:1}header a{font-weight:500;te
 .ed h3{font-size:clamp(28px,3vw,38px);font-weight:800;letter-spacing:-.03em;line-height:1.05}.ed ul{padding-left:1.1em;display:grid;gap:10px;flex:1}.ed+.ed .btn{background:var(--gold);color:var(--ink)}
 .what dl{margin:64px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 40px}.what dt{font-weight:700;font-size:21px;letter-spacing:-.01em}.what dd{margin:6px 0 0;color:#4a4335}
 .get{padding-block:clamp(70px,9vw,110px)}
-.get .seg{margin:30px 0 8px}.get .seg button{box-shadow:inset 0 0 0 2px var(--ink)}.get .seg button[aria-pressed=true]{background:var(--ink);color:#fff}
-.get .about{max-width:60ch;min-height:3.1em}
+.get .step{font-weight:700;font-size:21px;margin-top:30px}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:14px}
+.pick button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 18px;align-items:center;text-align:left;padding:22px 24px;border-radius:30px;background:#ffffff8c;box-shadow:inset 0 0 0 3px #1b150833;transition:background-color .2s,box-shadow .2s}
+.pick button:hover{background:#ffffffc4}.pick i{grid-row:span 2;width:60px;height:60px;border-radius:18px;background:url(app/icon-192.png) center/cover;box-shadow:0 0 0 1px #ffffff2e}.pick [data-e=sweat] i{background-image:url(sweat/icon-192.png)}
+.pick b{font-size:clamp(21px,2.2vw,28px);letter-spacing:-.02em;line-height:1.1}.pick span{grid-column:2;line-height:1.35}
+.pick em{grid-area:1/3/3/4;width:34px;height:34px;border-radius:50%;box-shadow:inset 0 0 0 3px #1b150855}
+.pick button[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:0 14px 34px #3c230055}.pick [data-e=sweat][aria-pressed=true]{background:var(--red);color:var(--cream)}
+.pick button[aria-pressed=true] em{background:var(--gold);box-shadow:none;position:relative}.pick button[aria-pressed=true] em::after{content:"";position:absolute;left:12px;top:7px;width:7px;height:13px;border:solid var(--ink);border-width:0 4px 4px 0;transform:rotate(42deg)}
+.get[data-ed=sweat] .os .btn{background:var(--red)}
 .os{list-style:none;padding:0;margin-top:22px;background:#fff;border-radius:32px;padding-inline:clamp(20px,3vw,36px)}
-.os li{display:grid;grid-template-columns:minmax(120px,.42fr) minmax(0,1fr) 190px;gap:10px 28px;align-items:center;padding-block:24px}.os li+li{border-top:1px solid #1b150822}
+.os li{display:grid;grid-template-columns:minmax(120px,.42fr) minmax(0,1fr) 250px;gap:10px 28px;align-items:center;padding-block:24px}.os li+li{border-top:1px solid #1b150822}
 .os h3 small{display:block;font-size:14px;font-weight:500;color:var(--soft);letter-spacing:0}.os .btn{justify-content:center}.os code{font:15px ui-monospace,Consolas,monospace;background:#f3ead2;border-radius:6px;padding:2px 6px}
 .key{margin-top:20px;background:var(--ink);color:var(--cream);border-radius:32px;padding:clamp(22px,3vw,36px);display:grid;gap:12px}.key p{max-width:70ch}.key a{color:var(--gold)}
 footer{padding-block:34px;font-size:15px}footer .in{display:flex;flex-wrap:wrap;gap:10px 28px}footer p{flex:1 1 300px}
-@media(max-width:860px){.hero .in:last-child,.looks .in,.red .in{grid-template-columns:minmax(0,1fr)}.what dl{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}.os li{grid-template-columns:minmax(0,1fr)}.os .btn{justify-self:start}.looks{padding-top:200px}.looks .in>div+div{display:none}header a{display:none}}
+@media(max-width:860px){.try{justify-content:center;align-items:center;gap:0;height:128px;margin:6px 0 4px}.try svg{width:126px;transform:rotate(76deg)}.hero .in:last-child,.looks .in,.red .in{grid-template-columns:minmax(0,1fr)}.what dl{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}.os li,.pick{grid-template-columns:minmax(0,1fr)}.os .btn{justify-self:start}.looks{padding-top:200px}.looks .in>div+div{display:none}header a{display:none}}
 @media(max-width:560px){.what dl{grid-template-columns:minmax(0,1fr);gap:26px}.phone{border-radius:44px;padding:9px}.phone iframe{border-radius:35px;height:640px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
@@ -71,18 +80,20 @@ footer{padding-block:34px;font-size:15px}footer .in{display:flex;flex-wrap:wrap;
    <p data-t="lead"></p>
    <div class="row"><a class="btn" id="dl"></a><a class="btn alt" href="app/" data-t="open"></a></div>
    <small data-t="free"></small>
+   <div class="try" aria-hidden="true"><span data-t="tryIt"></span><svg viewBox="0 0 210 110"><path d="M6 64C44 96 92 100 120 72c20-20 4-46-14-36-20 11 4 52 40 46 22-4 38-18 50-36"/><path d="M172 48l25-4 4 26"/></svg></div>
   </div>
   <div class="phone"><iframe id="demo" src="app/index.html?demo=1&skin=day" title="Midas demo"></iframe></div>
  </div>
 </div>
 <section class="looks" id="looks"><div class="in"><div><h2 data-t="looksH"></h2><p data-t="looksP"></p><div class="sw" id="sw"></div></div><div></div></div></section>
-<section class="red"><div class="in"><div><h2 data-t="scoldH"></h2><p data-t="scoldP"></p><div class="seg" id="att"></div></div><div class="say" id="say" aria-live="polite"></div></div></section>
+<section class="red"><div class="in"><div><h2 data-t="scoldH"></h2><p data-t="scoldP"></p><div class="seg" id="att"></div><h3 class="vh" data-t="voiceH"></h3><div class="seg" id="who"></div><p class="vn" id="vn" role="status"></p></div><div class="say" id="say" aria-live="polite"></div></div></section>
 <section class="what" id="what"><div class="in"><h2 data-t="whatH"></h2>
  <div class="two"><div class="ed"><h3>Midas</h3><p data-t="simpleP"></p><ul id="simpleL"></ul><a class="btn" href="#get" data-pick="simple" data-t="simpleB"></a></div>
  <div class="ed"><h3>Midas Sweat</h3><p data-t="sweatP"></p><ul id="sweatL"></ul><a class="btn" href="#get" data-pick="sweat" data-t="sweatB"></a></div></div>
  <dl id="list"></dl></div></section>
 <section class="gold get" id="get"><div class="in"><h2 data-t="getH"></h2>
- <div class="seg" id="ed"></div><p class="about" id="about"></p>
+ <p class="step" data-t="step1"></p><div class="pick" id="ed"></div>
+ <p class="step" id="step2" aria-live="polite"></p>
  <ul class="os" id="os"></ul>
  <div class="key" id="key"><h3 data-t="kH"></h3><p data-t="kP"></p><p><a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">Claude</a>, <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">ChatGPT</a>, <a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener">Gemini</a></p></div>
 </div></section>
@@ -90,31 +101,34 @@ footer{padding-block:34px;font-size:15px}footer .in{display:flex;flex-wrap:wrap;
 <script>
 {
 /*__TEXT__*/
+/*__VOICE__*/
 const W={
 nLooks:['Looks','Темы'],nWhat:['Versions','Версии'],nGet:['Download','Скачать'],
 h1:['Get your shit together.','Соберись, тряпка.'],
-lead:['Midas keeps track of your day and reminds you on time. And when you blow something off, it gives you hell for it, like a friend who’s had enough.','Мидас держит в голове все твои дела и напоминает вовремя. А если забить, выскажет всё, что думает. По-дружески, но с матом.'],
-dl:['Download for {x}','Скачать для {x}'],dlPhone:['Put it on your iPhone','Поставить на iPhone'],open:['Try it in the browser','Попробовать в браузере'],free:['Free, for computers and phones. The one over there is live: tap around, type something to it.','Бесплатно, для компьютера и телефона. Мидас на картинке настоящий: нажимай, пиши ему что угодно.'],
-looksH:['Five looks','Пять тем'],looksP:['Pick one and the phone changes with it. The orb moves while Midas listens, thinks and talks.','Выбери любую, и телефон поменяется вместе с ней. Шар оживает, когда Мидас слушает, думает или говорит.'],
-scoldH:['Skip it and you’ll hear about it','Забьёшь на дело, и начнётся'],scoldP:['Half an hour late, and Midas is on your case. The longer you drag it out, the worse it gets. You decide how rude it can be, and it lets you sleep at night.','Полчаса просрочки, и Мидас уже стоит над душой. Чем дольше тянешь, тем злее он становится. Насколько ему можно хамить, решаешь ты. По ночам он молчит.'],
+lead:['Midas keeps track of your day and reminds you on time. And when you blow something off, it gives you hell for it, like a friend who’s had enough.','Мидас помнит все твои дела и вовремя о них напоминает. А если забьёшь, скажет всё, что о тебе думает. Матом, но любя.'],
+dl:['Download for {x}','Скачать для {x}'],dlPhone:['Put it on your iPhone','Поставить на iPhone'],open:['Try it in the browser','Попробовать в браузере'],free:['Free, for computers and phones.','Бесплатно, на компьютер и телефон.'],
+tryIt:['try it out','попробуй!'],step1:['1. Which Midas?','1. Какой Мидас?'],step2:['2. Where do you want {x}?','2. Куда ставим {x}?'],voiceH:['It talks, too. Pick a voice:','А ещё он говорит. Выбери голос:'],noV:['Your browser has no voice for this language. The apps do it better.','В твоём браузере нет голоса для этого языка. В приложении с этим лучше.'],
+looksH:['Five looks','Пять тем'],looksP:['Pick one and the phone changes with it. The orb moves while Midas listens, thinks and talks.','Выбери любую, телефон поменяется вместе с ней. А шар шевелится, пока Мидас слушает, думает и говорит.'],
+scoldH:['Skip it and you’ll hear about it','Только попробуй забить'],scoldP:['Half an hour late, and Midas is on your case. The longer you drag it out, the worse it gets. You decide how rude it can be, and it lets you sleep at night.','Опоздаешь на полчаса, и Мидас уже тут как тут. Чем дольше тянешь, тем сильнее он бесится. Мат можно выключить. Ночью он даёт поспать.'],
 t1:['Call the bank','Позвонить в банк'],t2:['Finish chapter 2','Дописать вторую главу'],t3:['Clean the kitchen','Убраться на кухне'],d1:['2 hours','2 часа'],d2:['5 hours','5 часов'],d3:['4 days','4 дня'],
-whatH:['Two versions. Same filthy mouth.','Версии две, характер один.'],
-simpleP:['For people who just want their day sorted.','Чтобы просто навести порядок в делах.'],simpleB:['Get Midas','Скачать Midas'],
-sweatP:['For sweats: the same Midas with a real AI inside.','Для задротов: тот же Мидас, но с настоящим ИИ внутри.'],sweatB:['Get Midas Sweat','Скачать Midas Sweat'],
-getH:['Download','Скачать'],simpleA:['Midas: no account, no keys, works without internet.','Midas: без регистрации, без ключей, работает без интернета.'],sweatA:['Midas Sweat: bring your own Claude, ChatGPT or Gemini key. Without one, it works like the regular Midas.','Midas Sweat: нужен свой ключ Claude, ChatGPT или Gemini. Без ключа работает как обычный Midas.'],
-file:['Download','Скачать'],web:['Open Midas','Открыть Midas'],yours:['This is what you’re on','Ты сейчас здесь'],
-kH:['What the AI costs','Сколько стоит ИИ'],kP:['Midas itself is free. The AI company charges you for what you actually use, through your own API key. A ChatGPT Plus, Gemini or Claude Pro subscription doesn’t cover it, but Gemini has a free tier. The key stays on your device and goes only to its own company. Get one here:','Сам Мидас бесплатный. За ответы платишь напрямую компании: сколько потратишь, столько и спишут. Подписки ChatGPT Plus, Gemini и Claude Pro тут не считаются, зато у Gemini есть бесплатный лимит. Ключ лежит только на твоём устройстве и уходит только своей компании. Взять его можно здесь:'],
+whatH:['Two versions. Same filthy mouth.','Версии две, язык один: поганый.'],
+simpleP:['For people who just want their day sorted.','Если надо просто разобраться с делами.'],simpleB:['Get Midas','Скачать Midas'],
+sweatP:['For sweats: the same Midas with a real AI inside.','Для задротов: тот же Мидас, только с настоящим ИИ внутри.'],sweatB:['Get Midas Sweat','Скачать Midas Sweat'],
+getH:['Download','Скачать'],simpleA:['Just works. No AI, no sign-up, no internet needed.','Просто работает. Без ИИ, без регистрации, без интернета.'],sweatA:['With Claude, ChatGPT or Gemini. You’ll need your own API key.','С Claude, ChatGPT или Gemini. Понадобится свой API-ключ.'],
+file:['Download {x}','Скачать {x}'],web:['Open {x}','Открыть {x}'],yours:['This is what you’re on','Ты сейчас отсюда'],
+kH:['What the AI costs','Сколько стоит ИИ'],kP:['Midas itself is free. The AI company charges you for what you actually use, through your own API key. A ChatGPT Plus, Gemini or Claude Pro subscription doesn’t cover it, but Gemini has a free tier, and it gives Midas much better voices too. The key stays on your device and goes only to its own company. Get one here:','Сам Мидас бесплатный. За ИИ платишь напрямую его компании: сколько потратишь, столько и спишут. Подписки ChatGPT Plus, Gemini и Claude Pro сюда не подходят, зато у Gemini есть бесплатный лимит, и голоса с ним намного лучше. Ключ хранится только у тебя на устройстве и отправляется только своей компании. Взять его можно здесь:'],
 by:['Made by Xajiyev Arslan and Abduroximov Otabek','Авторы: Хажиев Арслан, Абдурохимов Отабек'],
 foot:['An independent project. Not made or endorsed by Anthropic, OpenAI or Google.','Независимый проект. Anthropic, OpenAI и Google не имеют к нему отношения.'],src:['Source code','Исходный код']};
-const SIMPLE=[['Write or say it like you’d tell a friend: “call mom tomorrow at 6”.','Пиши или говори как есть: «завтра в 6 позвонить маме».'],['Sorts out your day, tells you what to do next, yells when you ask for it.','Раскидает день, подскажет, за что браться, и наорёт, если попросишь.'],['There’s no AI in it, so it gets plans and to-dos but won’t talk philosophy.','ИИ внутри нет: он поймёт всё про дела, но о смысле жизни не поговорит.'],['Nothing you write leaves your device.','Всё, что ты пишешь, остаётся на устройстве.']];
-const SWEAT=[['Claude, ChatGPT or Gemini. Connect one or all three and switch right in the chat.','Claude, ChatGPT или Gemini. Подключи любой или все сразу и переключайся прямо в чате.'],['Talk about anything. It sees your schedule and changes it for you.','Говори о чём угодно. Он видит твоё расписание и сам его меняет.'],['Makes up fresh insults instead of repeating itself.','Каждый раз ругается по-новому.'],['Any other model works too, if you know its name.','Можно вписать и любую другую модель, если знаешь её название.']];
+const SIMPLE=[['Write or say it like you’d tell a friend: “call mom tomorrow at 6”.','Пиши или говори по-человечески: «завтра в 6 позвонить маме».'],['Sorts out your day, tells you what to do next, yells when you ask for it.','Раскидает день, скажет, с чего начать, и наорёт, когда заслужишь.'],['There’s no AI in it, so it gets plans and to-dos but won’t talk philosophy.','ИИ внутри нет: про дела он всё поймёт, а вот о смысле жизни с ним не поговоришь.'],['Nothing you write leaves your device.','Всё, что ты пишешь, остаётся у тебя.']];
+const SWEAT=[['Claude, ChatGPT or Gemini. Connect one or all three and switch right in the chat.','Claude, ChatGPT или Gemini. Подключи хоть все три и переключайся прямо в чате.'],['Talk about anything. It sees your schedule and changes it for you.','Можно болтать о чём угодно. Расписание он видит и сам правит.'],['Makes up fresh insults instead of repeating itself.','Сам придумывает, как тебя обложить, и не повторяется.'],['Any other model works too, if you know its name.','Нужна другая модель? Впиши её название, и всё.']];
 const LIST=[
-[['English and Russian','Русский и английский'],['Mix them however you like, Midas gets both.','Можно вперемешку, Мидас поймёт.']],
-[['Plans around your life','Подстраивается под тебя'],['Fits your tasks between the things you can’t move and leaves room to breathe.','Расставляет дела между тем, что не подвинуть, и оставляет время выдохнуть.']],
-[['Lives by the clock','Сидит возле часов'],['On a computer Midas stays in the tray. Ctrl+Shift+Space brings it up from anywhere.','На компьютере Мидас прячется в трей. Ctrl+Shift+Space, и он на экране.']],
+[['English and Russian','Русский и английский'],['Mix them however you like, Midas gets both.','Пиши на любом, он поймёт.']],
+[['Plans around your life','Подстраивается под тебя'],['Fits your tasks between the things you can’t move and leaves room to breathe.','Распихивает дела между встречами и оставляет время выдохнуть.']],
+[['Lives by the clock','Сидит возле часов'],['On a computer Midas stays in the tray. Ctrl+Shift+Space brings it up from anywhere.','На компьютере Мидас висит в трее. Нажал Ctrl+Shift+Space, и он тут.']],
 [['Finds you on Android','Достанет и на Android'],['Reminders come through even when the app is closed.','Напоминания придут, даже если приложение закрыто.']],
-[['Voice on Android and in Chrome','Голос на Android и в Chrome'],['Tap the orb and talk. On a computer or iPhone, use your system’s dictation.','Нажми на шар и говори. На компьютере и iPhone выручит системная диктовка.']],
-[['Habits and focus','Привычки и фокус'],['Streaks for the small stuff, a timer for the big stuff.','Серии для мелочей, таймер для серьёзного.']]];
+[['Talks back','Говорит вслух'],['Answers, reminds and swears in four voices, from a polite butler to an evil robot.','Отвечает, напоминает и матерится четырьмя голосами: от вежливого дворецкого до злого робота.']],
+[['Hears you, too','И слышит тоже'],['On Android and in Chrome, tap the orb and talk. On a computer or iPhone, use your system’s dictation.','На Android и в Chrome нажми на шар и говори. На компьютере и iPhone выручит системная диктовка.']],
+[['Habits and focus','Привычки и фокус'],['Streaks for the small stuff, a timer for the big stuff.','Для мелочей счётчик дней подряд, для серьёзного таймер.']]];
 const REL='https://github.com/__REPO__/releases/latest/download/';
 const OS={
 win:['Windows','Windows 10, 11','-Windows.exe',['Open the file and Midas installs itself. Windows will say it doesn’t know this app, because it isn’t signed with a paid certificate: click “More info”, then “Run anyway”.','Открой файл, и Мидас установится сам. Windows скажет, что не знает эту программу: у неё нет платной подписи. Нажми «Подробнее», потом «Выполнить в любом случае».']],
@@ -123,23 +137,28 @@ linux:['Linux','AppImage, x64','-Linux.AppImage',['Make the file executable with
 android:['Android','8+','.apk',['Download the file and open it. If Android asks, let your browser install apps.','Скачай файл и открой. Если Android спросит, разреши браузеру устанавливать приложения.']],
 ios:['iPhone','iPad','',['It’s not in the App Store, so it goes in through Safari: open Midas there, tap Share, then “Add to Home Screen”. Reminders show up only while it’s open.','В App Store его нет, зато ставится через Safari: открой там Мидаса, нажми «Поделиться», потом «На экран „Домой“». Напоминания приходят, только пока он открыт.']]};
 const UA=navigator.userAgent,MY=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1)?'ios':/Android/.test(UA)?'android':/Windows/.test(UA)?'win':/Mac/.test(UA)?'mac':/Linux|X11/.test(UA)?'linux':'win';
-let ed='simple';const link=k=>k==='ios'?(ed==='sweat'?'sweat/':'app/'):REL+(ed==='sweat'?'Midas-Sweat':'Midas')+OS[k][2];
+const NAME={simple:'Midas',sweat:'Midas Sweat'};let ed='simple',who='butler';const link=k=>k==='ios'?(ed==='sweat'?'sweat/':'app/'):REL+(ed==='sweat'?'Midas-Sweat':'Midas')+OS[k][2];
 const SK={day:'radial-gradient(circle,#f2b632 44%,#fff 46%)',night:'radial-gradient(circle,#b4c0da 44%,#000 46%)',iron:'radial-gradient(circle,#f7c242 44%,#7d0f16 46%)',tron:'radial-gradient(circle,#2de2ff 44%,#02060b 46%)',soft:'radial-gradient(circle,#2f6b46 44%,#d3e8d2 46%)'};
 const BG={day:['#ffffff','#1b1508'],night:['#000000','#f3f3f1'],iron:['#38060a','#fff3e0'],tron:['#02060b','#dff8ff'],soft:['#eaf1e6','#1f2e26']};
 const $=s=>document.querySelector(s);let L=(navigator.language||'').startsWith('ru')?1:0,skin='day',att='savage';
 const demo=$('#demo'),tell=m=>demo.contentWindow.postMessage({midas:1,...m},location.origin);
-function line(i,task,late){const a=ROASTS[att][L][i];return a[(i+2)%a.length].replace('{task}',task).replace('{late}',late)}
+const sexed=s=>s.replace(/\[([^|\]]*)\|([^\]]*)\]/g,'$1');
+function line(i,task,late){const a=ROASTS[att][L?2:0][i],v={task,late,do:task[0].toLowerCase()+task.slice(1)};return sexed(a[[0,1,0][i]%a.length]).replace(/\{(\w+)\}/g,(m,k)=>v[k]||m)}
+// Reads the first scolding with a voice of the visitor's own device.
+let on='',shots=0;async function hear(k){const syn=window.speechSynthesis,no=()=>{on='';$('#vn').textContent=W.noV[L];draw()};$('#vn').textContent='';if(!syn)return no();syn.cancel();if(on===k){on='';return draw()}on=k;draw();
+ let list=syn.getVoices();for(let i=0;!list.length&&i<8;i++){await new Promise(r=>setTimeout(r,120));list=syn.getVoices()}const l=L?'ru':'en',v=pickVoice(list,l,k,false);if(!v)return no();
+ const u=new SpeechSynthesisUtterance(forSpeech(line(shots++%3,W['t'+((shots-1)%3+1)][L],W['d'+((shots-1)%3+1)][L]))),d=VOICES[k];u.voice=v;u.lang=v.lang;u.pitch=d.dev[0]*(d.male&&WOMAN.test(v.name)?.75:1);u.rate=d.dev[1];u.onend=u.onerror=()=>{if(on===k){on='';draw()}};syn.speak(u)}
 function draw(){document.documentElement.lang=L?'ru':'en';document.querySelectorAll('[data-t]').forEach(e=>e.textContent=W[e.dataset.t][L]);$('#lang').textContent=L?'EN':'RU';
  $('#list').innerHTML=LIST.map(([a,b])=>`<div><dt>${a[L]}</dt><dd>${b[L]}</dd></div>`).join('');
  const li=a=>a.map(x=>`<li>${x[L]}</li>`).join('');$('#simpleL').innerHTML=li(SIMPLE);$('#sweatL').innerHTML=li(SWEAT);
  const keep=ed;ed='simple';$('#dl').textContent=MY==='ios'?W.dlPhone[L]:W.dl[L].replace('{x}',OS[MY][0]);$('#dl').href=MY==='ios'?'#get':link(MY);ed=keep;
- $('#ed').innerHTML=[['simple','Midas'],['sweat','Midas Sweat']].map(([k,n])=>`<button data-e="${k}" aria-pressed="${k===ed}">${n}</button>`).join('');$('#about').textContent=W[ed+'A'][L];$('#key').hidden=ed!=='sweat';
- $('#os').innerHTML=[MY,...Object.keys(OS).filter(k=>k!==MY)].map(k=>`<li><h3>${OS[k][0]}<small>${k===MY?W.yours[L]:OS[k][1]}</small></h3><p>${OS[k][3][L]}</p><a class="btn" href="${link(k)}" aria-label="${OS[k][0]}: ${W[k==='ios'?'web':'file'][L]}">${W[k==='ios'?'web':'file'][L]}</a></li>`).join('');
+ $('#ed').innerHTML=Object.entries(NAME).map(([k,n])=>`<button data-e="${k}" aria-pressed="${k===ed}"><i></i><b>${n}</b><span>${W[k+'A'][L]}</span><em></em></button>`).join('');$('#step2').textContent=W.step2[L].replace('{x}',NAME[ed]);$('#get').dataset.ed=ed;$('#key').hidden=ed!=='sweat';
+ $('#os').innerHTML=[MY,...Object.keys(OS).filter(k=>k!==MY)].map(k=>`<li><h3>${OS[k][0]}<small>${k===MY?W.yours[L]:OS[k][1]}</small></h3><p>${OS[k][3][L]}</p><a class="btn" href="${link(k)}" aria-label="${OS[k][0]}: ${W[k==='ios'?'web':'file'][L].replace('{x}',NAME[ed])}">${W[k==='ios'?'web':'file'][L].replace('{x}',NAME[ed])}</a></li>`).join('');
  [$('#looks').style.backgroundColor,$('#looks').style.color]=BG[skin];
  $('#sw').innerHTML=Object.keys(SK).map(k=>`<button data-k="${k}" aria-pressed="${k===skin}"><i style="background:${SK[k]}"></i>${TEXT[k][L]}</button>`).join('');
  $('#att').innerHTML=['savage','sassy','polite'].map(k=>`<button data-a="${k}" aria-pressed="${k===att}">${TEXT[k][L]}</button>`).join('');
- $('#say').innerHTML=[[0,'t1','d1'],[1,'t2','d2'],[2,'t3','d3']].map(([i,a,b])=>`<div><span>Midas</span>${line(i,W[a][L],W[b][L])}</div>`).join('')}
-document.addEventListener('click',e=>{const p=e.target.closest('[data-pick]');if(p){ed=p.dataset.pick;draw();return}const b=e.target.closest('button');if(!b)return;if(b.dataset.e)ed=b.dataset.e;else if(b.dataset.k){skin=b.dataset.k;tell({skin})}else if(b.dataset.a){att=b.dataset.a;tell({att})}else if(b.id==='lang'){L=1-L;tell({lang:L?'ru':'en'})}else return;draw()});
+ $('#who').innerHTML=Object.keys(VOICES).map(k=>`<button data-w="${k}" class="${k===on?'on':''}">${TEXT[k][L]}</button>`).join('');$('#say').innerHTML=[[0,'t1','d1'],[1,'t2','d2'],[2,'t3','d3']].map(([i,a,b])=>`<div><span>Midas</span>${line(i,W[a][L],W[b][L])}</div>`).join('')}
+document.addEventListener('click',e=>{const p=e.target.closest('[data-pick]');if(p){ed=p.dataset.pick;draw();return}const b=e.target.closest('button');if(!b)return;if(b.dataset.w){hear(b.dataset.w);return}if(b.dataset.e)ed=b.dataset.e;else if(b.dataset.k){skin=b.dataset.k;tell({skin})}else if(b.dataset.a){att=b.dataset.a;tell({att})}else if(b.id==='lang'){L=1-L;tell({lang:L?'ru':'en'})}else return;draw()});
 draw();
 }
 </script>

@@ -1,0 +1,95 @@
+"""Uses Midas on an emulated phone the way a person would: opens it, adds a reminder in the chat, turns on speech for a
+closed app, leaves, and waits for the reminder. Usage: android-check.py <package>"""
+import re
+import subprocess
+import sys
+import time
+import xml.etree.ElementTree as ET
+
+PACKAGE = sys.argv[1]
+
+
+def adb(*args, check=True):
+    r = subprocess.run(["adb", *args], capture_output=True, text=True, errors="replace")
+    if check and r.returncode:
+        raise SystemExit(f"adb {' '.join(args)} failed: {r.stdout} {r.stderr}")
+    return r.stdout
+
+
+def nodes():
+    for _ in range(6):
+        adb("shell", "uiautomator", "dump", "/sdcard/ui.xml", check=False)
+        s = adb("shell", "cat", "/sdcard/ui.xml", check=False)
+        try:
+            return list(ET.fromstring(s[s.index("<?xml"):]).iter("node"))
+        except (ValueError, ET.ParseError):
+            time.sleep(2)
+    return []
+
+
+def words(n):
+    return " ".join(filter(None, (n.get("text"), n.get("content-desc"), n.get("hint"))))
+
+
+def find(test, tries=10, scroll=False):
+    for _ in range(tries):
+        for n in nodes():
+            if test(n):
+                x1, y1, x2, y2 = map(int, re.findall(r"\d+", n.get("bounds")))
+                if x2 > x1 and y2 > y1:
+                    return (x1 + x2) // 2, (y1 + y2) // 2
+        if scroll:
+            adb("shell", "input", "swipe", "500", "1500", "500", "800", "400")
+        time.sleep(1.5)
+    return None
+
+
+def tap(what, **more):
+    at = find(what if callable(what) else lambda n: what in words(n), **more)
+    if not at:
+        print("on screen:", [words(n) for n in nodes() if words(n)])
+        raise SystemExit(f"could not find {what}")
+    adb("shell", "input", "tap", str(at[0]), str(at[1]))
+    time.sleep(1.5)
+
+
+adb("logcat", "-c")
+adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/app.midas.MainActivity")
+assert find(lambda n: "Tasks" in words(n), tries=25), "the app did not draw its page"
+print("opened")
+
+tap(lambda n: words(n).strip() == "Settings")
+tap("Even when the app is closed", tries=25, scroll=True)
+on = [n.get("checked") for n in nodes() if "Even when the app is closed" in words(n) and n.get("checkable") == "true"]
+print("speaks when closed:", on)
+tap(lambda n: words(n).strip() == "Done")
+
+tap(lambda n: n.get("class", "").endswith("EditText"))
+adb("shell", "input", "text", "remind%sme%sin%s1%sminute%sto%sstretch")
+adb("shell", "input", "keyevent", "66")
+time.sleep(3)
+allow = find(lambda n: words(n) == "Allow", tries=4)
+if allow:
+    print("asked for notifications")
+    adb("shell", "input", "tap", str(allow[0]), str(allow[1]))
+    time.sleep(1)
+assert find(lambda n: "Stretch" in words(n)), "the chat did not answer"
+print("chat:", [words(n) for n in nodes() if "Stretch" in words(n)][:2])
+
+adb("shell", "input", "keyevent", "3")
+shown = ""
+for _ in range(40):
+    time.sleep(3)
+    s = adb("shell", "dumpsys", "notification", "--noredact")
+    if f"pkg={PACKAGE}" in s and "Stretch" in s:
+        shown = s
+        break
+assert shown, "no notification arrived"
+print("notification arrived while closed")
+time.sleep(12)
+log = adb("logcat", "-d")
+speech = [l for l in log.splitlines() if re.search(r"TextToSpeech|SynthesisPlayback|TTS", l)]
+print("speech log:", *speech[-14:], sep="\n  ")
+crash = [l for l in log.splitlines() if "FATAL EXCEPTION" in l or f"Process: {PACKAGE}" in l]
+assert not crash, "\n".join(crash)
+print("no crashes. All good.")

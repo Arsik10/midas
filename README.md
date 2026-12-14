@@ -15,12 +15,19 @@ Website and downloads: https://arsik10.github.io/midas/
 
 Both run on Windows, Mac, Linux and Android, and in any modern browser. On an iPhone, open the web version in Safari and choose Share, then "Add to Home Screen".
 
-The desktop apps aren't signed with paid certificates, so Windows and macOS ask before opening them the first time. Voice input works on Android and in browsers that support it, such as Chrome. Browsers and Android may send your speech to their own speech service.
+The desktop apps aren't signed with paid certificates, so Windows and macOS ask before opening them the first time.
+
+## Voice
+
+Midas can answer, remind and scold out loud in four voices: Butler, Overlord, Buddy and Bestie. They are our own characters, made from the voices your system already has plus sound effects (`src/voice.js`), and in the apps they work offline. In a browser, Midas Sweat may pick one of the browser's online voices, which get the text. With a Gemini key, Midas Sweat can use Gemini's voices instead; then what it says out loud is sent to Google.
+
+Voice input works on Android and in browsers that support it, such as Chrome. Browsers and Android may send your speech to their own speech service.
 
 ## Where things are
 
 - `src/` is the app. `text.js` has every word of it in both languages, scolding included. `brain.js` is the built-in chat, `direct.js` talks to Claude, `others.js` to ChatGPT and Gemini.
 - `site/` is the website. `docs/` is the built site that GitHub Pages serves.
+- `voice.js` picks the voices and adds the effects.
 - `android/` is the Android app, `desktop/` the Windows, Mac and Linux app.
 
 ## Building

@@ -76,11 +76,11 @@ final class Reminders {
         else m.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, alarm(c));
     }
 
-    /** Shows everything that is due and sets the alarm for the next one. */
-    static synchronized void fire(Context c) {
+    /** Shows everything that is due, sets the alarm for the next one, and returns the reminder to say out loud, if any. */
+    static synchronized JSONObject fire(Context c) {
         long now = System.currentTimeMillis();
         JSONArray plan = array(prefs(c).getString("plan", "[]")), left = new JSONArray();
-        JSONObject scolding = null;
+        JSONObject scolding = null, aloud = null;
         for (int i = 0; i < plan.length(); i++) {
             JSONObject o = plan.optJSONObject(i);
             if (o == null) continue;
@@ -88,11 +88,12 @@ final class Reminders {
             if (at > now + 1000) left.put(o);
             else if (now - at > TOO_OLD_MS) continue;
             else if (o.optBoolean("scold")) scolding = o; // After a missed stretch, one scolding is enough.
-            else show(c, o, now);
+            else if (show(c, o, now)) aloud = o;
         }
-        if (scolding != null) show(c, scolding, now);
+        if (scolding != null && show(c, scolding, now) && aloud == null) aloud = scolding;
         prefs(c).edit().putString("plan", left.toString()).apply();
         setNext(c);
+        return aloud != null && aloud.has("say") ? aloud : null;
     }
 
     /** True when the person already finished or postponed this item from a notification. */
@@ -106,9 +107,10 @@ final class Reminders {
         return false;
     }
 
-    private static void show(Context c, JSONObject o, long now) {
+    /** Returns true when the reminder was shown as it was written. */
+    private static boolean show(Context c, JSONObject o, long now) {
         // With the app open in front, the page shows its own pop-up.
-        if (MainActivity.visible) return;
+        if (MainActivity.visible) return false;
         JSONArray ids = o.optJSONArray("ids"), names = o.optJSONArray("names"), keep = new JSONArray();
         JSONArray actions = array(prefs(c).getString("actions", "[]"));
         StringBuilder rest = new StringBuilder();
@@ -118,7 +120,7 @@ final class Reminders {
             keep.put(ids.optString(i));
             rest.append(rest.length() > 0 ? ", " : "").append(names == null ? "" : names.optString(i));
         }
-        if (count > 0 && keep.length() == 0) return;
+        if (count > 0 && keep.length() == 0) return false;
         String body = keep.length() == count ? o.optString("body") : rest.toString();
         boolean scold = o.optBoolean("scold");
         String key = count > 0 && !scold ? ids.optString(0) : o.optString("key");
@@ -139,6 +141,7 @@ final class Reminders {
             b.addAction(button(c, SNOOZE, prefs(c).getString("snooze", "Later"), id, keep, o));
         }
         ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).notify(id, b.build());
+        return keep.length() == count;
     }
 
     private static Notification.Action button(Context c, String act, String label, int id, JSONArray ids, JSONObject o) {

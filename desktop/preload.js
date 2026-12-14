@@ -3,6 +3,7 @@ const { contextBridge, ipcRenderer } = require("electron");
 contextBridge.exposeInMainWorld("MidasDesktop", {
   canLogin: process.platform !== "linux",
   notify: ({ title, body }) => ipcRenderer.send("notify", { title, body }),
+  speak: (what) => ipcRenderer.invoke("speak", what),
   setLang: (lang) => ipcRenderer.send("lang", lang),
   getLogin: () => ipcRenderer.invoke("login:get"),
   setLogin: (on) => ipcRenderer.invoke("login:set", on),

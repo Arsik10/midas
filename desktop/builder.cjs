@@ -12,6 +12,7 @@ module.exports = {
   extraMetadata: { name: sweat ? "midas-sweat" : "midas", productName: name, version: JSON.parse(readFileSync("../site.json", "utf8")).version },
   directories: { output: "dist" },
   files: ["main.js", "preload.js", "app/**"],
+  extraResources: [{ from: "speak.ps1", to: "speak.ps1" }],
   icon: "app/icon.png",
   electronLanguages: ["en", "en-US", "ru"],
   win: { target: [{ target: "nsis", arch: ["x64"] }], artifactName: file + "-Windows.exe" },

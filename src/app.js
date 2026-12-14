@@ -16,7 +16,7 @@ const at=(date,time)=>{const d=pD(date),[h,m]=(time||'00:00').split(':').map(Num
 const hm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
 const uid=k=>k+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const okDate=s=>/^\d{4}-\d\d-\d\d$/.test(s||''),okTime=s=>/^([01]\d|2[0-3]):[0-5]\d$/.test(s||'');
-const I={today:'<path d="M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M8 3v4M16 3v4"/>',chat:'<path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"/>',tasks:'<path d="M9 6h11M9 12h11M9 18h11M4 6l.8.8L6.300 5M4 12l.8.8L6.300 11M4 18l.8.8L6.300 17"/>',focus:'<circle cx="12" cy="13" r="7.500"/><path d="M12 9v4l2.500 2M9.500 2.500h5"/>',plus:'<path d="M12 5v14M5 12h14"/>',settings:'<path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/>',go:'<path d="M12 19V5M6 11l6-6 6 6"/>',stop:'<rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>'};
+const I={today:'<path d="M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M8 3v4M16 3v4"/>',chat:'<path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"/>',tasks:'<path d="M9 6h11M9 12h11M9 18h11M4 6l.8.8L6.300 5M4 12l.8.8L6.300 11M4 18l.8.8L6.300 17"/>',focus:'<circle cx="12" cy="13" r="7.500"/><path d="M12 9v4l2.500 2M9.500 2.500h5"/>',plus:'<path d="M12 5v14M5 12h14"/>',sound:'<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/>',mute:'<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path d="M16 9.500l5 5M21 9.500l-5 5"/>',settings:'<path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/>',go:'<path d="M12 19V5M6 11l6-6 6 6"/>',stop:'<rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>'};
 const ic=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
 
 /* ---------- settings store ---------- */
@@ -29,13 +29,19 @@ const MODELS=[['claude-opus-5-5','Opus 5.5','complex','mOpus','claude'],['claude
  ['gpt-6.2-sol','GPT-6.2 Sol','','mSol','openai'],['gpt-6.3-astra','GPT-6.3 Astra','','mAstra','openai'],['gpt-6-luna','GPT-6 Luna','','mLuna','openai'],
  ['gemini-4-hydrogen','Gemini 4 Hydrogen','','mHydro','gemini'],['gemini-4-carbon','Gemini 4 Carbon','','mCarbon','gemini'],['gemini-3.5-flash-lite','Gemini 3.5 Flash-Lite','','mLite','gemini']].filter(m=>SWEAT||m[4]==='claude');
 const provOf=id=>/^claude/.test(id)?'claude':/^gem/.test(id)?'gemini':'openai';
-const cfg=Object.assign({lang:(navigator.language||'').startsWith('ru')?'ru':'en',name:'',speak:'voice',lead:10,vlang:'auto',wake:WAKE,voiceReady:false,py:'',skin:'auto',att:'savage',nag:true,nagEvery:2,speakScold:true,model:MODELS[0][0]},LS.get('cfg',{}));
+const cfg=Object.assign({lang:(navigator.language||'').startsWith('ru')?'ru':'en',name:'',speak:'voice',lead:10,vlang:'auto',wake:WAKE,voiceReady:false,py:'',skin:'auto',att:'savage',nag:true,nagEvery:2,speakScold:true,model:MODELS[0][0],voice:'butler',speakRem:true,speakBg:false,gvoice:null,sex:'m'},LS.get('cfg',{}));
 if(cfg.wake==='atlas, атлас, jarvis, джарвис')cfg.wake=WAKE;
 if(SWEAT)for(const id of cfg.extra||[])MODELS.push([id,id,'','',provOf(id)]);
 const cur=()=>MODELS.find(m=>m[0]===cfg.model)||MODELS[0];
 if(DEMO){if(Q.get('skin'))cfg.skin=Q.get('skin');if(Q.get('lang'))cfg.lang=Q.get('lang')==='ru'?'ru':'en'}
 const saveCfg=()=>LS.set('cfg',cfg);
-const t=(k,v)=>{let s=(TEXT[k]||[k,k])[cfg.lang==='ru'?1:0];if(v)for(const x in v)s=s.replace('{'+x+'}',()=>v[x]);return s};
+const fill=(s,v)=>v?s.replace(/\{(\w+)\}/g,(m,k)=>k in v?v[k]:m):s;
+// [он|она]: the form for a man or a woman, for Russian.
+const sexed=s=>s.replace(/\[([^|\]]*)\|([^\]]*)\]/g,(_,m,f)=>cfg.sex==='f'?f:m);
+const low=s=>s&&!/^.[A-ZА-ЯЁ]/.test(s)?s[0].toLowerCase()+s.slice(1):s;
+// «Позвонить в банк» is an action and fits inside a sentence; «Отчёт» is a thing.
+const isDo=s=>{const w=s.toLowerCase().split(/\s+/),x=/^(не|срочно|быстро|наконец)$/.test(w[0])?w[1]||'':w[0];return /(ть|ти|чь)(ся|сь)?$/.test(x)&&!/ость$|^(путь|часть|мать|дочь|ночь|печь|речь|помощь|смерть|память|сеть|сети|кровать|тетрадь|гость|гости|дети|новости|части|кости|пять|шесть|девять|десять|область|очередь|вещь|почти)$/.test(x)};
+const t=(k,v)=>fill(sexed((TEXT[k]||[k,k])[cfg.lang==='ru'?1:0]),v);
 const loc=()=>cfg.lang==='ru'?'ru-RU':'en-GB';
 
 /* ---------- themes ---------- */
@@ -94,6 +100,8 @@ const overdue=()=>{const n=Date.now();return open().filter(x=>dueAt(x)<n).sort((
 const UNIT={min:['minute','минуту','минуты','минут'],h:['hour','час','часа','часов'],d:['day','день','дня','дней']};
 const cnt=(n,u)=>{const f=UNIT[u];if(cfg.lang!=='ru')return n+' '+f[0]+(n===1?'':'s');const a=n%10,b=n%100;return n+' '+(a===1&&b!==11?f[1]:a>1&&a<5&&(b<12||b>14)?f[2]:f[3])};
 const lateStr=ms=>{const m=Math.max(1,Math.round(ms/MIN));if(m<90)return cnt(m,'min');const h=Math.round(m/60);return h<36?cnt(h,'h'):cnt(Math.round(h/24),'d')};
+// The same, the way people say it: "half an hour", «почти час».
+const lateWords=ms=>{const m=Math.round(ms/MIN),r=cfg.lang==='ru'?1:0;return m>=105?lateStr(ms):m>=75?['an hour and a half','полтора часа'][r]:m>=60?['an hour','больше часа'][r]:m>=50?['almost an hour','почти час'][r]:m>=28&&m<=33?['half an hour','полчаса'][r]:cnt(Math.max(5,Math.round(m/5)*5),'min')};
 const streak=h=>{let n=0,d=today();const l=h.log||{};if(!l[d])d=addDays(d,-1);while(l[d]){n++;d=addDays(d,-1)}return n};
 const streakStr=n=>{const s=n>1?t('streak',{n:cnt(n,'d')}):t('streak1');return s[0].toUpperCase()+s.slice(1)};
 const pstat=p=>{const ts=all('task').filter(x=>x.project===p.name),d=ts.filter(x=>x.done).length;return{n:ts.length,d,pc:ts.length?Math.round(d/ts.length*100):0}};
@@ -112,29 +120,32 @@ function note(text,o={}){const box=$('#notes'),el=document.createElement('div'),
  if(DESK&&DESK.notification)DESK.notification.show({body}).catch(()=>{});
  else if(DK){if(!document.hasFocus())DK.notify({title:o.scold?'Midas':o.title||'Midas',body})}
  else if(!NAT&&!DEMO&&document.hidden&&window.Notification&&Notification.permission==='granted')(navigator.serviceWorker?navigator.serviceWorker.getRegistration():Promise.resolve()).then(r=>r?r.showNotification('Midas',{body,icon:'icon-192.png',tag:ids[0]||'midas'}):new Notification('Midas',{body})).catch(()=>{});
- if(cfg.speak==='always'||(o.scold&&cfg.speakScold))speak(text)}
+ if(o.scold?cfg.speakScold:cfg.speakRem)sayLater(o.say||text)}
 
 /* ---------- reminders and scolding: one schedule, shared with Android ---------- */
 const awake=ms=>{const d=new Date(ms),h=d.getHours();if(h>=8&&h<23)return ms;if(h>=23)d.setDate(d.getDate()+1);d.setHours(8,0,0,0);return d.getTime()};
 // Midas gets ruder the later it is: under 3 hours, the same day, days. Each new scolding takes the next line, so it doesn't repeat itself.
-function roastLine(x,when,extra=0){const late=Math.max(0,when-dueAt(x)),n=late<3*HOUR?0:late<24*HOUR?1:2,p=LS.get('roasts3',null);let a=(ROASTS[cfg.att]||ROASTS.savage)[cfg.lang==='ru'?1:0][n];
- if(p&&p.lang===cfg.lang&&p.att===cfg.att&&p.lines&&p.lines[n])a=a.concat(p.lines[n]);const step=late<48*HOUR?Math.round(late/(Math.max(.5,+cfg.nagEvery||2)*HOUR)):1000+Math.round(late/(24*HOUR)),seed=[...String(x.id||'')].reduce((s,c)=>s+c.charCodeAt(0),0),tpl=a[(seed+step+extra)%a.length];
- return{tpl,text:tpl.replace('{task}',()=>label(x)).replace('{late}',()=>lateStr(late))}}
+function roastLine(x,when,extra=0){const late=Math.max(0,when-dueAt(x)),n=late<3*HOUR?0:late<24*HOUR?1:2,p=LS.get('roasts4',null),rus=cfg.lang==='ru',act=rus&&isDo(label(x));let a=(ROASTS[cfg.att]||ROASTS.savage)[act?2:rus?1:0][n];
+ if((act||!rus)&&p&&p.lang===cfg.lang&&p.att===cfg.att&&p.lines&&p.lines[n])a=a.concat(p.lines[n]);const step=late<48*HOUR?Math.round(late/(Math.max(.5,+cfg.nagEvery||2)*HOUR)):1000+Math.round(late/(24*HOUR)),seed=[...String(x.id||'')].reduce((s,c)=>s+c.charCodeAt(0),0),tpl=a[(seed+step+extra)%a.length];
+ return{tpl,text:fill(sexed(tpl),{task:label(x),do:low(label(x)),late:lateWords(late)}).replace(/(^|[.!?…] )([a-zа-яё])/g,(_,p,c)=>p+c.toUpperCase())}}
+// What a due reminder sounds like, said out loud.
+const remindLine=(x,when)=>{const s=label(x),r=REMIND[cfg.att]||REMIND.savage,a=r[cfg.lang!=='ru'?0:isDo(s)?2:1];return fill(sexed(a[Math.floor(when/MIN)%a.length]),{x:s,y:low(s),do:low(s)})};
+const eventLine=e=>{const x=cfg.lang==='ru'?low(e.title):e.title;return +cfg.lead?t('remEvent',{x,n:cnt(+cfg.lead,'min')}):t('remEvent0',{x})};
 const roast=(items,when)=>roastLine(items[0],when).text+(items.length>1?t('more',{n:items.length}):'');
 function schedule(from,to){const out=[],lead=(+cfg.lead||0)*MIN,add=(when,o)=>{if(when>=from&&when<to)out.push({at:when,...o})};
- for(const e of all('event'))if(okDate(e.date)&&e.start)add(at(e.date,e.start)-lead,{key:'e'+e.id+e.date+e.start,title:t('event'),body:`${e.start}  ${e.title}`,ids:[]});
- for(const x of open()){const d=dueAt(x);if(x.kind==='reminder'||x.time)add(d,{key:'r'+x.id+d,title:t('reminder'),body:label(x),ids:[x.id]});if(x.snooze)add(x.snooze,{key:'z'+x.id+x.snooze,title:t('reminder'),body:label(x),ids:[x.id]})}
+ for(const e of all('event'))if(okDate(e.date)&&e.start)add(at(e.date,e.start)-lead,{key:'e'+e.id+e.date+e.start,title:t('event'),body:`${e.start}  ${e.title}`,say:eventLine(e),ids:[]});
+ for(const x of open()){const d=dueAt(x);if(x.kind==='reminder'||x.time)add(d,{key:'r'+x.id+d,title:t('reminder'),body:label(x),say:remindLine(x,d),ids:[x.id]});if(x.snooze)add(x.snooze,{key:'z'+x.id+x.snooze,title:t('reminder'),body:label(x),say:remindLine(x,x.snooze),ids:[x.id]})}
  if(cfg.nag){const every=Math.max(.5,+cfg.nagEvery||2)*HOUR,b=new Map();
   for(const x of open()){const d=Math.max(dueAt(x),x.snooze||0);let k=d+30*MIN,n=0;while(k<to&&n++<600){const w=Math.ceil(awake(k)/(5*MIN))*5*MIN;if(w>=from&&w<to){if(!b.has(w))b.set(w,new Map());b.get(w).set(x.id,x)}k+=k-d>48*HOUR?24*HOUR:every}}
   for(const[w,m]of b){const xs=[...m.values()].sort((p,q)=>dueAt(p)-dueAt(q));add(w,{key:'n'+w,title:t('scold'),body:roast(xs,w),ids:xs.map(x=>x.id),scold:true})}}
  return out.sort((a,b)=>a.at-b.at)}
 let started=Date.now();
 function check(){if(DEMO)return;const now=Date.now(),seen=LS.get('seen',{});
- for(const o of schedule(now-15*MIN,now+1)){if(seen[o.key])continue;seen[o.key]=now;if(o.scold)seen.last=now;if(NAT&&o.at<started)continue;note(o.body,{title:o.title,ids:o.ids,scold:o.scold})}
+ for(const o of schedule(now-15*MIN,now+1)){if(seen[o.key])continue;seen[o.key]=now;if(o.scold)seen.last=now;if(NAT&&o.at<started)continue;note(o.body,{title:o.title,ids:o.ids,scold:o.scold,say:o.say})}
  for(const k in seen)if(now-seen[k]>4*864e5)delete seen[k];LS.set('seen',seen)}
 function catchUp(){if(NAT||DEMO||!cfg.nag)return;const now=Date.now(),seen=LS.get('seen',{}),od=overdue().filter(x=>now-dueAt(x)>30*MIN&&!(x.snooze>now));
  if(od.length&&awake(now)===now&&now-(seen.last||0)>Math.max(.5,+cfg.nagEvery||2)*HOUR){seen.last=now;LS.set('seen',seen);note(roast(od,now),{title:t('scold'),ids:od.map(x=>x.id),scold:true})}}
-function planNative(){if(!NAT)return;const now=Date.now();try{NAT.schedule(JSON.stringify(schedule(now+1000,now+7*864e5).slice(0,120).map(o=>({at:o.at,key:o.key,title:o.scold?'Midas':o.title,body:o.body,ids:o.ids,names:o.ids.map(i=>label(S.items.get(i)||{})),scold:!!o.scold}))),t('doneB'),t('snooze'))}catch{}}
+function planNative(){if(!NAT)return;const now=Date.now(),aloud=o=>{const s=cfg.speakBg&&(o.scold?cfg.speakScold:cfg.speakRem)?forSpeech(o.say||o.body):'';return s?{say:s,voice:natVoice(s)}:{}};const plan=schedule(now+1000,now+7*864e5).slice(0,120);if(plan.length&&notifState()==='default')NAT.requestNotifications();try{NAT.schedule(JSON.stringify(plan.map(o=>({at:o.at,key:o.key,title:o.scold?'Midas':o.title,body:o.body,ids:o.ids,names:o.ids.map(i=>label(S.items.get(i)||{})),scold:!!o.scold,...aloud(o)}))),t('doneB'),t('snooze'))}catch{}}
 function takeNative(){if(!NAT)return;let a=[];try{a=JSON.parse(NAT.takeActions()||'[]')}catch{}for(const x of a)for(const id of x.ids||[]){const it=S.items.get(id);if(!it)continue;if(x.act==='done')setDone(id,true);else put({...it,snooze:x.until})}}
 
 /* ---------- views ---------- */
@@ -215,7 +226,7 @@ $('#sheet').addEventListener('submit',e=>{e.preventDefault();const f=F0,title=f.
  if(k==='habit'){o.name=title;o.log=base.log||{}}
  if(k==='project'){o.name=title;o.deadline=f.date||'';if(base.name&&base.name!==title)all('task').filter(x=>x.project===base.name).forEach(x=>put({...x,project:title}))}
  if(k==='note')o.text=title;
- $('#sheet').close();put(o);if(NAT&&(k==='event'||k==='reminder'||o.time)&&notifState()==='default')NAT.requestNotifications();if(k==='event'||k==='reminder'||k==='task'){const d=o.date||o.due||(o.at||'').slice(0,10);if(d&&view==='today'){day=d;renderToday()}}});
+ $('#sheet').close();put(o);if(k==='event'||k==='reminder'||k==='task'){const d=o.date||o.due||(o.at||'').slice(0,10);if(d&&view==='today'){day=d;renderToday()}}});
 const needProject=n=>{if(n&&!all('project').some(p=>p.name===n))put({id:uid('pj'),kind:'project',name:n,deadline:''})};
 
 /* ---------- clicks ---------- */
@@ -263,11 +274,11 @@ async function claude({stable,live='',messages,tools,onText,signal,effort='low',
  if(AI.sample){const o={model,modelTier:m[2],effort,cache:false};if(onText)o.onText=onText;if(signal)o.signal=signal;if(tools)o.tools=tools;
   const r=await AI.sample([{role:'user',content:stable+'\n\n'+live},...messages],o);return{text:r.text,other:r.modelApplied!==model}}
  return DIRECT.ask({provider:m[4],key:AI.keys[m[4]],model,stable,live,messages,tools,onText,signal,effort})}
-const PERSONA={savage:'Personality: the user\'s blunt best friend texting them. The user asked for swearing. Swear the way real people do, in passing and only where it lands (fuck, shit, ass, "lazy fuck"; in Russian ordinary living мат: «блядь», «пиздец», «жопа», «хер», «нахрен»), never one curse per line as decoration. Short, uneven, spoken sentences. Be specific about what they dodged and tease them about it, then help. No stock phrases, no theatrical insults, no metaphors about machines, no motivational-poster lines. No slurs, no threats, nothing about looks, health or identity.',
+const PERSONA={savage:'Personality: the user\'s blunt best friend texting them. The user asked for swearing. Swear the way real people do, in passing and only where it lands (fuck, shit, ass, "lazy fuck"; in Russian ordinary living мат, the way people really talk: «блядь», «сука», «долбоёб», «пиздец», «нихуя», «похуй», «заебал»), never one curse per line as decoration. Short, uneven, spoken sentences. Be specific about what they dodged and tease them about it, then help. No stock phrases, no theatrical insults, no metaphors about machines, no motivational-poster lines. No slurs, no threats, nothing about looks, health or identity.',
  sassy:'Personality: witty and sarcastic. Tease the user about overdue items. No swearing.',polite:'Personality: a courteous, unflappable butler. Point out overdue items kindly but firmly.'};
 const rules=()=>`You are Midas, the personal assistant of ${cfg.name||'the user'}. You manage their time, schedule, projects, tasks, habits and reminders, and talk about anything else they like.
 ${PERSONA[cfg.att]||PERSONA.savage}
-- In Russian, write the way Russians actually text, never as if translated from English, say «ты» (the butler says «вы») and avoid forms that give the user a gender.
+- In Russian, write the way Russians actually text, never as if translated from English, say «ты» (the butler says «вы») and use ${cfg.sex==='f'?'feminine forms for the user (сделала)':'masculine forms for the user (сделал)'}. You yourself are masculine.
 - Answer in the language of the user's latest message (Russian or English), in 1 to 4 sentences unless they ask for more. Plain text: no headings, tables or emoji. Short "- " lists are fine when the message did not come by voice.
 - Change things only through the tools, and say something was added, moved, finished or deleted only after the tool succeeded. Use the ids from the data.
 - Dates are YYYY-MM-DD and times HH:MM, 24-hour, local. Work out "tomorrow", "в пятницу" or "in 20 minutes" from Now.
@@ -304,6 +315,7 @@ const TOOLS=[
  tool('delete_item','Delete any item by id. Only when the user asks for it.',{id:str},['id'],i=>{need(i.id);del(i.id,true);return{ok:true}}),
  tool('remember','Save a lasting fact or preference about the user.',{text:str},['text'],i=>({ok:true,id:put({id:uid('nt'),kind:'note',text:String(i.text)}).id})),
  tool('start_focus','Start the focus timer.',{minutes:{type:'integer'},label:str},['minutes'],i=>{startFocus(+i.minutes||25,String(i.label||''));return{ok:true}}),
+ tool('set_voice','Change the voice that reads answers aloud, or turn it on or off. butler: calm and polite, like Jarvis. overlord: a deep menacing machine, like Ultron. buddy: an ordinary guy. bestie: a woman.',{voice:{type:'string',enum:Object.keys(VOICES)},on:{type:'boolean'}},[],i=>{if(VOICES[i.voice])cfg.voice=i.voice;if(i.on!=null||i.voice)cfg.speak=i.on===false?'never':'always';saveCfg();drawVoice();planNative();return{ok:true}}),
  tool('set_theme','Change the look of the app.',{theme:{type:'string',enum:SKINS}},['theme'],i=>{if(!SKINS.includes(i.theme))throw new Error('unknown theme');cfg.skin=i.theme;saveCfg();applySkin();return{ok:true}})
 ];
 let chat=LS.get('chat',[]).filter(m=>m&&m.text),busy=null;
@@ -318,10 +330,10 @@ function composers(){$$('[data-composer]').forEach(f=>{const old=f.querySelector
  f.onsubmit=e=>{e.preventDefault();if(busy){busy.abort();return}const v=ta.value;if(v.trim()){ta.value='';grow();ask(v)}};
  f.querySelector('[data-mic]').onclick=()=>mic();const ml=f.querySelector('[data-ml]');if(ml)ml.onclick=()=>{cfg.vlang=micLang()==='ru'?'en':'ru';saveCfg();composers()}})}
 async function ask(text,o={}){text=String(text||'').trim();if(!text)return;
- if(/^(stop|стоп|хватит|тихо|quiet)[.!]?$/i.test(text)){hush();return}
+ if(/^(stop|стоп|хватит|тихо|quiet)[.!]?$/i.test(text)||(speaking&&/^(заткнись|замолчи|shut up)[.!]?$/i.test(text))){hush();return}
  if(busy){toast(t('stop')+'?');return}
  show('chat');chat.push({role:'user',text:o.label||text,full:o.label?text:undefined});
- if(!aiReady()){const i=o.intent||read(text);let r;try{r=think(i)}catch(e){r={text:t('err',{x:e.message||e})}}const lost=SWEAT&&i.do==='lost'&&!DEMO;chat.push({role:'assistant',text:r.text+(lost?' '+t('smarter'):''),chips:r.chips,fix:lost,skip:true});chat[chat.length-2].skip=true;saveChat();renderChat();if(o.speak||cfg.speak==='always'||(cfg.speak==='voice'&&o.voice))speak(r.text);return}
+ if(!aiReady()){const i=o.intent||read(text);let r;try{r=think(i)}catch(e){r={text:t('err',{x:e.message||e})}}const lost=SWEAT&&i.do==='lost'&&!DEMO;chat.push({role:'assistant',text:r.text+(lost?' '+t('smarter'):''),chips:r.chips,fix:lost,skip:true});chat[chat.length-2].skip=true;saveChat();renderChat();if(aloud(o))speak(r.text);return}
  const h=[];for(const m of chat.slice(-20)){if(m.skip)continue;const r=m.role==='user'?'user':'assistant',c=m.full||m.text;if(h.length&&h[h.length-1].role===r)h[h.length-1].content+='\n'+c;else h.push({role:r,content:c})}while(h.length&&h[0].role!=='user')h.shift();
  const m={role:'assistant',text:'',wait:true};chat.push(m);busy=new AbortController();composers();renderChat();orb('think');
  const paint=()=>{const el=$('#msgs').lastElementChild;if(el){el.outerHTML=bubble(m);bottom()}};
@@ -329,22 +341,42 @@ async function ask(text,o={}){text=String(text||'').trim();if(!text)return;
  catch(e){const c=e&&e.code;m.text=(e&&e.text)||'';if(c!=='cancelled'){const why=c==='rate_limited'?t('rate',{x:aiName()}):c==='bad_key'?t('badKey',{x:aiName()}):c==='offline'?t('offline',{x:aiName()}):c==='refused'?t('refused',{x:aiName()}):c==='not_granted'?t('denied'):t('err',{x:(e&&(e.message||e.code))||e});if(m.text)m.note=why;else{m.text=why;m.skip=true}m.fix=c==='bad_key'}
   if(!m.text)chat.splice(chat.indexOf(m),1)}
  delete m.wait;busy=null;composers();saveChat();renderChat();orb('idle');
- if(m.text&&!m.skip){if(o.speak||cfg.speak==='always'||(cfg.speak==='voice'&&o.voice))speak(m.text);freshRoasts()}}
-async function freshRoasts(){const same=p=>p&&p.lang===cfg.lang&&p.att===cfg.att,p=LS.get('roasts3',null),L=cfg.lang==='ru'?1:0;if(same(p)&&Date.now()-p.on<3*864e5)return;
- LS.set('roasts3',{lang:cfg.lang,att:cfg.att,on:Date.now(),lines:same(p)?p.lines:null});
- try{const r=await claude({model:PROV[cur()[4]].small,stable:`You write the notifications of Midas, a day planner that nags its user about skipped tasks. ${PERSONA[cfg.att]}`,messages:[{role:'user',content:`Write notifications for me in ${L?'Russian, as a Russian would text a friend, with no forms that give me a gender':'English'}, each under 25 words, about one task I skipped. Put {task} once in each (the task's name; keep it inside ${L?'«»':'“”'}) and {late} once (it becomes, say, ${L?'«3 часа» or «2 дня», in the accusative, so it fits after «уже»':'"3 hours" or "2 days"'}). These show the voice, so match it and don't copy them:\n${ROASTS[cfg.att][L].flat().slice(0,9).join('\n')}\nReply with only a JSON array of three arrays of 4 strings: for a task that is a bit late, hours late, and days late.`}]});
-  const s=r.text,a=JSON.parse(s.slice(s.indexOf('['),s.lastIndexOf(']')+1)).map(g=>g.filter(x=>typeof x==='string'&&x.length<260&&x.includes('{task}')));if(a.length===3){LS.set('roasts3',{lang:cfg.lang,att:cfg.att,on:Date.now(),lines:a});planNative()}}catch{}}
+ if(m.text&&!m.skip){if(aloud(o))speak(m.text);freshRoasts()}}
+const aloud=o=>cfg.speak==='always'||(cfg.speak==='voice'&&!!(o.voice||o.speak));
+async function freshRoasts(){const same=p=>p&&p.lang===cfg.lang&&p.att===cfg.att,p=LS.get('roasts4',null),L=cfg.lang==='ru'?1:0;if(same(p)&&Date.now()-p.on<3*864e5)return;
+ LS.set('roasts4',{lang:cfg.lang,att:cfg.att,on:Date.now(),lines:same(p)?p.lines:null});const slot=L?'{do}':'{task}';
+ try{const r=await claude({model:PROV[cur()[4]].small,stable:`You write the notifications of Midas, a day planner that nags its user about skipped tasks. ${PERSONA[cfg.att]}`,messages:[{role:'user',content:`Write notifications for me in ${L?`Russian, as a Russian would text a friend, talking to ${cfg.sex==='f'?'a woman (ты сделала)':'a man (ты сделал)'}`:'English'}, each under 25 words, about one task I skipped. ${L?'Put {do} once in each: it becomes an action in the infinitive, such as «позвонить в банк», so build the sentence around that and put no quotes around it.':"Put {task} once in each (the task's name; keep it inside “”)."} Put {late} once (it becomes, say, ${L?'«3 часа» or «2 дня», in the accusative, so it fits after «уже»':'"3 hours" or "2 days"'}). These show the voice, so match it and don't copy them:\n${ROASTS[cfg.att][L?2:0].flat().slice(0,12).map(sexed).join('\n')}\nReply with only a JSON array of three arrays of 4 strings: for a task that is a bit late, hours late, and days late.`}]});
+  const s=r.text,a=JSON.parse(s.slice(s.indexOf('['),s.lastIndexOf(']')+1)).map(g=>g.filter(x=>typeof x==='string'&&x.length<260&&x.includes(slot)));if(a.length===3){LS.set('roasts4',{lang:cfg.lang,att:cfg.att,on:Date.now(),lines:a});planNative()}}catch{}}
 $('#clearChat').onclick=()=>{if(busy||!chat.length)return;const old=chat;chat=[];saveChat();renderChat();note(t('cleared'),{quiet:true,ttl:6000,act:[t('undo'),()=>{chat=old;saveChat();renderChat()}]})};
 $('#modelSel').onchange=e=>{cfg.model=e.target.value;saveCfg();if(!aiReady())openSettings()};
 
 /* ---------- voice out ---------- */
-let TTS=null,speaking=false;
-const spoke=v=>{speaking=v;orb(v?'speak':'idle')};
-function speak(s){s=String(s).replace(/[*_#`>]/g,'').slice(0,1900);const l=/[а-яё]/i.test(s)?'ru':'en';
- if(DEMO)return;if(NAT){try{NAT.speak(s,l==='ru'?'ru-RU':'en-US')}catch{}}
- else if(TTS)TTS.speak(s,{language:l}).catch(()=>{});
- else if(window.speechSynthesis&&!window.claude){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang=l==='ru'?'ru-RU':'en-US';u.onstart=()=>spoke(true);u.onend=u.onerror=()=>spoke(false);speechSynthesis.speak(u)}}
-function hush(){try{NAT?NAT.stopSpeak():TTS?TTS.stop():speechSynthesis.cancel()}catch{}spoke(false)}
+let TTS=null,speaking=false,playing=null,talk=0,ended=null,gemRest=0,sayQ=Promise.resolve();const warned={};
+const spoke=v=>{speaking=v;orb(v?'speak':busy?'think':'idle');if(!v&&ended){const f=ended;ended=null;f()}};
+const nap=ms=>new Promise(r=>setTimeout(r,ms));
+const gemVoice=()=>SWEAT&&!!AI.keys.gemini&&(cfg.gvoice==null?cur()[4]==='gemini':cfg.gvoice);
+const natVoice=s=>{const l=speechLang(s),v=VOICES[cfg.voice]||VOICES.butler;return{lang:l==='ru'?'ru-RU':cfg.voice==='butler'?'en-GB':'en-US',male:v.male,pitch:v.dev[0],rate:v.dev[1]}};
+// Reminders wait their turn, so two at once don't talk over each other.
+function sayLater(s){sayQ=sayQ.then(()=>nap(650)).then(()=>live||busy?0:Promise.race([speak(s),nap(8000+s.length*130)])).catch(()=>{})}
+async function playSound(bytes,name,shift,me){const ctx=actx||(actx=new(window.AudioContext||window.webkitAudioContext)());await Promise.race([ctx.resume(),nap(700)]);if(ctx.state!=='running')throw new Error('no sound yet');
+ const buf=await ctx.decodeAudioData(bytes.buffer?bytes.slice().buffer:bytes);if(me!==talk)return;const v=voiceSound(ctx,buf,name,shift);playing=v.src;v.src.start();spoke(true);nap(v.length*1000).then(()=>{if(me===talk){playing=null;spoke(false)}})}
+/* Says something in the chosen voice: Claude's own on claude.ai, Gemini's if wanted, else the phone's, the computer's or the browser's.
+   The promise ends when the talking does. */
+async function speak(text){const s=forSpeech(text);if(!s)return;hush();const me=talk,l=speechLang(s),name=VOICES[cfg.voice]?cfg.voice:'butler',v=VOICES[name],over=new Promise(r=>{ended=r});
+ if(TTS){TTS.speak(s,{language:l,voice:v.cl[0],rate:v.cl[1]}).catch(()=>spoke(false));return over}
+ if(window.claude)return;
+ if(gemVoice()&&Date.now()>gemRest)try{const a=await DIRECT.say({key:AI.keys.gemini,text:s,voice:v.gem[0],style:v.gem[1]});if(me!==talk)return;await playSound(a,name,v.gshift||1,me);return over}
+  catch(e){if(me!==talk)return;gemRest=Date.now()+5*MIN;toast(t('gvoiceErr',{x:e.message||e.code||e}))}
+ if(NAT){const n=natVoice(s);try{NAT.speak(s,n.lang,n.male,n.pitch,n.rate)}catch{spoke(false)}return over}
+ if(DK&&DK.speak)try{const r=await DK.speak({text:s,lang:natVoice(s).lang,male:v.male,pitch:v.pc[0],rate:v.pc[1]});if(me!==talk)return;if(r){await playSound(r.wav,name,(v.shift||1)*(v.male&&!r.male?.82:1),me);return over}}catch{if(me!==talk)return}
+ const syn=window.speechSynthesis;if(!syn){spoke(false);return}let list=syn.getVoices();for(let i=0;!list.length&&i<8;i++){await nap(120);list=syn.getVoices()}if(me!==talk)return;
+ const pick=pickVoice(list,l,name,!SWEAT);if(list.length&&!pick){if(!warned[l]){warned[l]=1;toast(t('noVoice',{x:t(l==='ru'?'langRu':'langEn')}))}spoke(false);return}
+ // In short pieces: some browsers cut off long ones. A woman's voice is lowered when a man's was wanted.
+ const parts=[];for(const p of s.match(/[^.!?…]+[.!?…]*\s*/g)||[s])if(parts.length&&(parts[parts.length-1]+p).length<200)parts[parts.length-1]+=p;else parts.push(p);
+ parts.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p);u.lang=pick?pick.lang:natVoice(s).lang;if(pick)u.voice=pick;u.pitch=v.dev[0]*(v.male&&pick&&WOMAN.test(pick.name)?.75:1);u.rate=v.dev[1];if(!i)u.onstart=()=>{if(me===talk)spoke(true)};u.onend=()=>{if(me===talk&&i===parts.length-1)spoke(false)};u.onerror=()=>{if(me===talk)spoke(false)};syn.speak(u)});return over}
+function hush(){talk++;try{if(playing)playing.stop()}catch{}playing=null;try{NAT?NAT.stopSpeak():TTS?TTS.stop().catch(()=>{}):window.speechSynthesis&&speechSynthesis.cancel()}catch{}spoke(false)}
+function drawVoice(){const b=$('#voiceBtn'),on=cfg.speak==='always';if(!b)return;b.innerHTML=ic(on?'sound':'mute');b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',t(on?'voiceOff':'voiceOn'));b.title=t(on?'voiceOff':'voiceOn')}
+$('#voiceBtn').onclick=()=>{const on=cfg.speak!=='always';cfg.speak=on?'always':'never';saveCfg();drawVoice();if(on)speak(line('voice'));else{hush();toast(line('quiet'))}};
 
 /* ---------- voice in ---------- */
 let DICT=null,live=null;
@@ -425,8 +457,9 @@ function drawSettings(force){const d=$('#settings');if(!force&&!d.open)return;co
  ${!HASAI?'':`<section class="set"><h3>${esc(t('brain'))}</h3><p class="small mute">${esc(t(SWEAT?'keyHelp':'useAcc'))}</p>${SWEAT?Object.entries(PROV).map(([p,v])=>`<div class="prov"><h4>${v.name}</h4>${AI.keys[p]?`<div class="sw"><span>${esc(t('connected',{x:v.name}))}</span><button class="btn" data-unkey="${p}">${esc(t('disconnect'))}</button></div>${MODELS.filter(m=>m[4]===p).map(m=>opt('model',m[0],m[1],m[3]?t(m[3]):'')).join('')}`:`<form data-key="${p}" style="display:grid;gap:10px"><label class="fld"><span>${esc(t('key',{x:v.name}))}</span><input id="key-${p}" type="password" autocomplete="off" spellcheck="false" placeholder="${v.hint}" required></label><div class="row"><button class="btn pri">${esc(t('connect'))}</button><a href="${v.url}" target="_blank" rel="noopener" class="small">${esc(t('getKey'))}</a></div></form>`}</div>`).join('')+`<form id="otherF" class="prov"><label class="fld"><span>${esc(t('otherId'))}</span><input id="otherM" autocomplete="off" spellcheck="false" maxlength="80" pattern="[A-Za-z0-9][A-Za-z0-9._:\\-]+" required></label><button class="btn">${esc(t('useIt'))}</button></form>`:MODELS.map(m=>opt('model',m[0],m[1],t(m[3]))).join('')}</section>`}
  <section class="set"><h3>${esc(t('persona'))}</h3>${['savage','sassy','polite'].map(a=>opt('att',a,t(a),t(a+'D'))).join('')}${sw('nag')}${cfg.nag?sel('nagEvery',t('nagEvery'),[.5,1,2,3,4,6].map(n=>[n,t('h',{n})]))+sw('speakScold'):''}<p class="small mute">${esc(t('nagHelp'))}</p><button class="btn" id="tryS">${esc(t('testScold'))}</button></section>
  <section class="set"><h3>${esc(t('remind'))}</h3><p class="small mute">${esc(ns==='denied'?t('notifOff'):t(DK?'notifDesk':NAT?'notifNative':ns==='art'?'notifArt':'notifWeb'))}</p>${ns==='granted'?`<p class="small">${esc(t('notifOn'))}</p>`:ns==='default'||(NAT&&ns==='denied')?`<button class="btn pri" id="askN">${esc(t('allowN'))}</button>`:''}${sel('lead',t('lead'),[0,5,10,15,30,60].map(n=>[n,n+' '+t('min')]))}</section>
- <section class="set"><h3>${esc(t('you'))}</h3><label class="fld"><span>${esc(t('name'))}</span><input id="c-name" data-txt="name" value="${esc(cfg.name)}" maxlength="40" autocomplete="given-name"></label><div class="fld"><span>${esc(t('language'))}</span><div class="seg">${[['en','English'],['ru','Русский']].map(([v,n])=>`<button data-opt="lang" data-val="${v}" aria-pressed="${cfg.lang===v}">${n}</button>`).join('')}</div></div></section>
- <section class="set"><h3>${esc(t('voice'))}</h3><p class="small mute">${esc(t(app?'voiceDesk':DK?'voiceOS':micKind()?'voiceHelpMic':'voiceNone'))}</p>${app||micKind()==='one'?`<div class="fld"><span>${esc(t('micLang'))}</span><div class="seg">${[...(app?[['auto',t('both')]]:[]),['en','English'],['ru','Русский']].map(([v,n])=>`<button data-opt="vlang" data-val="${v}" aria-pressed="${app?cfg.vlang===v:micLang()===v}">${esc(n)}</button>`).join('')}</div></div>`:''}${app?`<label class="fld"><span>${esc(t('wake'))}</span><input id="c-wake" data-txt="wake" value="${esc(cfg.wake)}"></label><div class="row"><button class="btn${cfg.voiceReady?'':' pri'}" id="vSet">${esc(t('setupVoice'))}</button>${cfg.voiceReady?`<button class="btn pri" id="vTog">${esc(t(V.proc?'stopVoice':'startVoice'))}</button>`:''}</div><pre class="vlog${vtext?'':' hide'}" id="vlog">${esc(vtext)}</pre>`:''}${sel('speak',t('speakR'),[['voice',t('spV')],['always',t('spA')],['never',t('spN')]])}</section>
+ <section class="set"><h3>${esc(t('you'))}</h3><label class="fld"><span>${esc(t('name'))}</span><input id="c-name" data-txt="name" value="${esc(cfg.name)}" maxlength="40" autocomplete="given-name"></label><div class="fld"><span>${esc(t('language'))}</span><div class="seg">${[['en','English'],['ru','Русский']].map(([v,n])=>`<button data-opt="lang" data-val="${v}" aria-pressed="${cfg.lang===v}">${n}</button>`).join('')}</div></div>${cfg.lang==='ru'?`<div class="fld"><span>${esc(t('callMe'))}</span><div class="seg">${[['m',t('sexM')],['f',t('sexF')]].map(([v,n])=>`<button data-opt="sex" data-val="${v}" aria-pressed="${cfg.sex===v}">${esc(n)}</button>`).join('')}</div></div>`:''}</section>
+ <section class="set"><h3>${esc(t('voice'))}</h3>${Object.keys(VOICES).map(k=>opt('voice',k,t(k),t(k+'D'))).join('')}<button class="btn" id="hearV">${esc(t('hear'))}</button>${sel('speak',t('speakR'),[['always',t('spA')],['voice',t('spV')],['never',t('spN')]])}${sw('speakRem')}${NAT&&(cfg.speakRem||cfg.speakScold)?sw('speakBg')+`<p class="small mute">${esc(t('bgHelp'))}</p>`:''}${SWEAT&&AI.keys.gemini?`<label class="sw"><span>${esc(t('gvoice'))}</span><input type="checkbox" id="gvoice" ${gemVoice()?'checked':''}></label><p class="small mute">${esc(t('gvoiceHelp'))}</p>`:window.claude?'':`<p class="small mute">${esc(t(SWEAT&&!NAT&&!DK?'voiceWeb':'voiceDev')+(SWEAT?' '+t('gvoiceAd'):''))}</p>`}</section>
+ <section class="set"><h3>${esc(t('mic'))}</h3><p class="small mute">${esc(t(app?'voiceDesk':DK?'voiceOS':micKind()?'voiceHelpMic':'voiceNone'))}</p>${app||micKind()==='one'?`<div class="fld"><span>${esc(t('micLang'))}</span><div class="seg">${[...(app?[['auto',t('both')]]:[]),['en','English'],['ru','Русский']].map(([v,n])=>`<button data-opt="vlang" data-val="${v}" aria-pressed="${app?cfg.vlang===v:micLang()===v}">${esc(n)}</button>`).join('')}</div></div>`:''}${app?`<label class="fld"><span>${esc(t('wake'))}</span><input id="c-wake" data-txt="wake" value="${esc(cfg.wake)}"></label><div class="row"><button class="btn${cfg.voiceReady?'':' pri'}" id="vSet">${esc(t('setupVoice'))}</button>${cfg.voiceReady?`<button class="btn pri" id="vTog">${esc(t(V.proc?'stopVoice':'startVoice'))}</button>`:''}</div><pre class="vlog${vtext?'':' hide'}" id="vlog">${esc(vtext)}</pre>`:''}</section>
  ${window.claude?`<section class="set"><h3>${esc(t('desk'))}</h3><p class="small mute">${esc(t(app?deskOn?'deskOn':'deskBanner':inst==='unavailable'?'deskNA':'deskHelp'))}</p><div class="row">${app?(deskOn?'':`<button class="btn pri" id="dOn">${esc(t('enable'))}</button>`)+`<button class="btn" id="dAuto">${esc(t(autoOn?'autoOn':'autoOff'))}</button>`:inst==='available'||(inst==='installed'&&DESK.install.open)?`<button class="btn pri" id="dInst">${esc(t(inst==='installed'?'openApp':'install'))}</button>`:''}</div></section>`:''}
  ${DK?`<section class="set"><h3>${esc(t('desk'))}</h3><p class="small mute">${esc(t('deskApp'))}</p>${DK.canLogin?`<label class="sw"><span>${esc(t('login'))}</span><input type="checkbox" id="dkLogin" ${DKlogin?'checked':''}></label>`:''}</section>`:''}
  <section class="set"><h3>${esc(t('memory'))}</h3>${all('note').map(n=>`<div class="sw"><span style="overflow-wrap:anywhere">${esc(n.text)}</span><button class="btn bad" data-forget="${esc(n.id)}">${esc(t('del'))}</button></div>`).join('')||`<p class="small mute">${esc(t('memNone'))}</p>`}</section>
@@ -437,6 +470,7 @@ function drawSettings(force){const d=$('#settings');if(!force&&!d.open)return;co
  on('askN',()=>{if(NAT)NAT.requestNotifications();else Notification.requestPermission().then(()=>drawSettings())});
  on('vSet',setupVoice);on('vTog',()=>V.proc?stopVoice():startVoice());on('dOn',enableDesk);on('dAuto',autostart);
  on('dInst',()=>DESK.install[inst==='installed'?'open':'request']().then(async()=>{try{inst=await DESK.install.state()}catch{}drawSettings()},e=>toast(e.message||String(e))));
+ on('hearV',()=>speak(line('voice')));const gv=$('#gvoice');if(gv)gv.onchange=()=>{cfg.gvoice=gv.checked;gemRest=0;saveCfg();speak(line('voice'))};
  const dl=$('#dkLogin');if(dl)dl.onchange=()=>DK.setLogin(dl.checked).then(v=>{DKlogin=v;drawSettings()});
  on('dCopy',()=>{const s=JSON.stringify({midas:1,items:[...S.items.values()].map(x=>({id:x.id,...clean(x)}))});navigator.clipboard.writeText(s).then(()=>toast(t('copied')),()=>{$('#pasteF').classList.remove('hide');$('#pasteT').value=s;$('#pasteT').select();toast(t('copyFail'))})});
  on('dPaste',()=>{$('#pasteF').classList.toggle('hide');$('#pasteT').focus()});
@@ -448,8 +482,8 @@ function drawSettings(force){const d=$('#settings');if(!force&&!d.open)return;co
 const pickModel=id=>{cfg.model=id;saveCfg()};
 let DKlogin=false;if(DK){DK.getLogin().then(v=>{DKlogin=v});DK.onCommand(c=>{if(c==='new')openSheet('task',null,{date:today()});else if(c==='brief'){show('chat');act('aBrief')}else if(c==='focus'){startFocus(25,'');show('focus')}else if(c==='chat'){show('chat');box().focus()}})}
 $('#settings').addEventListener('click',e=>{const b=e.target.closest('[data-opt],[data-forget]');if(!b)return;if(b.dataset.forget){del(b.dataset.forget,true);drawSettings();return}const k=b.dataset.opt;cfg[k]=b.dataset.val;saveCfg();
- if(k==='skin')applySkin();if(k==='lang')relabel();if(k==='att')planNative();if(k==='model')$('#modelSel').value=cur()[0];if(k==='vlang'){composers();if(V.proc){stopVoice();setTimeout(startVoice,600)}}drawSettings()});
-$('#settings').addEventListener('change',e=>{const d=e.target.dataset,v=e.target.value;if(d.chk)cfg[d.chk]=e.target.checked;else if(d.sel)cfg[d.sel]=d.sel==='speak'?v:+v;else if(d.txt)cfg[d.txt]=v.trim()||(d.txt==='wake'?WAKE:'');else return;saveCfg();if(d.txt==='name')renderToday();if(d.chk==='nag')drawSettings();planNative()});
+ if(k==='skin')applySkin();if(k==='lang')relabel();if(k==='att'||k==='sex'||k==='voice')planNative();if(k==='voice')speak(line('voice'));if(k==='model')$('#modelSel').value=cur()[0];if(k==='vlang'){composers();if(V.proc){stopVoice();setTimeout(startVoice,600)}}drawSettings()});
+$('#settings').addEventListener('change',e=>{const d=e.target.dataset,v=e.target.value;if(d.chk)cfg[d.chk]=e.target.checked;else if(d.sel)cfg[d.sel]=d.sel==='speak'?v:+v;else if(d.txt)cfg[d.txt]=v.trim()||(d.txt==='wake'?WAKE:'');else return;saveCfg();if(d.txt==='name')renderToday();if(d.sel==='speak')drawVoice();if(d.chk==='nag'||d.chk==='speakRem'||d.chk==='speakScold')drawSettings();planNative()});
 const KINDS=['task','event','reminder','habit','project','note','focus'];
 function importData(s){let a;try{a=JSON.parse(s);a=Array.isArray(a)?a:a.items}catch{return-1}if(!Array.isArray(a))return-1;let n=0;
  for(const x of a){if(!x||typeof x.id!=='string'||!/^[a-z]+_[a-z0-9]+$/.test(x.id)||!KINDS.includes(x.kind))continue;const c=S.items.get(x.id);if(c&&(c.updated||0)>=(x.updated||0))continue;if(x.kind==='reminder'&&!/^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(x.at||''))continue;put({...x});n++}return n}
@@ -457,15 +491,15 @@ function importData(s){let a;try{a=JSON.parse(s);a=Array.isArray(a)?a:a.items}ca
 /* ---------- start ---------- */
 function relabel(){root.lang=cfg.lang;$$('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));$$('[data-tp]').forEach(e=>e.placeholder=t(e.dataset.tp));$$('[data-ta]').forEach(e=>e.setAttribute('aria-label',t(e.dataset.ta)));
  $('#acts').innerHTML=['aBrief','aPlan','aNext','aRoast'].map(k=>`<button class="chip" data-act="${k}">${esc(t(k))}</button>`).join('');const ms=$('#modelSel');ms.classList.toggle('hide',!HASAI);ms.innerHTML=SWEAT?Object.entries(PROV).map(([p,v])=>`<optgroup label="${v.name}${AI.keys[p]?'':', '+esc(t('noKey'))}">${MODELS.filter(m=>m[4]===p).map(m=>`<option value="${esc(m[0])}">${esc(m[1])}</option>`).join('')}</optgroup>`).join(''):MODELS.map(m=>`<option value="${m[0]}">Claude ${m[1]}${m[3]==='mFable'?`, ${esc(t('notPro'))}`:''}</option>`).join('');ms.value=cur()[0];if(DK)DK.setLang(cfg.lang);
- nav();composers();render();renderChat();drawFocus();if(deskOn)setTray();planNative()}
+ nav();composers();render();renderChat();drawFocus();drawVoice();if(deskOn)setTray();planNative()}
 function demoSeed(){const td=today(),ru=cfg.lang==='ru',n=new Date(),p=m=>{const d=new Date(+n+m*MIN);return ymd(d)===td?hm(d):m<0?'00:05':m<60?'23:56':'23:59'};const add=(kind,o)=>{const id=uid('dm');S.items.set(id,{id,kind,created:1,updated:1,...o})};cfg.name='';
  add('project',{name:ru?'Диплом':'Thesis',deadline:addDays(td,14)});const P=ru?'Диплом':'Thesis';
  add('task',{title:ru?'Позвонить в банк':'Call the bank',due:td,time:p(-190),prio:1,done:false});add('event',{title:ru?'Созвон с командой':'Team call',date:td,start:p(40),end:p(75),notes:'Zoom'});add('task',{title:ru?'Дописать главу 2':'Finish chapter 2',due:td,time:p(150),project:P,prio:2,done:false});add('task',{title:ru?'Купить подарок':'Buy a gift',due:n.getHours()<20?td:addDays(td,1),time:'',prio:3,done:false});add('task',{title:ru?'План глав':'Outline',project:P,due:'',done:true,doneOn:td});
  const log={};for(let i=1;i<6;i++)log[addDays(td,-i)]=true;add('habit',{name:ru?'Спортзал':'Gym',log});add('habit',{name:ru?'Читать 20 минут':'Read 20 minutes',log:{[td]:true}})}
-if(DEMO){demoSeed();cfg.nag=false;window.addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||!e.data.midas)return;const m=e.data;if(SKINS.includes(m.skin)){cfg.skin=m.skin;applySkin()}if(m.lang){cfg.lang=m.lang==='ru'?'ru':'en';S.items.clear();demoSeed();relabel()}if(m.scold){const x=overdue();if(['savage','sassy','polite'].includes(m.att))cfg.att=m.att;if(x.length)note(roast(x,Date.now()+(m.scold*MIN)),{title:t('scold'),ids:[x[0].id],scold:true})}})}
+if(DEMO){demoSeed();cfg.nag=cfg.speakScold=cfg.speakRem=false;window.addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||!e.data.midas)return;const m=e.data;if(SKINS.includes(m.skin)){cfg.skin=m.skin;applySkin()}if(m.lang){cfg.lang=m.lang==='ru'?'ru':'en';S.items.clear();demoSeed();relabel()}if(m.scold){const x=overdue();if(['savage','sassy','polite'].includes(m.att))cfg.att=m.att;if(x.length)note(roast(x,Date.now()+(m.scold*MIN)),{title:t('scold'),ids:[x[0].id],scold:true})}})}
 Orb.init();applySkin();relabel();show(VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'today');orb('idle');takeNative();check();
 setInterval(check,15000);setInterval(()=>{if(day<today()&&!document.hidden)day=today();if(!document.hidden)renderToday()},30000);
 if(!DEMO){initCloud().then(()=>setTimeout(()=>{status();catchUp()},4000));initDesk();
- use('sample').then(s=>{AI.sample=s;drawSettings()});use('tts').then(x=>{TTS=x;if(x)x.onState(({state})=>spoke(state==='speaking'))});
+ use('sample').then(s=>{AI.sample=s;drawSettings()});use('tts').then(x=>{TTS=x;if(x)x.onState(({state})=>{if(state==='speaking')spoke(true);else if(state==='idle')spoke(false)})});
  use('dictation').then(d=>{DICT=d;if(d){d.onPartial(({text})=>mic.part&&mic.part(text));d.onFinal(({text})=>mic.fin&&mic.fin(text));d.onState(({state})=>{if(state==='idle'&&live&&mic.end)mic.end()})}composers()});
  if(!NAT&&!DK&&!window.claude&&'serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}

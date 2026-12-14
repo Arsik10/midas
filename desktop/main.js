@@ -1,6 +1,7 @@
 // Midas for Windows, Mac and Linux: the web app in a window that stays by the clock when you close it.
 const { app, BrowserWindow, Menu, Notification, Tray, globalShortcut, ipcMain, nativeImage, net, protocol, session, shell } = require("electron");
-const { mkdtempSync, writeFileSync } = require("node:fs");
+const { spawn } = require("node:child_process");
+const { mkdtempSync, readFileSync, rmSync, writeFileSync } = require("node:fs");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 
@@ -14,6 +15,7 @@ let win, tray, quitting = false, lang = "en";
 
 protocol.registerSchemesAsPrivileged([{ scheme: "midas", privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
 if (smoke) app.setPath("userData", mkdtempSync(path.join(app.getPath("temp"), "midas-")));
+if (process.platform === "linux") app.commandLine.appendSwitch("enable-speech-dispatcher");
 if (process.platform === "win32") app.setAppUserModelId(app.getName() === "Midas Sweat" ? "app.midas.sweat" : "app.midas");
 
 function show(command) {
@@ -49,7 +51,7 @@ function start() {
     width: 1160, height: 780, minWidth: 380, minHeight: 560, show: !hidden && !smoke, title: app.getName(), backgroundColor: "#17171a", autoHideMenuBar: true,
     icon: path.join(PAGE, "icon.png"),
     // No throttling: reminders have to fire while the window is hidden.
-    webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, sandbox: true, nodeIntegration: false, backgroundThrottling: false },
+    webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, sandbox: true, nodeIntegration: false, backgroundThrottling: false, autoplayPolicy: "no-user-gesture-required" },
   });
   if (!MAC) win.removeMenu();
   win.webContents.setWindowOpenHandler(({ url }) => {
@@ -82,6 +84,49 @@ ipcMain.on("notify", (_, { title, body }) => {
   n.on("click", () => show());
   n.show();
 });
+/* Speech with the voices the system already has, as a WAV the page can add its effects to. Works offline.
+   Windows goes through speak.ps1, a Mac through "say", Linux through espeak-ng if it's installed. Answers null when there is no voice. */
+const run = (file, args, input = "") =>
+  new Promise((resolve) => {
+    let out = "";
+    const p = spawn(file, args, { windowsHide: true, stdio: ["pipe", "pipe", "ignore"], timeout: 25000 });
+    p.on("error", () => resolve(null));
+    p.on("close", (code) => resolve(code === 0 ? out.trim() : null));
+    p.stdout.on("data", (d) => (out += d));
+    p.stdin.on("error", () => {});
+    p.stdin.end(input);
+  });
+const between = (n, low, high) => Math.min(high, Math.max(low, Number(n) || 1));
+async function speech({ text, lang, male, pitch, rate }) {
+  text = String(text).slice(0, 2000);
+  lang = ["ru-RU", "en-GB", "en-US"].includes(lang) ? lang : "en-US";
+  pitch = between(pitch, 0.5, 1.5);
+  rate = between(rate, 0.5, 2);
+  const dir = mkdtempSync(path.join(app.getPath("temp"), "midas-voice-")), file = path.join(dir, "voice.wav");
+  try {
+    let man = null;
+    if (process.platform === "win32") {
+      const ps = path.join(process.env.SystemRoot || "C:\\Windows", "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
+      const got = await run(ps, ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", path.join(process.resourcesPath, "speak.ps1"), "-Out", file, "-Lang", lang, "-Gender", male ? "Male" : "Female", "-Rate", rate.toFixed(2), "-Pitch", pitch.toFixed(2)], text);
+      if (got) man = got.startsWith("Male");
+    } else if (MAC) {
+      const all = ((await run("/usr/bin/say", ["-v", "?"])) || "").split("\n").map((l) => /^(.+?)\s+([a-z]{2})_([A-Z]{2})\s+#/.exec(l)).filter(Boolean).map((m) => ({ name: m[1], lang: m[2] + "-" + m[3] }));
+      const MEN = /^(Daniel|Yuri|Alex|Evan|Tom|Nathan|Aaron|Oliver|Reed|Rocko|Eddy|Fred|Arthur)\b/, WOMEN = /^(Samantha|Milena|Katya|Karen|Moira|Tessa|Kate|Serena|Ava|Allison|Susan|Flo|Sandy|Shelley)\b/, NICE = /^(Daniel|Yuri|Alex|Evan|Samantha|Milena|Ava)\b/;
+      const score = (v) => ((male ? MEN : WOMEN).test(v.name) ? 8 : 0) + (v.lang === lang ? 3 : 0) + (NICE.test(v.name) ? 2 : 0);
+      const v = all.filter((x) => x.lang.slice(0, 2) === lang.slice(0, 2)).sort((a, b) => score(b) - score(a))[0];
+      if (v && (await run("/usr/bin/say", ["-v", v.name, "-r", String(Math.round(178 * rate)), "-o", file, "--file-format=WAVE", "--data-format=LEI16@22050", "-f", "-"], text)) !== null) man = MEN.test(v.name);
+    } else {
+      const name = (lang === "ru-RU" ? "ru" : lang.toLowerCase()) + (male ? "" : "+f3");
+      if ((await run("espeak-ng", ["-v", name, "-s", String(Math.round(165 * rate)), "-p", String(Math.round(45 * pitch)), "-w", file, "--stdin"], text)) !== null) man = !!male;
+    }
+    return man === null ? null : { wav: new Uint8Array(readFileSync(file)), male: man };
+  } catch {
+    return null;
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+ipcMain.handle("speak", (_, what) => speech(what || {}));
 ipcMain.on("lang", (_, l) => {
   lang = l === "ru" ? "ru" : "en";
   menu();
@@ -112,7 +157,17 @@ async function check() {
       a.value = 'call the bank tomorrow at 10'; f.requestSubmit();
       setTimeout(() => r({ bridge: !!window.MidasDesktop, ai: !!window.MidasDirect, reply: document.querySelector('#msgs .assistant')?.textContent || '', saved: (localStorage.getItem('atlas.items') || '').includes('"time":"10:00"') }), 800);
     }, 1500))`));
-    result.ok = result.bridge && result.saved && result.reply.length > 5 && result.tray === 64 && result.ai === (result.name === "Midas Sweat");
+    // The same call the page makes, for both languages. A build machine may have no Russian voice, so that one is only reported.
+    result.voice = {};
+    for (const [lang, text] of [["en-GB", "Good evening. You have things to do."], ["ru-RU", "Добрый вечер. Дела сами себя не сделают."]])
+      result.voice[lang] = await win.webContents.executeJavaScript(`(async () => {
+        const r = await MidasDesktop.speak({ text: ${JSON.stringify(text)}, lang: "${lang}", male: true, pitch: 0.9, rate: 1 });
+        if (!r) return null;
+        const c = new AudioContext(), b = await c.decodeAudioData(r.wav.slice().buffer);
+        return { seconds: +b.duration.toFixed(2), male: r.male, sound: Math.max(...b.getChannelData(0).slice(0, b.sampleRate * 2)) > 0.02, state: c.state };
+      })()`);
+    const spoke = result.voice["en-GB"];
+    result.ok = (process.platform === "linux" || (spoke && spoke.seconds > 1 && spoke.sound)) && result.bridge && result.saved && result.reply.length > 5 && result.tray === 64 && result.ai === (result.name === "Midas Sweat");
   } catch (e) {
     result.error = String(e);
   }

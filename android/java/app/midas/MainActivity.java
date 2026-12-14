@@ -34,7 +34,6 @@ import org.json.JSONObject;
 
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Locale;
 
 /** Shows the bundled web app and gives it a voice, ears and reminders. */
 public class MainActivity extends Activity {
@@ -274,11 +273,10 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void speak(String text, String language) {
+        public void speak(String text, String language, boolean male, float pitch, float rate) {
             runOnUiThread(() -> {
-                if (!ttsReady) return;
-                tts.setLanguage(Locale.forLanguageTag(language));
-                tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "midas");
+                if (ttsReady) Speaker.dress(tts, language, male, pitch, rate);
+                if (!ttsReady || tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "midas") != TextToSpeech.SUCCESS) send("speak-end", "");
             });
         }
 

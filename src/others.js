@@ -170,6 +170,40 @@ async function gemini({ key, model, stable, live, messages, tools = [], onText, 
   }
 }
 
+/* ---------- Gemini's voices ---------- */
+async function geminiSay({ key, text, voice, style, signal }) {
+  const ask = (extra) =>
+    send("https://generativelanguage.googleapis.com/v1beta/interactions", {
+      headers: { "x-goog-api-key": key },
+      signal,
+      body: {
+        model: "gemini-3.8-flash-tts",
+        input: [{ type: "user_input", content: [{ type: "text", text, annotations: [{ type: "speech_metadata", style }] }] }],
+        response_format: { type: "audio" },
+        generation_config: { speech_config: [{ voice }] },
+        ...extra,
+      },
+    });
+  // Asks Google not to keep the text. If a voice request can't carry that, it goes without.
+  const res = await ask({ store: false }).catch((e) => {
+    if (e.status !== 400 || e.code === "bad_key") throw e;
+    return ask({});
+  });
+  const parts = ((await res.json()).steps || []).filter((s) => s.type === "model_output").flatMap((s) => s.content || []).filter((c) => c.type === "audio" && c.data);
+  if (!parts.length) throw { code: "refused", message: "no sound came back" };
+  const raw = Uint8Array.from(atob(parts[parts.length - 1].data), (c) => c.charCodeAt(0));
+  return String.fromCharCode(...raw.slice(0, 4)) === "RIFF" ? raw : wav(raw, 24000);
+}
+// Puts a WAV header on plain 16-bit mono sound.
+function wav(pcm, rate) {
+  const b = new Uint8Array(44 + pcm.length), v = new DataView(b.buffer), s = (o, t) => [...t].forEach((c, i) => (b[o + i] = c.charCodeAt(0)));
+  s(0, "RIFF"); s(8, "WAVEfmt "); s(36, "data");
+  for (const [o, n] of [[4, 36 + pcm.length], [16, 16], [24, rate], [28, rate * 2], [40, pcm.length]]) v.setUint32(o, n, true);
+  for (const [o, n] of [[20, 1], [22, 1], [32, 2], [34, 16]]) v.setUint16(o, n, true);
+  b.set(pcm, 44);
+  return b;
+}
+
 // Listing models checks a key without spending anything.
 async function checkOpenai(key) {
   try {
@@ -180,4 +214,4 @@ async function checkOpenai(key) {
 }
 const checkGemini = (key) => send(BASE + "?pageSize=1", { headers: { "x-goog-api-key": key } });
 
-export const others = { openai: { ask: openai, check: checkOpenai }, gemini: { ask: gemini, check: checkGemini } };
+export const others = { openai: { ask: openai, check: checkOpenai }, gemini: { ask: gemini, check: checkGemini }, say: geminiSay };
