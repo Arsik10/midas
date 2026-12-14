@@ -16,7 +16,7 @@ const at=(date,time)=>{const d=pD(date),[h,m]=(time||'00:00').split(':').map(Num
 const hm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
 const uid=k=>k+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const okDate=s=>/^\d{4}-\d\d-\d\d$/.test(s||''),okTime=s=>/^([01]\d|2[0-3]):[0-5]\d$/.test(s||'');
-const I={today:'<path d="M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M8 3v4M16 3v4"/>',chat:'<path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"/>',tasks:'<path d="M9 6h11M9 12h11M9 18h11M4 6l.8.8L6.300 5M4 12l.8.8L6.300 11M4 18l.8.8L6.300 17"/>',focus:'<circle cx="12" cy="13" r="7.500"/><path d="M12 9v4l2.500 2M9.500 2.500h5"/>',plus:'<path d="M12 5v14M5 12h14"/>',sound:'<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/>',mute:'<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path d="M16 9.500l5 5M21 9.500l-5 5"/>',settings:'<path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/>',go:'<path d="M12 19V5M6 11l6-6 6 6"/>',stop:'<rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>'};
+const I={today:'<path d="M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M8 3v4M16 3v4"/>',chat:'<path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"/>',tasks:'<path d="M9 6h11M9 12h11M9 18h11M4 6l.8.8L6.300 5M4 12l.8.8L6.300 11M4 18l.8.8L6.300 17"/>',focus:'<circle cx="12" cy="13" r="7.500"/><path d="M12 9v4l2.500 2M9.500 2.500h5"/>',plus:'<path d="M12 5v14M5 12h14"/>',sound:'<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/>',mute:'<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path d="M16 9.500l5 5M21 9.500l-5 5"/>',power:'<path d="M12 4v8"/><path d="M7.200 6.800a7 7 0 1 0 9.600 0"/>',settings:'<path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/>',go:'<path d="M12 19V5M6 11l6-6 6 6"/>',stop:'<rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>'};
 const ic=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
 
 /* ---------- settings store ---------- */
@@ -29,7 +29,7 @@ const MODELS=[['claude-opus-5-5','Opus 5.5','complex','mOpus','claude'],['claude
  ['gpt-6.2-sol','GPT-6.2 Sol','','mSol','openai'],['gpt-6.3-astra','GPT-6.3 Astra','','mAstra','openai'],['gpt-6-luna','GPT-6 Luna','','mLuna','openai'],
  ['gemini-4-hydrogen','Gemini 4 Hydrogen','','mHydro','gemini'],['gemini-4-carbon','Gemini 4 Carbon','','mCarbon','gemini'],['gemini-3.5-flash-lite','Gemini 3.5 Flash-Lite','','mLite','gemini']].filter(m=>SWEAT||m[4]==='claude');
 const provOf=id=>/^claude/.test(id)?'claude':/^gem/.test(id)?'gemini':'openai';
-const cfg=Object.assign({lang:(navigator.language||'').startsWith('ru')?'ru':'en',name:'',speak:'voice',lead:10,vlang:'auto',wake:WAKE,voiceReady:false,py:'',skin:'auto',att:'savage',nag:true,nagEvery:2,speakScold:true,model:MODELS[0][0],voice:'butler',speakRem:true,speakBg:false,gvoice:null,vsrc:'',xi:{},xiFx:true,sex:'m'},LS.get('cfg',{}));
+const cfg=Object.assign({lang:(navigator.language||'').startsWith('ru')?'ru':'en',name:'',speak:'voice',lead:10,vlang:'auto',wake:WAKE,voiceReady:false,py:'',skin:'auto',att:'savage',nag:true,nagEvery:2,speakScold:true,model:MODELS[0][0],voice:'butler',speakRem:true,speakBg:false,gvoice:null,vsrc:'',xi:{},xiFx:true,sex:'m',dayFrom:'07:00',dayTo:'20:00'},LS.get('cfg',{}));
 if(cfg.wake==='atlas, атлас, jarvis, джарвис')cfg.wake=WAKE;
 if(SWEAT)for(const id of cfg.extra||[])MODELS.push([id,id,'','',provOf(id)]);
 const cur=()=>MODELS.find(m=>m[0]===cfg.model)||MODELS[0];
@@ -46,15 +46,19 @@ const loc=()=>cfg.lang==='ru'?'ru-RU':'en-GB';
 
 /* ---------- themes ---------- */
 const SKINS=['auto','day','night','iron','tron','soft'];
-const darkQ=matchMedia('(prefers-color-scheme: dark)'),root=document.documentElement;
-const effSkin=()=>cfg.skin!=='auto'&&SKINS.includes(cfg.skin)?cfg.skin:(root.dataset.theme?root.dataset.theme==='dark':darkQ.matches)?'night':'day';
+const root=document.documentElement;
+// The automatic theme goes by the clock on the person's device: light between two times they can change, dark the rest of the day.
+const isDay=(d=new Date())=>{const n=hm(d),a=cfg.dayFrom,b=cfg.dayTo;return a<b?n>=a&&n<b:n>=a||n<b};
+const effSkin=()=>cfg.skin!=='auto'&&SKINS.includes(cfg.skin)?cfg.skin:isDay()?'day':'night';
+const followClock=()=>{if(root.dataset.skin!==effSkin()){applySkin();drawSettings()}};
 const css=k=>getComputedStyle(root).getPropertyValue(k).trim();
+// The window's own three buttons take the page's colours, and dim with it behind an open dialog.
+function bars(){if(!DK||!DK.setBars)return;const c=hex6(css('--bg')),dim=$('dialog[open]');DK.setBars(dim?'#'+[1,3,5].map(i=>(parseInt(c.slice(i,i+2),16)>>1).toString(16).padStart(2,'0')).join(''):c,hex6(css('--ink')))}
 function applySkin(){const s=effSkin();if(root.dataset.skin!==s)root.dataset.skin=s;Orb.recolor();
+ bars();
  if(NAT)try{NAT.setBars(hex6(css('--bg')),hex6(css('--sf')),s==='day'||s==='soft')}catch{}
  if(DESK&&DESK.fs){DESK.app.dock.setIcon(icon(256,true)).catch(()=>{});if(deskOn)setTray()}}
 const hex6=h=>h.length===4?'#'+[...h.slice(1)].map(c=>c+c).join(''):h;
-darkQ.addEventListener('change',()=>applySkin());
-new MutationObserver(()=>applySkin()).observe(root,{attributes:true,attributeFilter:['data-theme']});
 
 /* ---------- the orb ---------- */
 const Orb={state:'idle',amp:.02,cv:[],col:[],still:matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -152,7 +156,7 @@ function takeNative(){if(!NAT)return;let a=[];try{a=JSON.parse(NAT.takeActions()
 /* ---------- views ---------- */
 const VIEWS=['today','chat','tasks','focus'];
 let view='today',day=today(),filter='all',pf=null,seg='tasks';
-function nav(){$('#nav').innerHTML=`<div class="brand"><i></i>Midas${SWEAT?'<em>Sweat</em>':''}</div>`+['today','chat','+','tasks','focus'].map(v=>v==='+'?`<button class="plus" data-new="task" aria-label="${esc(t('neu'))}">${ic('plus')}<span>${esc(t('neu'))}</span></button>`:`<button data-v="${v}" aria-current="${v===view}">${ic(v)}<span>${esc(t(v))}</span></button>`).join('')+`<div class="sp"></div><div class="vstat"><span class="dot" id="vDot"></span><span id="vStat"></span></div><button class="setb hide" id="hideB">${ic('x')}<span>${esc(t('hide'))}</span></button><button class="setb" data-settings>${ic('settings')}<span>${esc(t('settings'))}</span></button>`;status()}
+function nav(){$('#nav').innerHTML=`<div class="brand"><i></i>Midas${SWEAT?'<em>Sweat</em>':''}</div>`+['today','chat','+','tasks','focus'].map(v=>v==='+'?`<button class="plus" data-new="task" aria-label="${esc(t('neu'))}">${ic('plus')}<span>${esc(t('neu'))}</span></button>`:`<button data-v="${v}" aria-current="${v===view}">${ic(v)}<span>${esc(t(v))}</span></button>`).join('')+`<div class="sp"></div><div class="vstat"><span class="dot" id="vDot"></span><span id="vStat"></span></div><button class="setb hide" id="hideB">${ic('x')}<span>${esc(t('hide'))}</span></button><button class="setb" data-settings>${ic('settings')}<span>${esc(t('settings'))}</span></button>${DK&&DK.quit?`<button class="setb" data-exit>${ic('power')}<span>${esc(t('exit'))}</span></button>`:''}`;status()}
 function show(v){if(!VIEWS.includes(v))return;view=v;$$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));$$('#nav [data-v]').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));
  // Never the word "settings" here: claude.ai keeps that address for its own window.
  try{history.replaceState(null,'','#'+v)}catch{}if(v==='chat')bottom()}
@@ -170,8 +174,17 @@ function itemRow({x,tm,end,sub,late},mode){const now=Date.now(),ev=x.kind==='eve
  if(ev&&okDate(x.date)&&x.start){const a=at(x.date,x.start),b=x.end?at(x.date,x.end):a+30*MIN;if(b<now)c='past';else if(a<=now)c='now'}
  if(late)c+=' late';
  return `<li class="item ${c}">${mode==='plain'?'':`<div class="tm">${esc(tm)}${end?`<small>${esc(end)}</small>`:''}</div>`}${ev?'<span class="evb"></span>':`<button class="ck p${x.prio||2}${x.done?' on':''}" data-tog="${esc(x.id)}" role="checkbox" aria-checked="${!!x.done}" aria-label="${esc(label(x))}"><i></i></button>`}<button class="bd" data-edit="${esc(x.id)}"><span>${esc(label(x))}</span>${sub?`<small>${esc(sub)}</small>`:''}</button></li>`}
+// What Midas says when you open it. Sweat has a whole stock of lines; a new one comes with each part of the day and each return.
+let hi={k:'',s:''},gone=0;
+function greeting(){const h=new Date().getHours(),n=cfg.name?', '+cfg.name:'',part=h<5?'night':h<12?'morning':h<18?'day':'evening';if(!SWEAT)return t(h<5?'g0':h<12?'g1':h<18?'g2':'g3')+n;
+ const k=[part,cfg.att,cfg.lang,cfg.sex,cfg.name].join();if(hi.k!==k){const g=GREET[cfg.att]||GREET.savage,L=cfg.lang==='ru'?1:0,a=[...g.any[L],...g[part][L],...g[part][L]],old=LS.get('greets',[]),b=a.filter(x=>!old.includes(x)),pool=b.length?b:a,x=pool[Math.floor(Math.random()*pool.length)];LS.set('greets',[x,...old].slice(0,6));hi={k,s:fill(sexed(x),{n})}}return hi.s}
+const left=()=>{gone=Date.now()};
+function cameBack(){followClock();if(gone&&Date.now()-gone>20*MIN){hi.k='';renderToday();if(!chat.length)renderChat()}gone=0;
+ // With the voice on, Sweat also says hello out loud, at most once in three hours.
+ if(SWEAT&&(DK||NAT)&&cfg.speak==='always'&&Date.now()-LS.get('hiAt',0)>3*HOUR){LS.set('hiAt',Date.now());sayLater(greeting())}}
+document.addEventListener('visibilitychange',()=>document.hidden?left():cameBack());
 function renderToday(){const n=new Date(),h=n.getHours(),td=today(),od=overdue(),ids=new Set(od.map(x=>x.id));
- $('#greet').textContent=t(h<5?'g0':h<12?'g1':h<18?'g2':'g3')+(cfg.name?', '+cfg.name:'');
+ $('#greet').textContent=greeting();
  const rest=rows(td).filter(r=>!r.x.done&&!ids.has(r.x.id)&&(r.x.kind!=='event'||at(td,r.x.end||r.tm)>=n)),nx=rest.find(r=>r.tm&&at(td,r.tm)>=n);
  $('#sum').textContent=[od.length?t('sumLate',{n:od.length}):'',rest.length?t('sumLeft',{n:rest.length}):od.length?'':t('sumNone'),nx?t('sumNext',{x:label(nx.x),t:nx.tm}):''].filter(Boolean).join(' ');
  const any=new Set([...all('event').map(e=>e.date),...open().map(x=>x.due||x.at.slice(0,10))]);
@@ -233,6 +246,8 @@ const needProject=n=>{if(n&&!all('project').some(p=>p.name===n))put({id:uid('pj'
 /* ---------- clicks ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('button,[data-orb]');if(!b){if(e.target.tagName==='DIALOG')e.target.close();return}const d=b.dataset;
  if('close'in d)b.closest('dialog').close();
+ else if('exit'in d)openExit();
+ else if(d.leave){$('#exit').close();DK[d.leave]()}
  else if('settings'in d)openSettings();
  else if(d.v)show(d.v);
  else if(d.new){const x={date:view==='today'&&day>=today()?day:''};if(view==='tasks'&&pf)x.project=pf;openSheet(d.new==='task'&&view==='tasks'&&seg==='projects'?'project':d.new,null,d.new==='project'?{}:x)}
@@ -255,6 +270,10 @@ function act(k){const ru=cfg.lang==='ru';if(!aiReady()){ask(t(k),{intent:{aBrief
  ask({aBrief:ru?'Расскажи коротко, что у меня сегодня: что осталось в расписании, три главных дела, что просрочено, какие дедлайны в ближайшие три дня и про какую привычку не забыть. Не больше 90 слов.':'Give me a short briefing for today: what is left on the schedule, my top three priorities, anything overdue, deadlines in the next three days and one habit nudge. Under 90 words.',
  aPlan:ru?'Раскидай мой день: поставь каждому сегодняшнему делу время в свободных окнах до 21:00. Потом коротко расскажи, что получилось.':'Plan my day: give each of my open tasks for today a time in the free gaps until 21:00. Then sum up the plan briefly.',
  aNext:t('aNext'),aRoast:ru?'Наори на меня за всё, что просрочено, а потом скажи, с чего начать.':'Roast me for everything I haven’t done, then tell me where to start.'}[k],{label:t(k),effort:k==='aPlan'?'medium':'low',speak:k==='aBrief'})}
+
+// The window has no frame, and its X only hides it. This is the way to really switch Midas off.
+function openExit(){const d=$('#exit'),row=(k,a,b,i)=>`<button class="opt" data-leave="${k}">${ic(i)}<span>${esc(t(a))}<small>${esc(t(b))}</small></span></button>`;
+ d.innerHTML=head('exT',t('exitH'))+`<div class="db" style="gap:10px">${row('hide','exitHide','exitHideD','x')}${row('quit','exitQuit','exitQuitD','power')}</div>`;d.showModal()}
 
 /* ---------- focus timer ---------- */
 const F=Object.assign({minutes:25,remain:1500,end:0,label:''},LS.get('focus',{}));
@@ -323,7 +342,7 @@ let chat=LS.get('chat',[]).filter(m=>m&&m.text),busy=null;
 const saveChat=()=>LS.set('chat',chat.filter(m=>!m.wait).slice(-80));
 const bottom=()=>{const l=$('#log');l.scrollTop=l.scrollHeight};
 const bubble=m=>`<div class="msg ${m.role==='user'?'user':'assistant'}">${m.wait&&!m.text?'<span class="think"><i></i><i></i><i></i></span>':esc(m.text.replace(/\*\*(.+?)\*\*/g,'$1'))}${m.note?`<small>${esc(m.note)}</small>`:''}${m.chips&&m===chat[chat.length-1]?`<div class="row" style="margin-top:12px">${m.chips.map(([a,b])=>`<button class="btn" data-say="${esc(b)}">${esc(a)}</button>`).join('')}</div>`:''}${m.fix?`<div class="row" style="margin-top:10px"><button class="btn" data-settings>${esc(t('settings'))}</button></div>`:''}</div>`;
-function renderChat(){$('#msgs').innerHTML=chat.length?chat.map(bubble).join(''):`<div class="hello"><canvas class="orb" data-orb role="button" tabindex="0" aria-label="${esc(t('talk'))}"></canvas><h2>${esc(t('hello'))}</h2><div class="row">${['s1','s2','s3','s4'].map(k=>`<button class="chip" data-say="${esc(t(k))}">${esc(t(k))}</button>`).join('')}</div></div>`;Orb.cv=$$('[data-orb]');if(Orb.still)Orb.draw(1);bottom()}
+function renderChat(){$('#msgs').innerHTML=chat.length?chat.map(bubble).join(''):`<div class="hello"><canvas class="orb" data-orb role="button" tabindex="0" aria-label="${esc(t('talk'))}"></canvas><h2>${esc(SWEAT?greeting():t('hello'))}</h2><div class="row">${['s1','s2','s3','s4'].map(k=>`<button class="chip" data-say="${esc(t(k))}">${esc(t(k))}</button>`).join('')}</div></div>`;Orb.cv=$$('[data-orb]');if(Orb.still)Orb.draw(1);bottom()}
 function composers(){$$('[data-composer]').forEach(f=>{const old=f.querySelector('textarea'),keep=old?old.value:'';
  f.innerHTML=`<textarea rows="1" placeholder="${esc(t('ask'))}" aria-label="${esc(t('ask'))}" enterkeyhint="send"></textarea>${micKind()==='one'?`<button type="button" class="lang" data-ml title="${esc(t('micLang'))}">${micLang()==='ru'?'RU':'EN'}</button>`:''}<button type="button" class="ib mic" data-mic aria-label="${esc(t('talk'))}">${ic('mic')}</button><button class="ib go" aria-label="${esc(t(busy?'stop':'send'))}">${ic(busy?'stop':'go')}</button>`;
  const ta=f.querySelector('textarea');ta.value=keep;const grow=()=>{ta.style.height='auto';ta.style.height=Math.min(150,ta.scrollHeight)+'px'};
@@ -472,7 +491,7 @@ const SWATCH={auto:'linear-gradient(90deg,#fff 50%,#000 50%)',day:'radial-gradie
 function drawSettings(force){const d=$('#settings');if(!force&&!d.open)return;const old=d.querySelector('.db'),top=old?old.scrollTop:0,foc=document.activeElement&&d.contains(document.activeElement)?document.activeElement.id:'',keyV=$$('#settings [data-key] input,#xi-key').map(e=>[e.id,e.value]);
  const app=!!(DESK&&DESK.fs),ns=notifState(),opt=(g,v,a,b)=>`<button class="opt" data-opt="${g}" data-val="${v}" aria-pressed="${(g==='model'?cur()[0]:cfg[g])===v}"><span>${esc(a)}<small>${esc(b)}</small></span><i></i></button>`,sw=(k)=>`<label class="sw"><span>${esc(t(k))}</span><input type="checkbox" id="c-${k}" data-chk="${k}" ${cfg[k]?'checked':''}></label>`,sel=(k,l,o)=>`<label class="fld"><span>${esc(l)}</span><select id="c-${k}" data-sel="${k}">${o.map(([v,n])=>`<option value="${v}" ${String(cfg[k])===String(v)?'selected':''}>${esc(n)}</option>`).join('')}</select></label>`;
  d.innerHTML=head('seT',t('settings'))+`<div class="db">
- <section class="set"><h3>${esc(t('look'))}</h3><div class="skins">${SKINS.map(s=>`<button class="skin" data-opt="skin" data-val="${s}" aria-pressed="${cfg.skin===s}"><i style="background:${SWATCH[s]}"></i>${esc(t(s))}</button>`).join('')}</div></section>
+ <section class="set"><h3>${esc(t('look'))}</h3><div class="skins">${SKINS.map(s=>`<button class="skin" data-opt="skin" data-val="${s}" aria-pressed="${cfg.skin===s}"><i style="background:${SWATCH[s]}"></i>${esc(t(s))}</button>`).join('')}</div>${cfg.skin==='auto'?`<p class="small mute">${esc(t(isDay()?'clockDay':'clockNight',{t:hm(new Date()),x:isDay()?cfg.dayTo:cfg.dayFrom}))}</p><div class="two">${['dayFrom','dayTo'].map(k=>`<label class="fld"><span>${esc(t(k))}</span><input type="time" id="c-${k}" data-tm="${k}" value="${esc(cfg[k])}" required></label>`).join('')}</div>`:''}</section>
  ${!HASAI?'':`<section class="set"><h3>${esc(t('brain'))}</h3><p class="small mute">${esc(t(SWEAT?'keyHelp':'useAcc'))}</p>${SWEAT?Object.entries(PROV).map(([p,v])=>`<div class="prov"><h4>${v.name}</h4>${AI.keys[p]?`<div class="sw"><span>${esc(t('connected',{x:v.name}))}</span><button class="btn" data-unkey="${p}">${esc(t('disconnect'))}</button></div>${MODELS.filter(m=>m[4]===p).map(m=>opt('model',m[0],m[1],m[3]?t(m[3]):'')).join('')}`:`<form data-key="${p}" style="display:grid;gap:10px"><label class="fld"><span>${esc(t('key',{x:v.name}))}</span><input id="key-${p}" type="password" autocomplete="off" spellcheck="false" placeholder="${v.hint}" required></label><div class="row"><button class="btn pri">${esc(t('connect'))}</button><a href="${v.url}" target="_blank" rel="noopener" class="small">${esc(t('getKey'))}</a></div></form>`}</div>`).join('')+`<form id="otherF" class="prov"><label class="fld"><span>${esc(t('otherId'))}</span><input id="otherM" autocomplete="off" spellcheck="false" maxlength="80" pattern="[A-Za-z0-9][A-Za-z0-9._:\\-]+" required></label><button class="btn">${esc(t('useIt'))}</button></form>`:MODELS.map(m=>opt('model',m[0],m[1],t(m[3]))).join('')}</section>`}
  <section class="set"><h3>${esc(t('persona'))}</h3>${['savage','sassy','polite'].map(a=>opt('att',a,t(a),t(a+'D'))).join('')}${sw('nag')}${cfg.nag?sel('nagEvery',t('nagEvery'),[.5,1,2,3,4,6].map(n=>[n,t('h',{n})]))+sw('speakScold'):''}<p class="small mute">${esc(t('nagHelp'))}</p><button class="btn" id="tryS">${esc(t('testScold'))}</button></section>
  <section class="set"><h3>${esc(t('remind'))}</h3><p class="small mute">${esc(ns==='denied'?t('notifOff'):t(DK?'notifDesk':NAT?'notifNative':ns==='art'?'notifArt':'notifWeb'))}</p>${ns==='granted'?`<p class="small">${esc(t('notifOn'))}</p>`:ns==='default'||(NAT&&ns==='denied')?`<button class="btn pri" id="askN">${esc(t('allowN'))}</button>`:''}${sel('lead',t('lead'),[0,5,10,15,30,60].map(n=>[n,n+' '+t('min')]))}</section>
@@ -499,10 +518,10 @@ function drawSettings(force){const d=$('#settings');if(!force&&!d.open)return;co
  for(const b of $$('#settings [data-unkey]'))b.onclick=()=>{const p=b.dataset.unkey;AI.keys[p]='';LS.set(PROV[p].key,'');const q=Object.keys(PROV).find(k=>AI.keys[k]);if(q&&cur()[4]===p)pickModel(PROV[q].first);relabel();drawSettings()};
  const of=$('#otherF');if(of)of.onsubmit=e=>{e.preventDefault();const id=$('#otherM').value.trim();if(!MODELS.some(m=>m[0]===id)){cfg.extra=[...(cfg.extra||[]),id].slice(-6);MODELS.push([id,id,'','',provOf(id)])}$('#otherM').value='';pickModel(id);relabel();drawSettings();toast(t('using',{x:id}))}}
 const pickModel=id=>{cfg.model=id;saveCfg()};
-let DKlogin=false;if(DK){DK.getLogin().then(v=>{DKlogin=v});DK.onCommand(c=>{if(c==='new')openSheet('task',null,{date:today()});else if(c==='brief'){show('chat');act('aBrief')}else if(c==='focus'){startFocus(25,'');show('focus')}else if(c==='chat'){show('chat');box().focus()}})}
+let DKlogin=false;if(DK){DK.getLogin().then(v=>{DKlogin=v});DK.onCommand(c=>{if(c==='new')openSheet('task',null,{date:today()});else if(c==='brief'){show('chat');act('aBrief')}else if(c==='focus'){startFocus(25,'');show('focus')}else if(c==='chat'){show('chat');box().focus()}else if(c==='shown')cameBack();else if(c==='hidden')left()})}
 $('#settings').addEventListener('click',e=>{const b=e.target.closest('[data-opt],[data-forget]');if(!b)return;if(b.dataset.forget){del(b.dataset.forget,true);drawSettings();return}const k=b.dataset.opt;cfg[k]=b.dataset.val;saveCfg();
  if(k==='skin')applySkin();if(k==='lang')relabel();if(k==='att'||k==='sex'||k==='voice')planNative();if(k==='voice')speak(line('voice'));if(k==='model')$('#modelSel').value=cur()[0];if(k==='vlang'){composers();if(V.proc){stopVoice();setTimeout(startVoice,600)}}drawSettings()});
-$('#settings').addEventListener('change',e=>{const d=e.target.dataset,v=e.target.value;if(d.chk)cfg[d.chk]=e.target.checked;else if(d.sel)cfg[d.sel]=d.sel==='speak'?v:+v;else if(d.txt)cfg[d.txt]=v.trim()||(d.txt==='wake'?WAKE:'');else return;saveCfg();if(d.txt==='name')renderToday();if(d.sel==='speak')drawVoice();if(d.chk==='nag'||d.chk==='speakRem'||d.chk==='speakScold')drawSettings();planNative()});
+$('#settings').addEventListener('change',e=>{const d=e.target.dataset,v=e.target.value;if(d.chk)cfg[d.chk]=e.target.checked;else if(d.sel)cfg[d.sel]=d.sel==='speak'?v:+v;else if(d.txt)cfg[d.txt]=v.trim()||(d.txt==='wake'?WAKE:'');else if(d.tm&&okTime(v)&&v!==cfg[d.tm==='dayFrom'?'dayTo':'dayFrom']){cfg[d.tm]=v;saveCfg();applySkin();drawSettings();return}else return;saveCfg();if(d.txt==='name'){renderToday();if(!chat.length)renderChat()}if(d.sel==='speak')drawVoice();if(d.chk==='nag'||d.chk==='speakRem'||d.chk==='speakScold')drawSettings();planNative()});
 const KINDS=['task','event','reminder','habit','project','note','focus'];
 function importData(s){let a;try{a=JSON.parse(s);a=Array.isArray(a)?a:a.items}catch{return-1}if(!Array.isArray(a))return-1;let n=0;
  for(const x of a){if(!x||typeof x.id!=='string'||!/^[a-z]+_[a-z0-9]+$/.test(x.id)||!KINDS.includes(x.kind))continue;const c=S.items.get(x.id);if(c&&(c.updated||0)>=(x.updated||0))continue;if(x.kind==='reminder'&&!/^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(x.at||''))continue;put({...x});n++}return n}
@@ -516,8 +535,9 @@ function demoSeed(){const td=today(),ru=cfg.lang==='ru',n=new Date(),p=m=>{const
  add('task',{title:ru?'Позвонить в банк':'Call the bank',due:td,time:p(-190),prio:1,done:false});add('event',{title:ru?'Созвон с командой':'Team call',date:td,start:p(40),end:p(75),notes:'Zoom'});add('task',{title:ru?'Дописать главу 2':'Finish chapter 2',due:td,time:p(150),project:P,prio:2,done:false});add('task',{title:ru?'Купить подарок':'Buy a gift',due:n.getHours()<20?td:addDays(td,1),time:'',prio:3,done:false});add('task',{title:ru?'План глав':'Outline',project:P,due:'',done:true,doneOn:td});
  const log={};for(let i=1;i<6;i++)log[addDays(td,-i)]=true;add('habit',{name:ru?'Спортзал':'Gym',log});add('habit',{name:ru?'Читать 20 минут':'Read 20 minutes',log:{[td]:true}})}
 if(DEMO){demoSeed();cfg.nag=cfg.speakScold=cfg.speakRem=false;window.addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||!e.data.midas)return;const m=e.data;if(SKINS.includes(m.skin)){cfg.skin=m.skin;applySkin()}if(m.lang){cfg.lang=m.lang==='ru'?'ru':'en';S.items.clear();demoSeed();relabel()}if(m.scold){const x=overdue();if(['savage','sassy','polite'].includes(m.att))cfg.att=m.att;if(x.length)note(roast(x,Date.now()+(m.scold*MIN)),{title:t('scold'),ids:[x[0].id],scold:true})}})}
+if(DK&&DK.setBars){root.classList.add('desk',DK.mac?'mac':'win');const m=new MutationObserver(bars);$$('dialog').forEach(d=>m.observe(d,{attributes:true,attributeFilter:['open']}))}
 Orb.init();applySkin();relabel();show(VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'today');orb('idle');takeNative();check();
-setInterval(check,15000);setInterval(()=>{if(day<today()&&!document.hidden)day=today();if(!document.hidden)renderToday()},30000);
+setInterval(()=>{followClock();check()},15000);setInterval(()=>{if(day<today()&&!document.hidden)day=today();if(!document.hidden)renderToday()},30000);
 if(!DEMO){initCloud().then(()=>setTimeout(()=>{status();catchUp()},4000));initDesk();
  use('sample').then(s=>{AI.sample=s;drawSettings()});use('tts').then(x=>{TTS=x;if(x)x.onState(({state})=>{if(state==='speaking')spoke(true);else if(state==='idle')spoke(false)})});
  use('dictation').then(d=>{DICT=d;if(d){d.onPartial(({text})=>mic.part&&mic.part(text));d.onFinal(({text})=>mic.fin&&mic.fin(text));d.onState(({state})=>{if(state==='idle'&&live&&mic.end)mic.end()})}composers()});

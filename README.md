@@ -42,4 +42,8 @@ That builds the website, both web apps and the files the other apps need.
 - **Android:** `build-apk.ps1`, with a JDK 17, the Android command-line build tools and your own signing key. Add `-Edition sweat` for Midas Sweat.
 - **Desktop:** run the "Desktop apps" workflow on GitHub, or in `desktop/`: `npm ci`, then `npm run dist` with `EDITION` set to `simple` or `sweat`.
 
+## Older versions
+
+Every version since 2.0 is kept: its apps on the [releases page](https://github.com/Arsik10/midas/releases), its code under a tag such as `v3.2.0`. The first prototype, from before there was a repository, is in `old-versions/1.0`.
+
 An independent project. Not made or endorsed by Anthropic, OpenAI, Google or ElevenLabs.

@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Midas</title>
+<meta name="claude:search" content="Midas is a personal voice assistant and day planner: chat with it and it manages your schedule, tasks, projects, habits, reminders and focus sessions, and it scolds you, swearing if you allow it, when you skip what you asked to be reminded of. It speaks English and Russian, pops up notifications, and on a PC sits in the system tray with a wake word and hotkey. Five themes: day, night, red and gold armor, neon blue grid, and soft green; a glowing voice orb and a timeline of the day. Similar to JARVIS, Siri or a personal assistant dashboard.">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions":["full-access","shortcuts","notifications","menu-bar"]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700&family=Orbitron:wght@500;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a capable butler with a sharp tongue; few words, exact times.
+   IDEA: a personal command deck: the day as a timeline, a living orb as the assistant's face.
+   PICTURE: the orb (breathes, listens, thinks, speaks) recoloured by each theme.
+   COLOUR and TYPE: five skins (day, night, armor red+gold, neon grid, soft green); Inter body, theme heading font.
+   LAYOUT: rail on PC, bottom tabs on phone; Today = cards left, assistant card right; notifications bottom-right on PC, top on phone. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f5f6fa,#0e0f13);--card:light-dark(#ffffff,#16181e);--sf:light-dark(#eef0f5,#1d2028);--line:light-dark(#e4e6ee,#272a34);
+ --ink:light-dark(#1a1c23,#eceef4);--mute:light-dark(#686d7a,#959baa);--ac:light-dark(#3346d3,#919dff);--ac2:var(--ac);--on:light-dark(#ffffff,#0e0f13);--acs:light-dark(#e8ebfc,#242845);
+ --ok:light-dark(#16804f,#5fd39a);--warn:light-dark(#c2272d,#ff8a8f);--o1:#b3bcff;--o2:#3a4de0;--o3:#121a73;
+ --shadow:light-dark(0 1px 2px rgb(20 24 50/.04),0 1px 2px rgb(0 0 0/.3)),light-dark(0 8px 28px rgb(20 24 50/.06),0 8px 28px rgb(0 0 0/.25));
+ --hf:Manrope,Inter,system-ui,sans-serif;--hw:700;--glow:none}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-skin=day]{color-scheme:light;--bg:#f5f6fa;--card:#fff;--sf:#eef0f5;--line:#e4e6ee;--ink:#1a1c23;--mute:#686d7a;--ac:#3346d3;--ac2:#3346d3;--on:#fff;--acs:#e8ebfc;--ok:#16804f;--warn:#c2272d;--o1:#b3bcff;--o2:#3a4de0;--o3:#121a73;--shadow:0 1px 2px rgb(20 24 50/.04),0 8px 28px rgb(20 24 50/.06)}
+:root[data-skin=night]{color-scheme:dark;--bg:#09090b;--card:#131316;--sf:#1b1b1f;--line:#26262c;--ink:#ededf1;--mute:#8d8d97;--ac:#a7b0ff;--ac2:#a7b0ff;--on:#09090b;--acs:#20223a;--ok:#5fd39a;--warn:#ff8a8f;--o1:#d3d8ff;--o2:#5b66d6;--o3:#15183d;--shadow:0 1px 2px rgb(0 0 0/.5),0 10px 30px rgb(0 0 0/.35)}
+:root[data-skin=iron]{color-scheme:dark;--bg:#110607;--card:#1c0b0d;--sf:#2a1113;--line:#43191b;--ink:#fbefe2;--mute:#c8a596;--ac:#f2b632;--ac2:#d7263d;--on:#1c0b00;--acs:#3d1b0f;--ok:#f2b632;--warn:#ff5a5f;--o1:#fff0bf;--o2:#e3a31c;--o3:#8c0f1d;--hf:Rajdhani,Inter,sans-serif;--hw:700;--shadow:0 0 0 1px rgb(242 182 50/.08),0 10px 30px rgb(0 0 0/.4)}
+:root[data-skin=tron]{color-scheme:dark;--bg:#02050a;--card:#061019;--sf:#0a1826;--line:#10364b;--ink:#dcf8ff;--mute:#6ea5b7;--ac:#2de2ff;--ac2:#2de2ff;--on:#00141b;--acs:#062c3b;--ok:#2dffb3;--warn:#ff4fa3;--o1:#e6fdff;--o2:#19c6ff;--o3:#003654;--hf:Orbitron,Inter,sans-serif;--hw:500;--glow:0 0 12px rgb(45 226 255/.55);--shadow:0 0 0 1px rgb(45 226 255/.22),0 0 22px rgb(45 226 255/.07)}
+:root[data-skin=soft]{color-scheme:light;--bg:#eff4ed;--card:#fafcf8;--sf:#e4ece0;--line:#d5e1cf;--ink:#22302a;--mute:#66766b;--ac:#4a8a5c;--ac2:#4a8a5c;--on:#fff;--acs:#dcebdf;--ok:#3f7f52;--warn:#b5523f;--o1:#dcf3df;--o2:#5fa070;--o3:#21503a;--shadow:0 1px 2px rgb(30 60 40/.05),0 8px 26px rgb(30 60 40/.07)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;transition:background .3s,color .3s}
+h1,h2,h3{font-family:var(--hf);font-weight:var(--hw);line-height:1.12;margin:0;text-wrap:balance;letter-spacing:-.01em}
+:root[data-skin=tron] h1,:root[data-skin=tron] h2,:root[data-skin=tron] h3,:root[data-skin=tron] .clock{text-shadow:var(--glow);letter-spacing:.02em}
+h1{font-size:clamp(28px,3.2vw,38px)}h2{font-size:20px}h3{font-size:17px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;background:var(--sf);border:1px solid var(--line);font-weight:500;white-space:nowrap;transition:filter .15s}
+.btn:hover{filter:brightness(1.06)}
+.btn.pri{background:var(--ac);color:var(--on);border-color:transparent;box-shadow:var(--glow)}
+.btn.sm{min-height:38px;padding:0 13px;font-size:14px}
+input,select,textarea{min-height:44px;font-size:16px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);width:100%}
+input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--ac)}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);height:100vh;height:100dvh}
+.rail{padding:22px 14px;display:flex;flex-direction:column;gap:4px;background:var(--card);border-right:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font:var(--hw) 23px var(--hf);padding:2px 10px 20px}
+.brand svg{width:32px;height:32px}
+.nav{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 12px;border-radius:12px;color:var(--mute);font-weight:500;text-align:left;transition:background .15s,color .15s}
+.nav:hover{background:var(--sf);color:var(--ink)}
+.nav svg{width:20px;height:20px;flex:none}
+.nav[aria-current=true]{background:var(--acs);color:var(--ac)}
+.rail .sp{flex:1}
+.vstat{font-size:13px;color:var(--mute);padding:8px 12px;display:flex;gap:8px;align-items:center}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mute);flex:none}.dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+main{overflow:auto;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:10px;padding:24px clamp(16px,3vw,40px) 6px;padding-top:max(24px,env(safe-area-inset-top))}
+.top .g{flex:1}.sub{color:var(--mute);font-size:15px;margin-top:4px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 12px;border-radius:15px;background:var(--sf);font-size:13px;color:var(--ink);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.pill.bad{background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn);font-weight:600}
+.clock{font:var(--hw) clamp(26px,3vw,36px) var(--hf);font-variant-numeric:tabular-nums;margin-right:6px}
+.iconb{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--mute)}
+.iconb:hover{background:var(--sf);color:var(--ink)}
+.iconb svg{width:21px;height:21px}
+.view{display:none;padding:14px clamp(16px,3vw,40px) 40px;flex:1}
+.view.on{display:block}
+.today{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:start}
+.stackc{display:grid;gap:20px}
+.card{border-radius:20px;padding:20px;background:var(--card);box-shadow:var(--shadow);border:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+.card>h2,.ch{display:flex;align-items:center;gap:8px;margin-bottom:12px}.ch h2{flex:1;margin:0}
+.banner{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--acs);border-radius:16px;padding:12px 16px;margin-bottom:16px}
+.banner p{margin:0;flex:1 1 240px;font-size:15px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.agenda{list-style:none;margin:0;padding:0}
+.agenda li{display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:12px;padding:10px 10px;border-radius:12px;align-items:center}
+.agenda li+li{margin-top:2px}
+.agenda .t{font:var(--hw) 20px/1.1 var(--hf);font-variant-numeric:tabular-nums;white-space:nowrap}
+.agenda .t small{display:block;font:12px Inter,sans-serif;color:var(--mute);margin-top:3px}
+.agenda .past{opacity:.45}.agenda .now{background:var(--acs)}.agenda .now .t{color:var(--ac)}
+.agenda .late .t{color:var(--warn)}
+.it{display:flex;gap:10px;align-items:center}
+.tag{font-size:13px;color:var(--mute)}
+.empty{color:var(--mute);padding:10px 0;font-size:15px}
+.x{width:36px;height:36px;border-radius:10px;color:var(--mute);display:grid;place-items:center;font-size:18px}.x:hover{background:var(--sf);color:var(--warn)}
+form.inline{display:grid;gap:8px;grid-template-columns:minmax(0,2fr) repeat(auto-fit,minmax(110px,1fr));margin:0 0 12px}
+.hide{display:none!important}
+.habits{display:flex;flex-wrap:wrap;gap:8px}
+.habit{display:flex;align-items:center;gap:4px;min-height:44px;padding:0 4px 0 6px;border-radius:22px;background:var(--sf)}
+.habit>button:first-child{min-height:44px;padding:0 8px}
+.habit.done{background:var(--acs);color:var(--ac)}
+.habit b{font-weight:600;font-size:13px;padding-right:2px}
+.assist{position:sticky;top:12px;display:flex;flex-direction:column;gap:12px}
+.orbw{display:grid;place-items:center}
+.orb{width:min(220px,56vw);aspect-ratio:1;cursor:pointer;border-radius:50%;filter:drop-shadow(0 10px 30px color-mix(in srgb,var(--o2) 40%,transparent))}
+.orb .r1,.orb .r2,.orb .r3{transform-origin:120px 120px;transition:transform .5s}
+.orb .r2{animation:spin 30s linear infinite}
+.orb.armed .r2{animation:pulse 1.2s ease-in-out infinite}.orb.armed .r3{animation:pulse 1.2s .3s ease-in-out infinite}
+.orb.thinking .r2{animation:spin 2.4s linear infinite}
+.orb.speaking .r1{animation:pulse .7s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.orb *{animation:none!important}}
+.cap{text-align:center;color:var(--mute);font-size:14px;min-height:21px}
+.log{display:flex;flex-direction:column;gap:10px}
+.msg{max-width:88%;padding:10px 14px;border-radius:18px;font-size:15px;overflow-wrap:anywhere}
+.msg.user{align-self:flex-end;background:var(--ac);color:var(--on);border-bottom-right-radius:5px}
+.msg.assistant{align-self:flex-start;background:var(--sf);border-bottom-left-radius:5px}
+.msg.pending{color:var(--mute)}
+.composer{display:flex;gap:8px;align-items:flex-end}
+.composer textarea{resize:none;min-height:48px;max-height:140px;border-radius:24px;padding:12px 16px}
+.mic,.send{width:48px;height:48px;border-radius:50%;flex:none;display:grid;place-items:center}
+.mic{background:var(--sf)}.mic svg,.send svg{width:22px;height:22px}.mic.live{background:var(--ac);color:var(--on)}
+.send{background:var(--ac);color:var(--on);box-shadow:var(--glow)}
+.chatv{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:24px}
+.chatcol{display:flex;flex-direction:column;gap:14px;min-height:62vh}
+.chatcol .log{flex:1}
+.sugg{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:36px;padding:0 13px;border-radius:18px;background:var(--sf);font-size:14px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--ac);color:var(--on)}
+.tasks{list-style:none;margin:0;padding:0}
+.tasks li{display:flex;gap:12px;align-items:center;padding:9px 4px;border-top:1px solid var(--line)}
+.tasks li:first-child{border-top:0}
+.tasks .tt{flex:1}.tasks .done .tt span{text-decoration:line-through;color:var(--mute)}
+.ck{width:26px;height:26px;border-radius:8px;border:2px solid var(--mute);flex:none;display:grid;place-items:center;font-size:14px;opacity:.8}
+.ck.on{background:var(--ac);border-color:var(--ac);color:var(--on);opacity:1}
+.pr{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:8px;vertical-align:middle}
+.p1{background:var(--warn)}.p2{background:var(--ac)}.p3{background:var(--line)}
+.due{font-size:13px;color:var(--mute);white-space:nowrap}.due.late{color:var(--warn);font-weight:600}
+.tgroups{display:grid;gap:16px}
+.projs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.proj{cursor:pointer;transition:transform .15s}.proj:hover{transform:translateY(-2px)}
+.bar{height:8px;border-radius:4px;background:var(--sf);overflow:hidden;margin:12px 0 8px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ac2),var(--ac));border-radius:4px}
+.focus{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.ring{position:relative;width:min(300px,76vw);aspect-ratio:1;margin:0 auto}
+.ring svg{position:absolute;inset:0;width:100%;height:100%}
+.ring .val{position:absolute;inset:0;display:grid;place-items:center;align-content:center;text-align:center}
+.ring .val b{font:var(--hw) clamp(42px,7vw,60px) var(--hf);font-variant-numeric:tabular-nums}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:150px;margin-top:12px}
+.week div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:12px;color:var(--mute);gap:4px}
+.week i{display:block;width:100%;max-width:34px;background:linear-gradient(180deg,var(--ac),var(--ac2));border-radius:7px 7px 3px 3px;min-height:3px}
+.set{display:grid;gap:16px;max-width:780px}
+.set .card{display:grid;gap:14px}
+.set label{display:grid;gap:6px;font-size:14px;color:var(--mute)}
+.sw{display:flex!important;align-items:center;justify-content:space-between;gap:12px;color:var(--ink)!important;font-size:16px!important}
+.help{font-size:14px;color:var(--mute);margin:0}
+.skins{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+.skin{border-radius:16px;padding:10px;border:2px solid var(--line);text-align:left;display:grid;gap:8px;font-size:14px;font-weight:500;background:var(--card)}
+.skin[aria-pressed=true]{border-color:var(--ac)}
+.skin i{display:flex;height:44px;border-radius:10px;overflow:hidden}.skin i b{flex:1}
+.log2{font:12px/1.4 ui-monospace,monospace;background:var(--sf);border-radius:10px;padding:10px;max-height:160px;overflow:auto;white-space:pre-wrap;margin:0}
+.tabbar{display:none}
+#notes{position:fixed;right:20px;bottom:20px;display:flex;flex-direction:column;gap:10px;z-index:20;width:min(380px,calc(100vw - 24px));pointer-events:none}
+.note{pointer-events:auto;background:var(--card);color:var(--ink);border-radius:18px;padding:14px 14px 12px 16px;box-shadow:0 12px 40px rgb(0 0 0/.22),0 0 0 1px var(--line);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;animation:in .3s ease-out}
+.note.scold{box-shadow:0 12px 40px rgb(0 0 0/.25),0 0 0 2px var(--warn)}
+.note .ni{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--o1),var(--o2) 55%,var(--o3));grid-row:span 2}
+.note .nh{font-size:13px;color:var(--mute);display:flex;gap:8px;align-items:center}.note .nh b{color:var(--ink)}
+.note .nb{grid-column:2/4;font-size:15px;overflow-wrap:anywhere}
+.note .na{grid-column:2/4;display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.note .x{width:30px;height:30px;margin:-6px -6px 0 0}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}
+@media(max-width:1000px){.today,.focus,.chatv{grid-template-columns:minmax(0,1fr)}.assist{position:static;order:-1}.chatv>.orbw{display:none}}
+@media(max-width:760px){
+ .app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+ .rail{display:none}
+ .tabbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--line);background:var(--card);padding-bottom:env(safe-area-inset-bottom)}
+ .tabbar .nav{flex-direction:column;gap:2px;font-size:11px;padding:6px 0;min-height:58px;justify-content:center;text-align:center;border-radius:0}
+ .top{padding-top:max(16px,env(safe-area-inset-top))}.clock{display:none}
+ .orb{width:140px}
+ .card{padding:16px;border-radius:18px}
+ .agenda li{grid-template-columns:58px minmax(0,1fr) auto;padding:9px 6px}.agenda .t{font-size:18px}
+ form.inline{grid-template-columns:repeat(2,minmax(0,1fr))}form.inline>:first-child{grid-column:1/-1}
+ #notes{top:max(10px,env(safe-area-inset-top));bottom:auto;right:12px;left:12px;width:auto}
+ @keyframes in{from{opacity:0;transform:translateY(-14px)}}
+}
+</style>
+</head>
+<body>
+<div class="app">
+ <aside class="rail" id="rail">
+  <div class="brand"><svg viewBox="0 0 32 32"><defs><radialGradient id="bg1" cx="35%" cy="30%" r="75%"><stop offset="0" style="stop-color:var(--o1)"/><stop offset=".6" style="stop-color:var(--o2)"/><stop offset="1" style="stop-color:var(--o3)"/></radialGradient></defs><circle cx="16" cy="16" r="15" fill="url(#bg1)"/><circle cx="16" cy="16" r="7.5" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="2.2"/><circle cx="16" cy="16" r="2.8" fill="#fff"/></svg>Midas</div>
+ </aside>
+ <main id="main">
+  <header class="top">
+   <div class="g"><h1 id="greet">Hello</h1><div class="sub"><span id="dateline"></span><span class="pill hide" id="nextPill"></span><button class="pill bad hide" id="latePill"></button></div></div>
+   <div class="clock" id="clock"></div>
+   <button class="iconb" id="skinBtn" aria-label="Change theme" title="Theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.9 1.2-1.8-.5-1-.1-2.2 1.2-2.2H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10.5" cy="7" r="1.2" fill="currentColor"/><circle cx="15" cy="7.5" r="1.2" fill="currentColor"/></svg></button>
+   <button class="iconb hide" id="hideBtn" title="Hide to tray" aria-label="Hide to tray"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/></svg></button>
+   <button class="iconb" id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+  </header>
+
+  <section class="view on" id="v-today">
+   <div class="banner hide" id="deskBanner"><p id="deskBannerText"></p><button class="btn pri sm" id="deskBannerBtn"></button></div>
+   <div class="today">
+    <div class="stackc">
+     <div class="card">
+      <div class="ch"><h2 data-t="briefing">Briefing</h2><button class="btn sm" id="briefBtn" data-t="briefMe">Brief me</button><button class="btn sm" id="planBtn" data-t="planDay">Plan my day</button></div>
+      <p id="briefText" style="margin:0;font-size:15px"></p>
+     </div>
+     <div class="card">
+      <div class="ch"><h2 id="dayTitle">Today</h2><button class="x" id="dayPrev" aria-label="Previous day">‹</button><button class="btn sm" id="dayToday" data-t="today">Today</button><button class="x" id="dayNext" aria-label="Next day">›</button><button class="btn pri sm" id="evAddBtn" data-t="addEvent">Add event</button></div>
+      <form class="inline hide" id="evForm"><input id="evTitle" data-tp="title" placeholder="Title" required><input id="evDate" type="date" required><input id="evStart" type="time" required><input id="evEnd" type="time"><button class="btn pri" data-t="add">Add</button></form>
+      <ol class="agenda" id="agenda"></ol>
+     </div>
+     <div class="card">
+      <div class="ch"><h2 data-t="habits">Habits</h2></div>
+      <div class="habits" id="habits"></div>
+      <form class="row" id="habitForm" style="margin-top:12px"><input id="habitName" data-tp="newHabit" placeholder="New habit" style="flex:1 1 200px;width:auto"><button class="btn" data-t="add">Add</button></form>
+     </div>
+    </div>
+    <div class="card assist">
+     <div class="orbw"><svg class="orb" id="orb1" viewBox="0 0 240 240" role="button" aria-label="Talk to Midas"><use href="#orbG"/></svg></div>
+     <div class="cap" id="cap1"></div>
+     <div class="log" id="miniLog"></div>
+     <form class="composer" data-composer><button type="button" class="mic" data-mic aria-label="Voice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><textarea rows="1" data-tp="ask" placeholder="Ask Midas anything…"></textarea><button class="send" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
+    </div>
+   </div>
+  </section>
+
+  <section class="view" id="v-chat">
+   <div class="chatv">
+    <div class="orbw" style="align-content:start;gap:8px"><svg class="orb" id="orb2" viewBox="0 0 240 240" role="button" aria-label="Talk to Midas"><use href="#orbG"/></svg><div class="cap" id="cap2"></div></div>
+    <div class="card chatcol">
+     <div class="sugg" id="sugg"></div>
+     <div class="log" id="log"></div>
+     <form class="composer" data-composer><button type="button" class="mic" data-mic aria-label="Voice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><textarea rows="1" data-tp="ask" placeholder="Ask Midas anything…"></textarea><button class="send" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
+     <div class="row"><button class="btn sm" id="clearChat" data-t="clearChat">Clear chat</button></div>
+    </div>
+   </div>
+  </section>
+
+  <section class="view" id="v-tasks">
+   <div class="card" style="margin-bottom:16px">
+    <form class="inline" id="taskForm"><input id="tTitle" data-tp="newTask" placeholder="New task" required><input id="tDue" type="date"><input id="tTime" type="time"><select id="tProj"></select><select id="tPrio"><option value="1" data-t="high">High</option><option value="2" selected data-t="med">Medium</option><option value="3" data-t="low">Low</option></select><button class="btn pri" data-t="add">Add</button></form>
+    <div class="sugg" id="tFilter"></div>
+   </div>
+   <div class="tgroups" id="taskGroups"></div>
+  </section>
+
+  <section class="view" id="v-projects">
+   <div class="card" style="margin-bottom:16px"><form class="inline" id="projForm" style="margin:0"><input id="pName" data-tp="newProject" placeholder="New project" required><input id="pDead" type="date"><button class="btn pri" data-t="add">Add</button></form></div>
+   <div class="projs" id="projs"></div>
+  </section>
+
+  <section class="view" id="v-focus">
+   <div class="focus">
+    <div class="card">
+     <div class="ring"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="88" fill="none" stroke="var(--sf)" stroke-width="12"/><circle id="ringArc" cx="100" cy="100" r="88" fill="none" stroke="var(--ac)" stroke-width="12" stroke-linecap="round" transform="rotate(-90 100 100)" stroke-dasharray="553" stroke-dashoffset="0"/></svg><div class="val"><b id="fTime">25:00</b><span class="tag" id="fLabel"></span></div></div>
+     <div class="row" style="justify-content:center;margin-top:16px"><button class="chip" data-min="15">15</button><button class="chip" data-min="25">25</button><button class="chip" data-min="50">50</button><button class="chip" data-min="90">90</button></div>
+     <div class="row" style="justify-content:center;margin-top:12px"><input id="fWhat" data-tp="focusOn" placeholder="What are you focusing on?" style="max-width:320px"></div>
+     <div class="row" style="justify-content:center;margin-top:12px"><button class="btn pri" id="fStart" data-t="start">Start</button><button class="btn" id="fReset" data-t="reset">Reset</button></div>
+    </div>
+    <div class="card">
+     <h2 data-t="focusToday">Focus today</h2>
+     <div class="clock" id="fToday" style="margin:8px 0 18px">0 min</div>
+     <h2 data-t="week">This week</h2>
+     <p class="help" data-t="weekHelp" style="margin-top:6px">Focus minutes (bars) and tasks completed (numbers) per day.</p>
+     <div class="week" id="week"></div>
+    </div>
+   </div>
+  </section>
+
+  <section class="view" id="v-settings">
+   <div class="set">
+    <div class="card">
+     <h2 data-t="theme">Theme</h2>
+     <div class="skins" id="skins"></div>
+    </div>
+    <div class="card">
+     <h2 data-t="personality">Personality</h2>
+     <label><span data-t="attitude">How Midas talks to you</span><select id="sAtt"><option value="savage" data-t="attSavage">Savage: roasts you, swears freely</option><option value="sassy" data-t="attSassy">Sassy: sarcastic, no swearing</option><option value="polite" data-t="attPolite">Polite butler</option></select></label>
+     <label class="sw"><span data-t="nagOn">Scold me when I skip reminders and tasks</span><input type="checkbox" id="sNag"></label>
+     <label><span data-t="nagEvery">Keep nagging every (hours)</span><input id="sNagEvery" type="number" min="0.5" max="24" step="0.5"></label>
+     <label class="sw"><span data-t="speakScold">Say the scolding out loud</span><input type="checkbox" id="sSpeakScold"></label>
+     <div class="row"><button class="btn sm" id="testScold" data-t="testScold">Test a scolding</button></div>
+     <p class="help" data-t="nagHelp">A task with a time counts as skipped 30 minutes after that time; without a time, after 21:00 on its day. Reminders count as skipped until you press Done. Quiet between 23:00 and 08:00.</p>
+    </div>
+    <div class="card">
+     <h2 data-t="general">General</h2>
+     <label><span data-t="language">Language</span><select id="sLang"><option value="en">English</option><option value="ru">Русский</option></select></label>
+     <label><span data-t="yourName">Your name</span><input id="sName"></label>
+     <label><span data-t="speakMode">Speak replies</span><select id="sSpeak"><option value="voice" data-t="spVoice">When I use my voice</option><option value="always" data-t="spAlways">Always</option><option value="never" data-t="spNever">Never</option></select></label>
+     <label><span data-t="lead">Remind me before events (minutes)</span><input id="sLead" type="number" min="0" max="240"></label>
+     <div class="row"><button class="btn sm" id="testNote" data-t="testNote">Test a notification</button></div>
+    </div>
+    <div class="card" id="deskCard">
+     <h2 data-t="desktop">PC app</h2>
+     <p class="help" id="deskHelp"></p>
+     <div class="row" id="deskBtns"></div>
+    </div>
+    <div class="card">
+     <h2 data-t="voice">Voice</h2>
+     <p class="help" id="voiceHelp"></p>
+     <label><span data-t="voiceLang">Listen for</span><select id="sVLang"><option value="auto" data-t="vAuto">English + Russian</option><option value="en">English</option><option value="ru">Русский</option></select></label>
+     <label><span data-t="wake">Wake words (comma separated)</span><input id="sWake"></label>
+     <div class="row" id="voiceBtns"></div>
+     <pre class="log2 hide" id="voiceLog"></pre>
+    </div>
+    <div class="card">
+     <h2 data-t="data">Your data</h2>
+     <p class="help" id="syncHelp"></p>
+     <div class="row"><button class="btn sm" id="copyData" data-t="copyData">Copy all data as JSON</button></div>
+    </div>
+   </div>
+  </section>
+ </main>
+ <nav class="tabbar" id="tabbar"></nav>
+</div>
+<div id="notes" aria-live="polite"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <radialGradient id="og" cx="38%" cy="32%" r="72%"><stop offset="0" style="stop-color:var(--o1)"/><stop offset=".55" style="stop-color:var(--o2)"/><stop offset="1" style="stop-color:var(--o3)"/></radialGradient>
+ <radialGradient id="oh" cx="50%" cy="50%" r="50%"><stop offset=".55" style="stop-color:var(--o2);stop-opacity:.25"/><stop offset="1" style="stop-color:var(--o2);stop-opacity:0"/></radialGradient>
+ <g id="orbG"><circle class="r3" cx="120" cy="120" r="118" fill="url(#oh)"/><circle class="r2" cx="120" cy="120" r="96" fill="none" style="stroke:var(--o2)" stroke-opacity=".45" stroke-width="2" stroke-dasharray="3 9"/><circle class="r1" cx="120" cy="120" r="74" fill="url(#og)"/><ellipse cx="100" cy="92" rx="30" ry="15" fill="#fff" opacity=".25"/><circle cx="120" cy="120" r="40" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="3"/><circle cx="120" cy="120" r="12" fill="#fff"/></g>
+</defs></svg>
+
+<script type="text/plain" id="pysrc">import sys, os, json, queue
+BASE = os.path.dirname(os.path.abspath(__file__))
+MODELS = {"en": ("vosk-model-small-en-us-0.15", "model-en"), "ru": ("vosk-model-small-ru-0.22", "model-ru")}
+
+def out(**k):
+    print(json.dumps(k, ensure_ascii=False), flush=True)
+
+def setup():
+    import urllib.request, zipfile
+    for lang, (name, folder) in MODELS.items():
+        dest = os.path.join(BASE, folder)
+        if os.path.isdir(dest):
+            out(type="setup", lang=lang, pct=100)
+            continue
+        url = "https://alphacephei.com/vosk/models/" + name + ".zip"
+        zp = os.path.join(BASE, name + ".zip")
+        last = [-5]
+        def hook(n, bs, total):
+            if total > 0:
+                p = min(100, n * bs * 100 // total)
+                if p >= last[0] + 5:
+                    last[0] = p
+                    out(type="setup", lang=lang, pct=p)
+        urllib.request.urlretrieve(url, zp, hook)
+        with zipfile.ZipFile(zp) as z:
+            z.extractall(BASE)
+        os.remove(zp)
+        os.rename(os.path.join(BASE, name), dest)
+        out(type="setup", lang=lang, pct=100)
+    out(type="setup_done")
+
+def listen(lang):
+    import sounddevice as sd
+    from vosk import Model, KaldiRecognizer, SetLogLevel
+    SetLogLevel(-1)
+    recs = {}
+    for l, (name, folder) in MODELS.items():
+        p = os.path.join(BASE, folder)
+        if lang in ("auto", l) and os.path.isdir(p):
+            r = KaldiRecognizer(Model(p), 16000)
+            r.SetWords(True)
+            recs[l] = r
+    if not recs:
+        out(type="error", msg="No speech models found. Run voice setup.")
+        return
+    q = queue.Queue()
+    def cb(data, frames, t, status):
+        q.put(bytes(data))
+    last = {}
+    with sd.RawInputStream(samplerate=16000, blocksize=4000, dtype="int16", channels=1, callback=cb):
+        out(type="ready", langs=list(recs))
+        while True:
+            data = q.get()
+            for l, r in recs.items():
+                if r.AcceptWaveform(data):
+                    res = json.loads(r.Result())
+                    text = res.get("text", "").strip()
+                    words = res.get("result", [])
+                    conf = sum(w.get("conf", 0) for w in words) / len(words) if words else 0
+                    last[l] = ""
+                    if text:
+                        out(type="final", lang=l, text=text, conf=round(conf, 3))
+                else:
+                    p = json.loads(r.PartialResult()).get("partial", "")
+                    if p and p != last.get(l):
+                        last[l] = p
+                        out(type="partial", lang=l, text=p)
+
+if __name__ == "__main__":
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
+    a = sys.argv[1:]
+    try:
+        if "--setup" in a:
+            setup()
+        else:
+            listen(a[a.index("--lang") + 1] if "--lang" in a else "auto")
+    except Exception as e:
+        out(type="error", msg=str(e))
+        sys.exit(1)
+</script>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MEM={};
+const LS={get(k,d){if(k in MEM)return JSON.parse(MEM[k]);try{const v=localStorage.getItem('atlas.'+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){MEM[k]=JSON.stringify(v);try{localStorage.setItem('atlas.'+k,MEM[k])}catch{}}};
+const use=n=>{try{return window.claude&&window.claude.use?Promise.resolve(window.claude.use(n)).catch(()=>null):Promise.resolve(null)}catch{return Promise.resolve(null)}};
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date());
+const pD=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(s,n)=>{const d=pD(s);d.setDate(d.getDate()+n);return ymd(d)};
+const at=(date,time)=>{const d=pD(date);const[h,m]=(time||'00:00').split(':').map(Number);d.setHours(h||0,m||0,0,0);return d};
+const hm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
+const uid=k=>k+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+const OLD_WAKE='atlas, атлас, jarvis, джарвис',NEW_WAKE='midas, мидас, jarvis, джарвис';
+const cfg=Object.assign({lang:(navigator.language||'').startsWith('ru')?'ru':'en',name:'',speak:'voice',lead:10,vlang:'auto',wake:NEW_WAKE,voiceReady:false,py:'',skin:'auto',att:'savage',nag:true,nagEvery:2,speakScold:true},LS.get('cfg',{}));
+if(cfg.wake===OLD_WAKE)cfg.wake=NEW_WAKE;
+const saveCfg=()=>LS.set('cfg',cfg);
+
+const T={en:{today:'Today',chat:'Assistant',tasks:'Tasks',projects:'Projects',focus:'Focus',settings:'Settings',
+g0:'Good night',g1:'Good morning',g2:'Good afternoon',g3:'Good evening',briefing:'Briefing',briefMe:'Brief me',planDay:'Plan my day',ask:'Ask Midas anything…',addEvent:'Add event',title:'Title',add:'Add',
+nothing:'Nothing scheduled.',habits:'Habits',newHabit:'New habit',newTask:'New task',high:'High',med:'Medium',low:'Low',noProject:'No project',all:'All',upcoming:'Upcoming',done:'Done',overdue:'Overdue',
+newProject:'New project',left:'d left',overdueBy:'overdue',noTasks:'No tasks here.',noProjects:'No projects yet. Add one above or ask Midas.',start:'Start',pause:'Pause',resume:'Resume',reset:'Reset',focusOn:'What are you focusing on?',
+focusToday:'Focus today',week:'This week',weekHelp:'Focus minutes (bars) and tasks completed (numbers) per day.',general:'General',language:'Language',yourName:'Your name',speakMode:'Speak replies',spVoice:'When I use my voice',spAlways:'Always',spNever:'Never',
+lead:'Remind me before events (minutes)',desktop:'PC app',voice:'Voice',voiceLang:'Listen for',vAuto:'English + Russian',wake:'Wake words (comma separated)',data:'Your data',copyData:'Copy all data as JSON',clearChat:'Clear chat',
+theme:'Theme',personality:'Personality',attitude:'How Midas talks to you',attSavage:'Savage: roasts you, swears freely',attSassy:'Sassy: sarcastic, no swearing',attPolite:'Polite butler',nagOn:'Scold me when I skip reminders and tasks',nagEvery:'Keep nagging every (hours)',speakScold:'Say the scolding out loud',testScold:'Test a scolding',testNote:'Test a notification',
+nagHelp:'A task with a time counts as skipped 30 minutes after that time; without a time, after 21:00 on its day. Reminders count as skipped until you press Done. Quiet between 23:00 and 08:00.',
+sk_auto:'Auto',sk_day:'Day',sk_night:'Night',sk_iron:'Iron',sk_tron:'Grid',sk_soft:'Soft green',
+noAI:'Claude is not available in this view. Open Midas on claude.ai or in the Claude app.',err:'Something went wrong:',rate:'Too many requests right now. Try again in a minute.',thinking:'Thinking…',
+listening:'Listening…',sayWake:'Say “{w}” or tap the orb',tapOrb:'Tap the orb or the mic to talk',reminder:'Reminder',focusDone:'Focus session done',copied:'Copied',next:'Next',lateN:'{n} overdue',snooze:'Snooze 10 min',scolding:'Scolding',now:'now',
+briefLocal:'{e} events and {t} tasks today.',briefNone:'A clear day: nothing scheduled and no tasks due.',
+s1:'What does my day look like?',s2:'Add a task: call the bank tomorrow at 10',s3:'Plan my week',s4:'Remind me in 20 minutes to stretch',s5:'Roast me for what I haven’t done',
+installDesk:'Install as PC app',openDesk:'Open PC app',deskInstallHelp:'Install Midas as a Windows app: it gets a tray icon (under the ^ arrow on the taskbar), a hotkey and notifications in the bottom-right corner.',
+deskNA:'The PC app (tray icon, hotkey, offline voice, Windows notifications) installs from the Claude desktop app. Your data syncs here either way.',
+deskOn:'Tray icon, Ctrl+Shift+Space hotkey and Windows notifications are on. Use “Hide to tray” (the – button) instead of closing the window so Midas keeps running.',
+enableDesk:'Turn on tray, hotkey & notifications',deskBanner:'Turn on the tray icon, hotkey and notifications so Midas can run in the background.',autostartOn:'Start with Windows: on',autostartOff:'Start with Windows',
+voiceDesk:'Offline speech recognition for English and Russian runs on your PC (Vosk). Setup installs two Python packages and downloads two ~45 MB models. Then say a wake word and your request, e.g. “Jarvis, what is next?” Alt+Shift+A also starts listening.',
+voiceWeb:'Tap the mic to dictate. Hands-free wake words work in the PC app.',voiceNone:'Voice input is not offered in this view. On a phone, use your keyboard’s mic key to dictate; the PC app listens for wake words.',
+setupVoice:'Set up voice',startVoice:'Start listening',stopVoice:'Stop listening',needPy:'Python 3 is needed for offline voice. Install it from python.org (tick “Add to PATH”), then press Set up voice again.',
+syncCloud:'Synced to your Claude account: your PC and phone see the same tasks, events and projects.',syncLocal:'Saved on this device only (sign in to Claude to sync between devices).',
+vOn:'Voice on',vOff:'Voice off',quick:'Quick add…',open:'Open Midas',focus25:'Focus 25 min',testMsg:'This is how Midas reminders look.'},
+ru:{today:'Сегодня',chat:'Ассистент',tasks:'Задачи',projects:'Проекты',focus:'Фокус',settings:'Настройки',
+g0:'Доброй ночи',g1:'Доброе утро',g2:'Добрый день',g3:'Добрый вечер',briefing:'Сводка',briefMe:'Сводка',planDay:'Спланировать день',ask:'Спросите Мидаса…',addEvent:'Событие',title:'Название',add:'Добавить',
+nothing:'Ничего не запланировано.',habits:'Привычки',newHabit:'Новая привычка',newTask:'Новая задача',high:'Высокий',med:'Средний',low:'Низкий',noProject:'Без проекта',all:'Все',upcoming:'Скоро',done:'Готово',overdue:'Просрочено',
+newProject:'Новый проект',left:'дн.',overdueBy:'просрочен',noTasks:'Здесь пока пусто.',noProjects:'Проектов пока нет. Добавьте выше или попросите Мидаса.',start:'Старт',pause:'Пауза',resume:'Дальше',reset:'Сброс',focusOn:'На чём фокусируемся?',
+focusToday:'Фокус сегодня',week:'Эта неделя',weekHelp:'Минуты фокуса (столбцы) и выполненные задачи (числа) по дням.',general:'Общие',language:'Язык',yourName:'Ваше имя',speakMode:'Озвучивать ответы',spVoice:'Когда говорю голосом',spAlways:'Всегда',spNever:'Никогда',
+lead:'Напоминать до события (минут)',desktop:'Приложение для ПК',voice:'Голос',voiceLang:'Слушать',vAuto:'Английский + русский',wake:'Слова активации (через запятую)',data:'Ваши данные',copyData:'Скопировать данные (JSON)',clearChat:'Очистить чат',
+theme:'Тема',personality:'Характер',attitude:'Как Мидас с вами говорит',attSavage:'Жёстко: стыдит и матерится',attSassy:'С сарказмом, без мата',attPolite:'Вежливый дворецкий',nagOn:'Ругать, если я не делаю задачи и напоминания',nagEvery:'Пилить каждые (часов)',speakScold:'Ругать вслух',testScold:'Проверить ругань',testNote:'Проверить уведомление',
+nagHelp:'Задача со временем считается пропущенной через 30 минут после него; без времени — после 21:00 того дня. Напоминание считается пропущенным, пока вы не нажмёте «Готово». Тишина с 23:00 до 08:00.',
+sk_auto:'Авто',sk_day:'День',sk_night:'Ночь',sk_iron:'Железо',sk_tron:'Неон',sk_soft:'Мягкий зелёный',
+noAI:'Claude недоступен в этом окне. Откройте Мидаса на claude.ai или в приложении Claude.',err:'Что-то пошло не так:',rate:'Слишком много запросов. Попробуйте через минуту.',thinking:'Думаю…',
+listening:'Слушаю…',sayWake:'Скажите «{w}» или нажмите на сферу',tapOrb:'Нажмите на сферу или микрофон',reminder:'Напоминание',focusDone:'Сессия фокуса завершена',copied:'Скопировано',next:'Дальше',lateN:'Просрочено: {n}',snooze:'Отложить на 10 мин',scolding:'Взбучка',now:'сейчас',
+briefLocal:'Сегодня событий: {e}, задач: {t}.',briefNone:'Свободный день: ни событий, ни задач.',
+s1:'Что у меня сегодня?',s2:'Добавь задачу: позвонить в банк завтра в 10',s3:'Спланируй мою неделю',s4:'Напомни через 20 минут размяться',s5:'Отругай меня за несделанное',
+installDesk:'Установить на ПК',openDesk:'Открыть на ПК',deskInstallHelp:'Установите Мидаса как приложение Windows: значок в трее (под стрелкой ^ на панели задач), горячая клавиша и уведомления в правом нижнем углу.',
+deskNA:'Приложение для ПК (трей, горячая клавиша, офлайн-голос, уведомления Windows) ставится из приложения Claude. Данные синхронизируются в любом случае.',
+deskOn:'Значок в трее, Ctrl+Shift+Space и уведомления Windows включены. Сворачивайте в трей кнопкой «–», а не закрывайте окно, чтобы Мидас работал в фоне.',
+enableDesk:'Включить трей, клавишу и уведомления',deskBanner:'Включите значок в трее, горячую клавишу и уведомления, чтобы Мидас работал в фоне.',autostartOn:'Запуск с Windows: вкл',autostartOff:'Запускать с Windows',
+voiceDesk:'Офлайн-распознавание английского и русского работает на вашем ПК (Vosk). Настройка ставит два пакета Python и скачивает две модели по ~45 МБ. Затем скажите слово активации и запрос, например «Джарвис, что дальше?». Alt+Shift+A тоже включает прослушивание.',
+voiceWeb:'Нажмите на микрофон, чтобы надиктовать. Слова активации работают в приложении для ПК.',voiceNone:'Голосовой ввод здесь недоступен. На телефоне используйте микрофон на клавиатуре; приложение для ПК слушает слова активации.',
+setupVoice:'Настроить голос',startVoice:'Начать слушать',stopVoice:'Перестать слушать',needPy:'Для офлайн-голоса нужен Python 3. Установите его с python.org (отметьте «Add to PATH») и снова нажмите «Настроить голос».',
+syncCloud:'Синхронизируется с вашим аккаунтом Claude: ПК и телефон видят одни и те же задачи, события и проекты.',syncLocal:'Хранится только на этом устройстве (войдите в Claude для синхронизации).',
+vOn:'Голос вкл',vOff:'Голос выкл',quick:'Быстро добавить…',open:'Открыть Мидаса',focus25:'Фокус 25 мин',testMsg:'Так выглядят напоминания Мидаса.'}};
+const t=k=>(T[cfg.lang]||T.en)[k]??T.en[k]??k;
+
+/* ---------- skins ---------- */
+const SKINS=[['auto',['#f5f6fa','#0e0f13','#3a4de0']],['day',['#ffffff','#eef0f5','#3346d3']],['night',['#09090b','#1b1b1f','#a7b0ff']],['iron',['#1c0b0d','#d7263d','#f2b632']],['tron',['#02050a','#0a1826','#2de2ff']],['soft',['#eff4ed','#dcebdf','#4a8a5c']]];
+function applySkin(){const r=document.documentElement;if(cfg.skin==='auto')r.removeAttribute('data-skin');else r.setAttribute('data-skin',cfg.skin);
+ $('#skins').innerHTML=SKINS.map(([k,c])=>`<button class="skin" data-skin="${k}" aria-pressed="${cfg.skin===k}"><i>${c.map(x=>`<b style="background:${x}"></b>`).join('')}</i>${esc(t('sk_'+k))}</button>`).join('');
+ if(DESK&&DESK.fs){DESK.app.dock.setIcon(drawIcon(256)).catch(()=>{});if(deskOn)armDesktop()}}
+$('#skinBtn').onclick=()=>{const ks=SKINS.map(s=>s[0]);cfg.skin=ks[(ks.indexOf(cfg.skin)+1)%ks.length];saveCfg();applySkin();toast(t('theme')+': '+t('sk_'+cfg.skin))};
+
+/* ---------- store ---------- */
+const S={items:new Map(),col:null,cloud:false};
+for(const it of LS.get('items',[]))if(it&&it.id)S.items.set(it.id,it);
+const all=k=>[...S.items.values()].filter(i=>i.kind===k);
+const persist=()=>LS.set('items',[...S.items.values()]);
+const clean=it=>{const c=JSON.parse(JSON.stringify(it));delete c.id;delete c._local;return c};
+function put(it){it.updated=Date.now();it.created=it.created||it.updated;if(!S.col)it._local=true;S.items.set(it.id,it);persist();
+ if(S.col)S.col.doc(it.id).set(clean(it)).catch(e=>toast('Sync: '+(e.message||e)));render();return it}
+function del(id){S.items.delete(id);persist();if(S.col)S.col.doc(id).delete().catch(()=>{});render()}
+function setDone(id,v){const x=S.items.get(id);if(!x)return;x.done=v;x.doneOn=v?today():null;if(v)delete x.snooze;put(x)}
+async function initCloud(){
+ const db=await use('db'),u=await use('user');if(!db||!u)return;let id;try{id=await u.id()}catch{return}if(!id)return;
+ S.col=db.collection('data/users/'+id);
+ S.col.onSnapshot(snap=>{
+  if(snap.metadata&&snap.metadata.fromCache&&!snap.docs.length)return;
+  const m=new Map();snap.docs.forEach(d=>m.set(d.id,{...d.data(),id:d.id}));
+  for(const it of S.items.values())if(it._local&&!m.has(it.id)){const c={...it};delete c._local;m.set(c.id,c);S.col.doc(c.id).set(clean(c)).catch(()=>{})}
+  S.items=m;S.cloud=true;persist();render();
+ },e=>toast('Sync off: '+(e.message||e)));
+}
+
+/* ---------- notifications ---------- */
+function chime(scold){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.type=scold?'square':'sine';o.frequency.value=scold?330:880;o.frequency.setValueAtTime(scold?220:660,a.currentTime+.14);g.gain.setValueAtTime(.0001,a.currentTime);g.gain.exponentialRampToValueAtTime(scold?.08:.2,a.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+.45);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+.5)}catch{}}
+function toast(s){note(s,{quiet:true,ttl:3500})}
+function note(text,o={}){
+ const box=$('#notes'),el=document.createElement('div');el.className='note'+(o.scold?' scold':'');
+ const ids=o.ids||[];
+ el.innerHTML=`<span class="ni"></span><div class="nh"><b>Midas</b><span>${esc(o.scold?t('scolding'):o.title||'')}</span><span>· ${esc(t('now'))}</span></div><button class="x" aria-label="Close">×</button><div class="nb"></div>${ids.length?`<div class="na"><button class="btn pri sm" data-nd>✓ ${esc(t('done'))}</button><button class="btn sm" data-ns>${esc(t('snooze'))}</button></div>`:''}`;
+ el.querySelector('.nb').textContent=text;
+ const close=()=>{el.remove()};
+ el.querySelector('.x').onclick=close;
+ if(ids.length){el.querySelector('[data-nd]').onclick=()=>{ids.forEach(id=>setDone(id,true));close()};
+  el.querySelector('[data-ns]').onclick=()=>{const until=Date.now()+10*60000;ids.forEach(id=>{const x=S.items.get(id);if(x){x.snooze=until;put(x)}});close()}}
+ box.appendChild(el);while(box.children.length>4)box.firstChild.remove();
+ setTimeout(close,o.ttl||(ids.length?60000:12000));
+ if(!o.quiet){chime(o.scold);if(DESK&&DESK.notification)DESK.notification.show({body:(o.scold?'🔥 ':'')+text.slice(0,290)}).catch(()=>{})}
+}
+function notify(text,o={}){note(text,o);if(cfg.speak==='always'||(o.scold&&cfg.speakScold))speak(text)}
+
+/* ---------- UI helpers ---------- */
+const ICONS={today:'<path d="M4 6h16M4 12h10M4 18h7"/>',chat:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',tasks:'<path d="M5 12l4 4 10-10"/>',projects:'<rect x="3" y="4" width="7" height="16" rx="2"/><rect x="14" y="4" width="7" height="10" rx="2"/>',focus:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',settings:'<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>'};
+const VIEWS=['today','chat','tasks','projects','focus'];
+function navHTML(v){return `<button class="nav" data-v="${v}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${ICONS[v]}</svg><span>${esc(t(v))}</span></button>`}
+function buildNav(){
+ const rail=$('#rail');rail.querySelectorAll('.nav,.sp,.vstat').forEach(e=>e.remove());
+ rail.insertAdjacentHTML('beforeend',[...VIEWS,'settings'].map(navHTML).join('')+'<div class="sp"></div><div class="vstat"><span class="dot" id="vDot"></span><span id="vStat"></span></div>');
+ $('#tabbar').innerHTML=VIEWS.map(navHTML).join('');
+ $$('.nav').forEach(b=>b.onclick=()=>show(b.dataset.v));markNav();
+}
+let view=[...VIEWS,'settings'].includes(location.hash.slice(1))?location.hash.slice(1):'today';
+function markNav(){$$('.nav').forEach(b=>b.setAttribute('aria-current',b.dataset.v===view))}
+function show(v){view=v;$$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));markNav();try{history.replaceState(null,'','#'+v)}catch{}$('#main').scrollTop=0}
+window.addEventListener('hashchange',()=>{const v=location.hash.slice(1);if([...VIEWS,'settings'].includes(v))show(v)});
+function applyLang(){document.documentElement.lang=cfg.lang;$$('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));$$('[data-tp]').forEach(e=>e.placeholder=t(e.dataset.tp));buildNav();applySkin();render();renderChat()}
+
+/* ---------- render ---------- */
+let day=today(),tFilter='all',projFilter=null;
+const loc=()=>cfg.lang==='ru'?'ru-RU':'en-US';
+function fmtDay(s){return pD(s).toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long'})}
+function shortDay(s){const td=today();if(s===td)return t('today');if(s===addDays(td,1))return cfg.lang==='ru'?'Завтра':'Tomorrow';return pD(s).toLocaleDateString(loc(),{day:'numeric',month:'short'})}
+function dayEntries(d){
+ const out=[];
+ for(const e of all('event'))if(e.date===d)out.push({id:e.id,time:e.start||'',end:e.end,title:e.title,meta:e.notes||'',k:'event'});
+ for(const x of all('task'))if(x.due===d&&x.time)out.push({id:x.id,time:x.time,title:x.title,meta:x.project||'',k:'task',done:x.done});
+ for(const r of all('reminder'))if((r.at||'').slice(0,10)===d)out.push({id:r.id,time:r.at.slice(11,16),title:r.text,meta:t('reminder'),k:'reminder',done:r.done});
+ return out.sort((a,b)=>a.time.localeCompare(b.time));
+}
+function overdue(){const now=Date.now(),o=[];
+ for(const x of all('task'))if(!x.done&&x.due){const dl=at(x.due,x.time||'21:00').getTime();if(dl<now)o.push({id:x.id,item:x,title:x.title,dl})}
+ for(const r of all('reminder'))if(!r.done&&r.at){const dl=at(r.at.slice(0,10),r.at.slice(11,16)).getTime();if(dl<now)o.push({id:r.id,item:r,title:r.text,dl})}
+ return o.sort((a,b)=>a.dl-b.dl)}
+function tick(){const n=new Date(),h=n.getHours();$('#clock').textContent=hm(n);$('#greet').textContent=t(h<5?'g0':h<12?'g1':h<18?'g2':'g3')+(cfg.name?', '+cfg.name:'');$('#dateline').textContent=fmtDay(today());
+ const nx=dayEntries(today()).find(e=>!e.done&&at(today(),e.time)>=n);const np=$('#nextPill');np.classList.toggle('hide',!nx);if(nx)np.textContent=`${t('next')} · ${nx.time} ${nx.title}`;
+ const late=overdue().length,lp=$('#latePill');lp.classList.toggle('hide',!late);lp.textContent='🔥 '+t('lateN').replace('{n}',late)}
+$('#latePill').onclick=()=>{tFilter='overdue';projFilter=null;renderTasks();show('tasks')};
+function renderToday(){
+ $('#dayTitle').textContent=day===today()?t('today'):fmtDay(day);
+ const now=new Date(),list=dayEntries(day);let nowMarked=false;
+ $('#agenda').innerHTML=list.length?list.map(e=>{const st=at(day,e.time),en=e.end?at(day,e.end):new Date(st.getTime()+30*60000);let c='';
+  if(e.k!=='event'&&!e.done&&st<now)c='late';else if(en<now||e.done)c='past';else if(!nowMarked&&st<=now&&now<en){c='now';nowMarked=true}
+  const ck=e.k==='event'?'':`<button class="ck${e.done?' on':''}" data-tog="${esc(e.id)}" aria-label="Done">${e.done?'✓':''}</button>`;
+  return `<li class="${c}"><div class="t">${esc(e.time||'—')}${e.end?`<small>${esc(e.end)}</small>`:''}</div><div class="it">${ck}<div><div>${esc(e.title)}</div>${e.meta?`<div class="tag">${esc(e.meta)}</div>`:''}</div></div><button class="x" data-del="${esc(e.id)}" aria-label="Delete">×</button></li>`}).join(''):`<li style="display:block" class="empty">${esc(t('nothing'))}</li>`;
+ const td=today();
+ $('#habits').innerHTML=all('habit').map(h=>{const on=!!(h.log||{})[td];return `<div class="habit${on?' done':''}"><button data-hab="${esc(h.id)}">${on?'✓ ':''}${esc(h.name)}</button><b>${streak(h)}🔥</b><button class="x" data-del="${esc(h.id)}" aria-label="Delete">×</button></div>`}).join('');
+ if(!$('#briefText').dataset.ai){const ev=dayEntries(td).length,tk=all('task').filter(x=>!x.done&&x.due&&x.due<=td).length;$('#briefText').textContent=ev||tk?t('briefLocal').replace('{e}',ev).replace('{t}',tk):t('briefNone')}
+ tick();
+}
+function streak(h){let n=0,d=today();const l=h.log||{};if(!l[d])d=addDays(d,-1);while(l[d]){n++;d=addDays(d,-1)}return n}
+function renderTasks(){
+ const projs=all('project'),cur=$('#tProj').value;
+ $('#tProj').innerHTML=`<option value="">${esc(t('noProject'))}</option>`+projs.map(p=>`<option>${esc(p.name)}</option>`).join('');$('#tProj').value=cur||'';
+ const F=['all','today','upcoming','overdue','done'];
+ $('#tFilter').innerHTML=F.map(f=>`<button class="chip" data-f="${f}" aria-pressed="${tFilter===f}">${esc(t(f))}</button>`).join('')+(projFilter?`<button class="chip" data-pf aria-pressed="true">${esc(projFilter)} ×</button>`:'');
+ const td=today(),od=new Set(overdue().map(o=>o.id));let ts=all('task');
+ ts=ts.filter(x=>tFilter==='done'?x.done:!x.done);
+ if(tFilter==='today')ts=ts.filter(x=>x.due&&x.due<=td);
+ if(tFilter==='upcoming')ts=ts.filter(x=>x.due&&x.due>td);
+ if(tFilter==='overdue')ts=ts.filter(x=>od.has(x.id));
+ if(projFilter)ts=ts.filter(x=>x.project===projFilter);
+ ts.sort((a,b)=>(a.prio||2)-(b.prio||2)||(a.due||'9').localeCompare(b.due||'9'));
+ const groups={};for(const x of ts)(groups[x.project||'']??=[]).push(x);
+ const keys=Object.keys(groups).sort((a,b)=>!a?1:!b?-1:a.localeCompare(b));
+ $('#taskGroups').innerHTML=keys.length?keys.map(k=>`<div class="card"><div class="ch"><h2>${esc(k||t('noProject'))}</h2><span class="tag">${groups[k].length}</span></div><ul class="tasks">${groups[k].map(x=>`<li class="${x.done?'done':''}"><button class="ck${x.done?' on':''}" data-tog="${esc(x.id)}" aria-label="Done">${x.done?'✓':''}</button><div class="tt"><span class="pr p${x.prio||2}"></span><span>${esc(x.title)}</span></div>${x.due?`<span class="due${od.has(x.id)?' late':''}">${esc(shortDay(x.due))}${x.time?' '+esc(x.time):''}</span>`:''}<button class="x" data-del="${esc(x.id)}" aria-label="Delete">×</button></li>`).join('')}</ul></div>`).join(''):`<div class="card"><p class="empty" style="margin:0">${esc(t('noTasks'))}</p></div>`;
+}
+function renderProjects(){
+ const ps=all('project'),td=today();
+ $('#projs').innerHTML=ps.length?ps.map(p=>{const ts=all('task').filter(x=>x.project===p.name),d=ts.filter(x=>x.done).length,pc=ts.length?Math.round(d/ts.length*100):0;
+  const dl=p.deadline?Math.round((pD(p.deadline)-pD(td))/864e5):null;
+  return `<div class="card proj" data-proj="${esc(p.name)}"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h3>${esc(p.name)}</h3><button class="x" data-del="${esc(p.id)}" aria-label="Delete">×</button></div><div class="bar"><i style="width:${pc}%"></i></div><div class="row" style="justify-content:space-between"><span class="tag">${d}/${ts.length} · ${pc}%</span>${dl!==null?`<span class="due${dl<0?' late':''}">${dl<0?esc(t('overdueBy')):dl+' '+esc(t('left'))} · ${esc(shortDay(p.deadline))}</span>`:''}</div></div>`}).join(''):`<div class="card"><p class="empty" style="margin:0">${esc(t('noProjects'))}</p></div>`;
+}
+function renderWeek(){
+ const td=today(),days=[...Array(7)].map((_,i)=>addDays(td,i-6));
+ const fm=d=>all('focus').filter(f=>f.date===d).reduce((s,f)=>s+(f.minutes||0),0);
+ const dn=d=>all('task').filter(x=>x.doneOn===d).length;
+ const max=Math.max(30,...days.map(fm));
+ $('#week').innerHTML=days.map(d=>`<div><span>${dn(d)||''}</span><i style="height:${fm(d)/max*100}%" title="${fm(d)} min"></i><span>${esc(pD(d).toLocaleDateString(loc(),{weekday:'short'}))}</span></div>`).join('');
+ $('#fToday').textContent=fm(td)+(cfg.lang==='ru'?' мин':' min');
+}
+function render(){renderToday();renderTasks();renderProjects();renderWeek();renderSettings()}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-del],[data-tog],[data-hab],[data-f],[data-pf],[data-proj],[data-min],[data-sugg],[data-skin]');if(!b)return;
+ if(b.dataset.del){e.stopPropagation();del(b.dataset.del);return}
+ if(b.dataset.tog){const x=S.items.get(b.dataset.tog);if(x)setDone(x.id,!x.done);return}
+ if(b.dataset.hab){const h=S.items.get(b.dataset.hab);if(h){h.log={...(h.log||{})};const d=today();if(h.log[d])delete h.log[d];else h.log[d]=true;put(h)}return}
+ if(b.dataset.f){tFilter=b.dataset.f;renderTasks();return}
+ if(b.hasAttribute('data-pf')){projFilter=null;renderTasks();return}
+ if(b.dataset.proj){projFilter=b.dataset.proj;tFilter='all';renderTasks();show('tasks');return}
+ if(b.dataset.min){F.minutes=+b.dataset.min;if(!F.end)F.remain=F.minutes*60;saveF();renderFocus();return}
+ if(b.dataset.skin){cfg.skin=b.dataset.skin;saveCfg();applySkin();return}
+ if(b.dataset.sugg){ask(b.dataset.sugg)}
+});
+$('#dayPrev').onclick=()=>{day=addDays(day,-1);renderToday()};$('#dayNext').onclick=()=>{day=addDays(day,1);renderToday()};$('#dayToday').onclick=()=>{day=today();renderToday()};
+$('#evAddBtn').onclick=()=>{$('#evForm').classList.toggle('hide');$('#evDate').value=day;$('#evTitle').focus()};
+$('#evForm').onsubmit=e=>{e.preventDefault();put({id:uid('ev'),kind:'event',title:$('#evTitle').value.trim(),date:$('#evDate').value,start:$('#evStart').value,end:$('#evEnd').value||''});e.target.reset();e.target.classList.add('hide')};
+$('#habitForm').onsubmit=e=>{e.preventDefault();const n=$('#habitName').value.trim();if(n)put({id:uid('hb'),kind:'habit',name:n,log:{}});e.target.reset()};
+$('#taskForm').onsubmit=e=>{e.preventDefault();put({id:uid('tk'),kind:'task',title:$('#tTitle').value.trim(),due:$('#tDue').value||'',time:$('#tTime').value||'',project:$('#tProj').value||'',prio:+$('#tPrio').value,done:false});$('#tTitle').value='';$('#tTitle').focus()};
+$('#projForm').onsubmit=e=>{e.preventDefault();put({id:uid('pj'),kind:'project',name:$('#pName').value.trim(),deadline:$('#pDead').value||''});e.target.reset()};
+$('#gear').onclick=()=>show('settings');
+
+/* ---------- focus timer ---------- */
+const F=Object.assign({minutes:25,remain:1500,end:0,label:''},LS.get('focus',{}));
+const saveF=()=>LS.set('focus',F);
+function renderFocus(){const rem=F.end?Math.max(0,Math.round((F.end-Date.now())/1000)):F.remain;$('#fTime').textContent=pad(Math.floor(rem/60))+':'+pad(rem%60);
+ $('#ringArc').setAttribute('stroke-dashoffset',553*(1-rem/(F.minutes*60||1)));$('#fLabel').textContent=F.label||'';
+ $('#fStart').textContent=t(F.end?'pause':F.remain<F.minutes*60?'resume':'start');$$('[data-min]').forEach(c=>c.setAttribute('aria-pressed',+c.dataset.min===F.minutes))}
+function startFocus(min,label){if(min){F.minutes=min;F.remain=min*60}if(label!=null)F.label=label;F.end=Date.now()+F.remain*1000;saveF();renderFocus()}
+$('#fStart').onclick=()=>{if(F.end){F.remain=Math.max(0,Math.round((F.end-Date.now())/1000));F.end=0;saveF();renderFocus()}else startFocus(0,$('#fWhat').value.trim())};
+$('#fReset').onclick=()=>{F.end=0;F.remain=F.minutes*60;saveF();renderFocus()};
+setInterval(()=>{if(F.end){if(Date.now()>=F.end){put({id:uid('fc'),kind:'focus',date:today(),minutes:F.minutes,label:F.label});F.end=0;F.remain=F.minutes*60;saveF();notify(t('focusDone')+(F.label?': '+F.label:''),{title:t('focus')})}renderFocus()}},1000);
+
+/* ---------- reminders + scolding ---------- */
+function checkReminders(){
+ const now=Date.now(),seen=LS.get('seen',{}),lead=(+cfg.lead||0)*60000,td=today(),tm=addDays(td,1);
+ const fire=(key,when,text,ids)=>{if(seen[key])return;if(now>=when&&now<when+15*60000){seen[key]=now;notify(text,{title:t('reminder'),ids})}};
+ for(const e of all('event'))if((e.date===td||e.date===tm)&&e.start)fire(e.id+e.date+e.start,at(e.date,e.start).getTime()-lead,`${e.start} · ${e.title}`);
+ for(const x of all('task'))if(!x.done&&x.due&&x.time)fire(x.id+x.due+x.time,at(x.due,x.time).getTime(),x.title,[x.id]);
+ for(const r of all('reminder'))if(!r.done&&r.at)fire(r.id,at(r.at.slice(0,10),r.at.slice(11,16)).getTime(),r.text,[r.id]);
+ for(const x of[...all('task'),...all('reminder')])if(!x.done&&x.snooze)fire(x.id+'z'+x.snooze,x.snooze,x.title||x.text,[x.id]);
+ for(const k in seen)if(now-seen[k]>3*864e5)delete seen[k];LS.set('seen',seen);
+ checkNag();
+}
+const lateStr=ms=>{const m=Math.round(ms/60000);if(m<90)return m+(cfg.lang==='ru'?' мин':' min');const h=Math.round(m/60);if(h<36)return h+(cfg.lang==='ru'?' ч':' h');return Math.round(h/24)+(cfg.lang==='ru'?' дн.':' days')};
+const FALL={
+ savage:{en:['“{task}” still isn’t done, you lazy fuck. {late} late. Get off your ass and do it.','{late} overdue on “{task}”. Wow. World-class procrastination. Move it, damn it.','Hey genius, “{task}” isn’t going to do itself. It’s been {late}. Stop scrolling and fucking do it.'],
+  ru:['«{task}» до сих пор не сделано, ленивая ты задница. Уже {late}. Встал и сделал!','Просрочено на {late}: «{task}». Хватит херней страдать, бегом делать.','Ну ты и лентяй, блин. «{task}» висит уже {late}. Жопу в руки — и вперёд.']},
+ sassy:{en:['Oh look, “{task}” is still waiting. {late} now. Take your time, it’s only your life.','“{task}”: {late} overdue. Bold strategy. Let’s see if it pays off.'],ru:['О, «{task}» всё ещё ждёт. Уже {late}. Не торопись, это же всего лишь твоя жизнь.','«{task}» просрочено на {late}. Смелая стратегия.']},
+ polite:{en:['A gentle reminder: “{task}” is {late} overdue. Shall we take care of it now?'],ru:['Позвольте напомнить: «{task}» просрочено на {late}. Займёмся этим сейчас?']}};
+async function scoldText(over){
+ const now=Date.now(),lang=cfg.lang,o=over[0],att=cfg.att;
+ const fb=()=>{const a=FALL[att][lang];return a[Math.floor(Math.random()*a.length)].replace('{task}',o.title).replace('{late}',lateStr(now-o.dl))+(over.length>1?(lang==='ru'?` И это ещё не всё: ${over.length-1} других тоже висят.`:` And that’s not all: ${over.length-1} more are rotting too.`):'')};
+ if(!SAMPLE)return fb();
+ const list=over.map(x=>`- "${x.title}" (${lateStr(now-x.dl)} overdue)`).join('\n');
+ const tone={savage:'You are Midas, the user\'s brutally honest, foul-mouthed personal assistant. The user explicitly asked to be roasted with swearing when they skip things. Swear freely and creatively (e.g. "lazy fuck", "get off your ass"; in Russian use мат and slang like «ленивая задница», «хватит херней страдать», «блин», or stronger). Be funny and cutting, never threatening, no slurs, nothing about their looks, health or identity.',sassy:'You are Midas, a sarcastic personal assistant. Tease the user with dry sarcasm, no swearing.',polite:'You are Midas, a courteous butler. Be firm but kind.'}[att];
+ const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),20000);
+ try{const r=await SAMPLE(`${tone}\nWrite ONE notification (max 35 words) in ${lang==='ru'?'Russian':'English'} scolding ${cfg.name||'the user'} for not doing these yet, then push them to do it now:\n${list}\nOutput only the message text.`,{modelTier:'quick',cache:false,signal:ac.signal});clearTimeout(tm);const s=(r.text||'').trim().replace(/^"|"$/g,'');return s||fb()}
+ catch{clearTimeout(tm);return fb()}
+}
+let nagBusy=false;
+async function checkNag(force){
+ if(nagBusy||(!cfg.nag&&!force))return;const now=Date.now(),h=new Date().getHours();if(!force&&(h<8||h>=23))return;
+ const nag=LS.get('nag',{}),every=Math.max(.5,+cfg.nagEvery||2)*3600000;
+ if(!force&&now-(nag._last||0)<10*60000)return;
+ let over=overdue().filter(o=>!(o.item.snooze>now));
+ if(!force)over=over.filter(o=>now-o.dl>30*60000&&now-(nag[o.id]||0)>every);
+ if(!over.length){if(force)notify(cfg.lang==='ru'?'Придраться не к чему — всё сделано. Подозрительно.':'Nothing to roast you for. Everything’s done. Suspicious.',{title:t('scolding')});return}
+ nagBusy=true;over.forEach(o=>nag[o.id]=now);nag._last=now;LS.set('nag',nag);
+ const text=await scoldText(over.slice(0,4));nagBusy=false;
+ notify(text,{scold:true,ids:over.slice(0,4).map(o=>o.id)});
+}
+$('#testScold').onclick=()=>checkNag(true);
+$('#testNote').onclick=()=>notify(t('testMsg'),{title:t('reminder')});
+setInterval(checkReminders,20000);setInterval(tick,10000);
+
+/* ---------- assistant ---------- */
+let SAMPLE=null,TTS=null,DICT=null,DESK=null,speaking=false;
+let chat=LS.get('chat',[]);
+const saveChat=()=>LS.set('chat',chat.slice(-80));
+function md(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/^[-•] (.*)$/gm,'• $1').replace(/\n/g,'<br>')}
+function msgHTML(m){return `<div class="msg ${m.role}${m.pending&&!m.text?' pending':''}">${m.pending&&!m.text?esc(t('thinking')):md(m.text)}</div>`}
+function renderChat(){$('#log').innerHTML=chat.map(msgHTML).join('');$('#miniLog').innerHTML=chat.slice(-3).map(msgHTML).join('');$('#log').lastElementChild?.scrollIntoView({block:'nearest'});
+ $('#sugg').innerHTML=['s1','s2','s3','s4','s5'].map(k=>`<button class="chip" data-sugg="${esc(t(k))}">${esc(t(k))}</button>`).join('')}
+function setOrb(s){['orb1','orb2'].forEach(id=>{const o=document.getElementById(id);o.classList.remove('armed','thinking','speaking');if(s!=='idle')o.classList.add(s)})}
+function setCap(s){$('#cap1').textContent=s;$('#cap2').textContent=s}
+function idleCap(){setCap(V.proc&&V.ready?t('sayWake').replace('{w}',wakeList()[0]||'Midas'):t('tapOrb'))}
+
+function snapshot(){
+ const n=new Date(),td=today(),end=addDays(td,14),now=Date.now();
+ const L=a=>a.length?a.join('\n'):'(none)';
+ const tasks=all('task').filter(x=>!x.done).slice(0,80).map(x=>`- [${x.id}] ${x.title}${x.due?' | due '+x.due+(x.time?' '+x.time:''):''} | prio ${x.prio||2}${x.project?' | project '+x.project:''}`);
+ const evs=all('event').filter(e=>e.date>=td&&e.date<=end).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start)).map(e=>`- [${e.id}] ${e.date} ${e.start}${e.end?'-'+e.end:''} ${e.title}`);
+ const rem=all('reminder').filter(r=>!r.done).map(r=>`- [${r.id}] ${r.at} ${r.text}`);
+ const pr=all('project').map(p=>{const ts=all('task').filter(x=>x.project===p.name);return `- [${p.id}] ${p.name}${p.deadline?' | deadline '+p.deadline:''} | ${ts.filter(x=>x.done).length}/${ts.length} tasks done`});
+ const hb=all('habit').map(h=>`- [${h.id}] ${h.name} | today ${(h.log||{})[td]?'done':'not yet'} | streak ${streak(h)}`);
+ const notes=all('note').map(x=>`- [${x.id}] ${x.text}`);
+ const od=overdue().map(o=>`- [${o.id}] ${o.title} (${lateStr(now-o.dl)} overdue)`);
+ const doneToday=all('task').filter(x=>x.doneOn===td).map(x=>x.title);
+ const fm=all('focus').filter(f=>f.date===td).reduce((s,f)=>s+f.minutes,0);
+ return `Now: ${n.toLocaleDateString('en-US',{weekday:'long'})} ${td} ${hm(n)} (user's local time)
+Memory notes about the user:\n${L(notes)}
+OVERDUE, the user has NOT done these:\n${L(od)}
+Projects:\n${L(pr)}
+Open tasks:\n${L(tasks)}
+Completed today: ${doneToday.join('; ')||'none'}
+Schedule, next 14 days:\n${L(evs)}
+Open reminders:\n${L(rem)}
+Habits:\n${L(hb)}
+Focus today: ${fm} min${F.end?' (a session is running: '+(F.label||'untitled')+')':''}`;
+}
+const PERSONA={savage:'Personality: a brutally honest, foul-mouthed assistant with a big heart. The user explicitly allowed and asked for swearing. Swear freely and naturally (fuck, shit, damn, "lazy fuck"; in Russian use мат and slang like «блин», «задница», «херня», or stronger). When anything is OVERDUE, roast the user for it, hard and funny, then help them get it done. Never use slurs, threats, or jabs at looks, health or identity.',
+ sassy:'Personality: witty and sarcastic, teases the user about overdue things, but no swearing.',
+ polite:'Personality: a courteous, unflappable butler. Gently but firmly point out overdue items.'};
+function system(voice){return `You are Midas, a personal assistant in the spirit of JARVIS, for ${cfg.name||'the user'}. You help manage time, schedule, projects, tasks, habits and activities, and chat about anything else.
+${PERSONA[cfg.att]}
+Rules:
+- Reply in the language of the user's latest message (Russian or English).
+- Be brief: 1-4 sentences unless asked for more.${voice?' This message came by voice and your reply will be spoken aloud: no lists, tables, emoji or markdown.':' Light markdown (bold, "- " bullets) is fine.'}
+- To change anything, call the tools. Never claim you added, moved, completed or deleted something unless the tool call succeeded. Use ids from the data below.
+- "Remind me ..." requests: use add_reminder (or add_task with a time). Use send_notification only to pop a message right now.
+- Dates are YYYY-MM-DD and times HH:MM (24h, local). Resolve relative dates ("tomorrow", "в пятницу", "in 20 minutes") from Now.
+- When planning a day or week, put work into free gaps between events, keep breaks, respect deadlines and priorities, and create events with add_event.
+- When the user tells you something worth remembering about themselves, save it with remember.
+
+${snapshot()}`}
+const TOOLS=[
+ {name:'add_task',description:'Create a task. Tasks with a time get a reminder, and Midas scolds the user if it is not done.',inputSchema:{type:'object',properties:{title:{type:'string'},due:{type:'string',description:'YYYY-MM-DD'},time:{type:'string',description:'HH:MM, optional'},project:{type:'string'},priority:{type:'integer',enum:[1,2,3],description:'1 high, 2 medium, 3 low'}},required:['title']},execute:i=>{const x=put({id:uid('tk'),kind:'task',title:i.title,due:i.due||'',time:i.time||'',project:i.project||'',prio:i.priority||2,done:false});if(i.project&&!all('project').some(p=>p.name===i.project))put({id:uid('pj'),kind:'project',name:i.project,deadline:''});return{ok:true,id:x.id}}},
+ {name:'update_task',description:'Change or complete a task.',inputSchema:{type:'object',properties:{id:{type:'string'},done:{type:'boolean'},title:{type:'string'},due:{type:'string'},time:{type:'string'},project:{type:'string'},priority:{type:'integer'}},required:['id']},execute:i=>{const x=S.items.get(i.id);if(!x)throw new Error('no such task');for(const k of['title','due','time','project'])if(i[k]!=null)x[k]=i[k];if(i.priority)x.prio=i.priority;if(i.done!=null){x.done=i.done;x.doneOn=i.done?today():null}put(x);return{ok:true}}},
+ {name:'complete_reminder',description:'Mark a reminder done (stops the scolding).',inputSchema:{type:'object',properties:{id:{type:'string'}},required:['id']},execute:i=>{if(!S.items.has(i.id))throw new Error('not found');setDone(i.id,true);return{ok:true}}},
+ {name:'add_event',description:'Add a calendar event / time block.',inputSchema:{type:'object',properties:{title:{type:'string'},date:{type:'string'},start:{type:'string'},end:{type:'string'},notes:{type:'string'}},required:['title','date','start']},execute:i=>({ok:true,id:put({id:uid('ev'),kind:'event',title:i.title,date:i.date,start:i.start,end:i.end||'',notes:i.notes||''}).id})},
+ {name:'update_event',description:'Move or rename an event.',inputSchema:{type:'object',properties:{id:{type:'string'},title:{type:'string'},date:{type:'string'},start:{type:'string'},end:{type:'string'}},required:['id']},execute:i=>{const x=S.items.get(i.id);if(!x)throw new Error('no such event');for(const k of['title','date','start','end'])if(i[k]!=null)x[k]=i[k];put(x);return{ok:true}}},
+ {name:'add_reminder',description:'Remind the user at a moment: pop-up notification + sound; scolds them later if they do not press Done.',inputSchema:{type:'object',properties:{text:{type:'string'},at:{type:'string',description:'YYYY-MM-DDTHH:MM local'}},required:['text','at']},execute:i=>({ok:true,id:put({id:uid('rm'),kind:'reminder',text:i.text,at:i.at.slice(0,16),done:false}).id})},
+ {name:'send_notification',description:'Pop up a notification right now (bottom-right on PC, top on phone).',inputSchema:{type:'object',properties:{text:{type:'string'}},required:['text']},execute:i=>{notify(i.text,{title:''});return{ok:true}}},
+ {name:'add_project',description:'Create a project.',inputSchema:{type:'object',properties:{name:{type:'string'},deadline:{type:'string'}},required:['name']},execute:i=>({ok:true,id:put({id:uid('pj'),kind:'project',name:i.name,deadline:i.deadline||''}).id})},
+ {name:'add_habit',description:'Start tracking a daily habit.',inputSchema:{type:'object',properties:{name:{type:'string'}},required:['name']},execute:i=>({ok:true,id:put({id:uid('hb'),kind:'habit',name:i.name,log:{}}).id})},
+ {name:'log_habit',description:'Mark a habit done (or undone) for today.',inputSchema:{type:'object',properties:{id:{type:'string'},done:{type:'boolean'}},required:['id']},execute:i=>{const h=S.items.get(i.id);if(!h)throw new Error('no such habit');h.log={...(h.log||{})};if(i.done===false)delete h.log[today()];else h.log[today()]=true;put(h);return{ok:true,streak:streak(h)}}},
+ {name:'delete_item',description:'Delete a task, event, reminder, project, habit or memory note by id.',inputSchema:{type:'object',properties:{id:{type:'string'}},required:['id']},execute:i=>{if(!S.items.has(i.id))throw new Error('not found');del(i.id);return{ok:true}}},
+ {name:'remember',description:'Save a lasting fact or preference about the user.',inputSchema:{type:'object',properties:{text:{type:'string'}},required:['text']},execute:i=>({ok:true,id:put({id:uid('nt'),kind:'note',text:i.text}).id})},
+ {name:'start_focus',description:'Start a focus (pomodoro) timer.',inputSchema:{type:'object',properties:{minutes:{type:'integer'},label:{type:'string'}},required:['minutes']},execute:i=>{startFocus(i.minutes,i.label||'');return{ok:true}}},
+ {name:'set_theme',description:'Change the app theme.',inputSchema:{type:'object',properties:{theme:{type:'string',enum:['auto','day','night','iron','tron','soft']}},required:['theme']},execute:i=>{cfg.skin=i.theme;saveCfg();applySkin();return{ok:true}}},
+ {name:'open_view',description:'Show a screen of the app.',inputSchema:{type:'object',properties:{view:{type:'string',enum:['today','chat','tasks','projects','focus','settings']}},required:['view']},execute:i=>{show(i.view);return{ok:true}}}
+];
+function convo(){const h=[];for(const m of chat.slice(-16)){if(!m.text)continue;const r=m.role==='user'?'user':'assistant';if(h.length&&h[h.length-1].role===r)h[h.length-1].content+='\n'+m.text;else h.push({role:r,content:m.text})}while(h.length&&h[0].role!=='user')h.shift();return h}
+let busy=false;
+async function ask(text,opt={}){
+ text=String(text||'').trim();if(!text)return;
+ if(/^(stop|стоп|хватит|тихо|quiet)\.?$/i.test(text)){stopSpeak();return}
+ chat.push({role:'user',text});
+ if(!SAMPLE){chat.push({role:'assistant',text:t('noAI')});saveChat();renderChat();return}
+ if(busy){toast(t('thinking'));return}
+ busy=true;const h=convo();const m={role:'assistant',text:'',pending:true};chat.push(m);renderChat();setOrb('thinking');setCap(t('thinking'));
+ const msgs=[{role:'user',content:system(opt.voice)+'\n\n(Conversation follows.)'},{role:'assistant',content:'Ready.'},...h];
+ try{const r=await SAMPLE(msgs,{cache:false,tools:TOOLS,onText:({text})=>{if(text&&!/^Thinking/.test(text)){m.text=text;[$('#log').lastElementChild,$('#miniLog').lastElementChild].forEach(x=>{if(x){x.classList.remove('pending');x.innerHTML=md(text)}})}}});m.text=r.text||m.text||'…'}
+ catch(e){m.text=e&&e.code==='rate_limited'?t('rate'):t('err')+' '+((e&&(e.message||e.code))||e);if(e&&e.code==='not_granted')SAMPLE=null}
+ m.pending=false;busy=false;saveChat();renderChat();setOrb('idle');idleCap();
+ if(cfg.speak==='always'||(cfg.speak==='voice'&&opt.voice))speak(m.text);
+ return m.text;
+}
+function speak(text){if(!TTS||!text)return;const plain=String(text).replace(/[*_#`>🔥]/g,'').slice(0,1900);const ru=/[а-яё]/i.test(plain);TTS.speak(plain,{language:ru?'ru':'en'}).catch(()=>{})}
+function stopSpeak(){try{TTS&&TTS.stop()}catch{}}
+
+$$('[data-composer]').forEach(f=>{const ta=f.querySelector('textarea');
+ f.onsubmit=e=>{e.preventDefault();const v=ta.value;ta.value='';ta.style.height='';ask(v)};
+ ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();f.requestSubmit()}});
+ ta.addEventListener('input',()=>{ta.style.height='auto';ta.style.height=Math.min(140,ta.scrollHeight)+'px'});
+ f.querySelector('[data-mic]').onclick=()=>micPress(ta);
+});
+['orb1','orb2'].forEach(id=>document.getElementById(id).addEventListener('click',()=>micPress(document.querySelector('#v-'+(view==='chat'?'chat':'today')+' textarea'))));
+$('#clearChat').onclick=()=>{chat=[];saveChat();renderChat()};
+$('#briefBtn').onclick=async()=>{
+ if(!SAMPLE){$('#briefText').textContent=t('noAI');return}
+ const b=$('#briefText');b.dataset.ai='1';b.textContent=t('thinking');setOrb('thinking');
+ try{const r=await SAMPLE(system(true)+`\n\nGive the user's spoken daily briefing in ${cfg.lang==='ru'?'Russian':'English'}: greet them for the time of day, the rest of today's schedule, the top 3 priorities, anything overdue (in character), any deadline within 3 days, and one habit nudge. Under 90 words, plain sentences.`,{cache:false,onText:({text})=>{if(text&&!/^Thinking/.test(text))b.textContent=text}});b.textContent=r.text;speak(r.text)}
+ catch(e){b.textContent=t('err')+' '+(e.message||e.code)}setOrb('idle')};
+$('#planBtn').onclick=()=>{show('chat');ask(cfg.lang==='ru'?'Спланируй мой день: распредели открытые задачи на сегодня по свободным окнам между событиями до 21:00 и создай для них события. Потом кратко опиши план.':'Plan my day: time-block my open tasks for today into free slots between my events until 21:00, creating events for them. Then summarize the plan briefly.')};
+
+/* ---------- voice ---------- */
+const V={proc:null,ready:false,buf:'',armedUntil:0,armedLang:null,pend:[],pendT:0,home:''};
+const DIR=()=>V.home+'/.midas';
+const wakeList=()=>cfg.wake.split(',').map(s=>s.trim().toLowerCase()).filter(Boolean);
+function lev(a,b){const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const q=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=q}}return d[b.length]}
+function wakeAt(text){const w=text.toLowerCase().split(/\s+/);for(let i=0;i<Math.min(3,w.length);i++)for(const k of wakeList()){if(w[i]===k||(k.length>=5&&lev(w[i],k)<=1))return{i,rest:w.slice(i+1).join(' ')}}return null}
+function micPress(ta){
+ if(speaking){stopSpeak();return}
+ if(V.proc&&V.ready){arm(null);return}
+ if(DICT){
+  if(micPress.live){DICT.stop().catch(()=>{});return}
+  const base=ta.value?ta.value.replace(/\s*$/,' '):'';let got='';
+  micPress.live=true;$$('[data-mic]').forEach(b=>b.classList.add('live'));setOrb('armed');setCap(t('listening'));
+  DICT.onPartial&&DICT.onPartial(({text})=>{ta.value=base+got+text});
+  DICT.onFinal&&DICT.onFinal(({text})=>{got+=text+' ';ta.value=base+got});
+  DICT.onState&&DICT.onState(({state})=>{if(state==='idle'&&micPress.live){micPress.live=false;$$('[data-mic]').forEach(b=>b.classList.remove('live'));setOrb('idle');idleCap();const v=ta.value.trim();if(got.trim()&&v){ta.value='';ask(v,{voice:true})}}});
+  DICT.start().catch(e=>{micPress.live=false;$$('[data-mic]').forEach(b=>b.classList.remove('live'));setOrb('idle');idleCap();if(e&&e.code==='not_granted')DICT=null;renderSettings()});
+  return}
+ ta.focus();toast(t('voiceNone'));
+}
+function arm(lang){V.armedUntil=Date.now()+8000;V.armedLang=lang;setOrb('armed');setCap(t('listening'));chime();clearTimeout(arm.t);arm.t=setTimeout(()=>{if(Date.now()>=V.armedUntil){V.armedUntil=0;setOrb('idle');idleCap()}},8200)}
+function onVoice(line){let m;try{m=JSON.parse(line)}catch{return vlog(line)}
+ if(m.type==='ready'){V.ready=true;vlog('ready: '+m.langs.join(', '));renderSettings();idleCap();return}
+ if(m.type==='error'){vlog('error: '+m.msg);toast('Voice: '+m.msg);return}
+ if(m.type==='setup'){vlog(`model ${m.lang}: ${m.pct}%`);return}
+ if(m.type==='partial'){if(Date.now()<V.armedUntil)setCap('“'+m.text+'”');return}
+ if(m.type==='final'){if(speaking){if(/(stop|стоп|хватит)/i.test(m.text))stopSpeak();return}
+  V.pend.push(m);clearTimeout(V.pendT);V.pendT=setTimeout(decide,450)}
+}
+function decide(){const list=V.pend.splice(0);if(!list.length)return;
+ const best=a=>a.slice().sort((x,y)=>y.conf-x.conf)[0];
+ if(Date.now()<V.armedUntil){const p=list.find(x=>x.lang===V.armedLang)||best(list);V.armedUntil=0;const w=wakeAt(p.text);const txt=w?w.rest:p.text;if(txt.trim()){setOrb('idle');ask(txt,{voice:true})}return}
+ const hits=list.map(x=>({...x,w:wakeAt(x.text)})).filter(x=>x.w);if(!hits.length)return;
+ const h=best(hits),b=best(list);let rest=h.w.rest;
+ if(b!==h&&b.lang!==h.lang&&b.conf>h.conf+0.15){const bw=wakeAt(b.text);rest=bw?bw.rest:b.text.split(/\s+/).slice(h.w.i+1).join(' ')}
+ if(rest.trim().length>2){DESK&&DESK.window.show().catch(()=>{});ask(rest,{voice:true})}else arm(h.lang)
+}
+function vlog(s){const el=$('#voiceLog');el.classList.remove('hide');el.textContent=(el.textContent+s+'\n').slice(-4000);el.scrollTop=el.scrollHeight}
+async function findPy(){if(cfg.py)return cfg.py;for(const c of['python','py']){try{const r=await DESK.childProcess.exec(c+' --version',{timeout:15000});if(r.code===0&&/Python 3/.test(r.stdout+r.stderr)){cfg.py=c;saveCfg();return c}}catch{}}return null}
+function runP(cmd,args){return new Promise(res=>{const p=DESK.childProcess.spawn(cmd,args);let buf='';const on=c=>{buf+=c;let i;while((i=buf.indexOf('\n'))>=0){const l=buf.slice(0,i).trim();buf=buf.slice(i+1);if(l)onVoice(l)}};p.stdout.on('data',on);p.stderr.on('data',c=>vlog(String(c).trim()));p.on('exit',code=>res(code));p.on('error',e=>{vlog(String(e.message||e));res(-1)})})}
+async function setupVoice(){
+ try{const st=await DESK.permissions.request(['full-access']);if(st['full-access']!=='granted'){toast('Full access is needed for offline voice.');return}
+  V.home=await DESK.os.homedir();await DESK.fs.mkdir(DIR(),{recursive:true});await DESK.fs.writeFile(DIR()+'/listener.py',$('#pysrc').textContent,'utf8');
+  const py=await findPy();if(!py){vlog(t('needPy'));toast(t('needPy'));return}
+  vlog('Installing vosk + sounddevice…');let c=await runP(py,['-m','pip','install','--user','--disable-pip-version-check','vosk','sounddevice']);if(c!==0){vlog('pip failed ('+c+')');return}
+  vlog('Downloading speech models (~90 MB)…');c=await runP(py,[DIR()+'/listener.py','--setup']);if(c!==0){vlog('model download failed ('+c+')');return}
+  cfg.voiceReady=true;saveCfg();vlog('Voice ready.');startListener();
+ }catch(e){vlog('Setup error: '+(e.message||e))}
+}
+async function startListener(){
+ if(!DESK||!DESK.childProcess||V.proc)return;
+ try{if(!V.home)V.home=await DESK.os.homedir();await DESK.fs.writeFile(DIR()+'/listener.py',$('#pysrc').textContent,'utf8');
+  const py=await findPy();if(!py)return;V.ready=false;
+  const p=DESK.childProcess.spawn(py,[DIR()+'/listener.py','--lang',cfg.vlang]);V.proc=p;V.buf='';
+  p.stdout.on('data',c=>{V.buf+=c;let i;while((i=V.buf.indexOf('\n'))>=0){const l=V.buf.slice(0,i).trim();V.buf=V.buf.slice(i+1);if(l)onVoice(l)}});
+  p.stderr.on('data',c=>vlog(String(c).trim()));
+  p.on('exit',code=>{if(V.proc===p){V.proc=null;V.ready=false;vlog('listener stopped ('+code+')');renderSettings();idleCap()}});
+  p.on('error',e=>{vlog(String(e.message||e));V.proc=null;renderSettings()});
+  renderSettings();
+ }catch(e){vlog('Start error: '+(e.message||e))}
+}
+function stopListener(){const p=V.proc;V.proc=null;V.ready=false;if(p)p.kill().catch(()=>{});renderSettings();idleCap()}
+function toggleVoice(){if(V.proc)stopListener();else if(cfg.voiceReady)startListener();else show('settings')}
+
+/* ---------- desktop ---------- */
+function drawIcon(n,bg=true){const cs=getComputedStyle(document.documentElement),v=k=>cs.getPropertyValue(k).trim()||'#3a4de0';
+ const c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d'),r=n/2;
+ if(bg){g.fillStyle=v('--o3');g.beginPath();g.roundRect?g.roundRect(0,0,n,n,n*.22):g.rect(0,0,n,n);g.fill()}
+ const gr=g.createRadialGradient(r*.8,r*.7,n*.02,r,r,r*(bg?.66:.98));gr.addColorStop(0,v('--o1'));gr.addColorStop(.6,v('--o2'));gr.addColorStop(1,v('--o3'));g.fillStyle=gr;g.beginPath();g.arc(r,r,n*(bg?.34:.48),0,7);g.fill();
+ g.strokeStyle='#fff';g.lineWidth=n*(bg?.05:.08);g.beginPath();g.arc(r,r,n*(bg?.18:.24),0,7);g.stroke();g.fillStyle='#fff';g.beginPath();g.arc(r,r,n*(bg?.06:.09),0,7);g.fill();return c.toDataURL('image/png')}
+let deskOn=false,autoOn=false;
+const startupDir=()=>V.home+'/AppData/Roaming/Microsoft/Windows/Start Menu/Programs/Startup';
+async function armDesktop(){
+ try{
+  await DESK.tray.set({icon:drawIcon(64,false),iconIsTemplate:false,title:'Midas',toolTip:'Midas — Ctrl+Shift+Space',menu:[
+   {label:t('open'),click:()=>DESK.window.show()},
+   {label:t('quick'),click:()=>{DESK.window.show();show('today');setTimeout(()=>$('#v-today textarea').focus(),150)}},
+   {label:t('briefMe'),click:()=>{DESK.window.show();show('today');$('#briefBtn').click()}},
+   {label:t('focus25'),click:()=>{startFocus(25,'');show('focus');DESK.window.show()}},
+   {type:'separator'},
+   {label:V.proc?t('vOff'):t('vOn'),click:()=>{toggleVoice();setTimeout(armDesktop,500)}}]});
+  if(!armDesktop.keys){armDesktop.keys=1;
+   await DESK.globalShortcut.register('Control+Shift+Space',()=>{DESK.window.show();show(view==='chat'?'chat':'today');setTimeout(()=>{const ta=document.querySelector('#v-'+view+' textarea')||$('#v-today textarea');ta&&ta.focus()},150)}).catch(()=>{});
+   await DESK.globalShortcut.register('Alt+Shift+A',()=>{if(V.proc&&V.ready)arm(null)}).catch(()=>{})}
+  deskOn=true;$('#hideBtn').classList.remove('hide');$('#deskBanner').classList.add('hide');
+ }catch(e){toast('Desktop: '+(e.message||e))}
+ renderSettings();
+}
+async function enableDesktop(){try{await DESK.permissions.request(['menu-bar','shortcuts','notifications'])}catch(e){toast(e.message||String(e))}armDesktop()}
+async function findLnk(dir,depth){let es=[];try{es=await DESK.fs.readdir(dir)}catch{return null}
+ for(const e of es){const p=dir+'/'+e.name;if(e.isFile&&/\.lnk$/i.test(e.name)&&/midas/i.test(e.name))return p;if(e.isDirectory&&depth>0&&!/^startup$/i.test(e.name)){const r=await findLnk(p,depth-1);if(r)return r}}return null}
+async function toggleAutostart(){
+ try{const st=await DESK.permissions.request(['full-access']);if(st['full-access']!=='granted')return;if(!V.home)V.home=await DESK.os.homedir();
+  const dst=startupDir()+'/Midas.lnk';
+  if(await DESK.fs.exists(dst)){await DESK.shell.trashItem(dst);autoOn=false}
+  else{const src=await findLnk(V.home+'/AppData/Roaming/Microsoft/Windows/Start Menu/Programs',2)||await findLnk(V.home+'/Desktop',0);
+   if(!src){toast(cfg.lang==='ru'?'Не нашёл ярлык Мидаса в меню Пуск.':'Could not find the Midas shortcut in the Start menu.');return}
+   await DESK.fs.copyFile(src,dst);autoOn=true}
+ }catch(e){toast(e.message||String(e))}renderSettings()}
+async function initDesktop(){
+ DESK=await use('desktop');
+ if(!DESK||!DESK.fs){renderSettings();return}
+ DESK.app.dock.setIcon(drawIcon(256)).catch(()=>{});
+ DESK.window.setOptions({width:1160,height:780,minWidth:380,minHeight:560}).catch(()=>{});
+ $('#hideBtn').onclick=()=>DESK.window.hide().catch(()=>{});
+ let ps={};try{ps=await DESK.permissions.state()}catch{}
+ if(['menu-bar','shortcuts','notifications'].every(k=>ps[k]==='granted'))armDesktop();
+ else{$('#deskBanner').classList.remove('hide');$('#deskBannerText').textContent=t('deskBanner');$('#deskBannerBtn').textContent=t('enableDesk');$('#deskBannerBtn').onclick=enableDesktop}
+ if(ps['full-access']==='granted'){try{V.home=await DESK.os.homedir();autoOn=await DESK.fs.exists(startupDir()+'/Midas.lnk')}catch{}if(cfg.voiceReady)startListener()}
+ renderSettings();
+}
+
+/* ---------- settings ---------- */
+async function renderSettings(){
+ $('#sLang').value=cfg.lang;if(document.activeElement!==$('#sName'))$('#sName').value=cfg.name;$('#sSpeak').value=cfg.speak;$('#sLead').value=cfg.lead;$('#sVLang').value=cfg.vlang;if(document.activeElement!==$('#sWake'))$('#sWake').value=cfg.wake;
+ $('#sAtt').value=cfg.att;$('#sNag').checked=cfg.nag;$('#sNagEvery').value=cfg.nagEvery;$('#sSpeakScold').checked=cfg.speakScold;
+ $('#syncHelp').textContent=S.cloud?t('syncCloud'):t('syncLocal');
+ const db=$('#deskBtns'),inApp=!!(DESK&&DESK.fs);
+ if(inApp){$('#deskHelp').textContent=deskOn?t('deskOn'):t('deskBanner');
+  db.innerHTML=(deskOn?'':`<button class="btn pri sm" id="bEnable">${esc(t('enableDesk'))}</button>`)+`<button class="btn sm" id="bAuto">${esc(t(autoOn?'autostartOn':'autostartOff'))}</button>`;
+  $('#bEnable')&&($('#bEnable').onclick=enableDesktop);$('#bAuto').onclick=toggleAutostart}
+ else{let st='unavailable';try{st=DESK&&DESK.install?await DESK.install.state():'unavailable'}catch{}
+  if(st==='available'||st==='installed'){$('#deskHelp').textContent=t('deskInstallHelp');const open=st==='installed'&&DESK.install.open;db.innerHTML=`<button class="btn pri sm" id="bInst">${esc(t(open?'openDesk':'installDesk'))}</button>`;$('#bInst').onclick=()=>DESK.install[open?'open':'request']().then(()=>renderSettings(),e=>toast(e.message||String(e)))}
+  else{$('#deskHelp').textContent=t('deskNA');db.innerHTML=''}}
+ const vb=$('#voiceBtns');
+ if(inApp){$('#voiceHelp').textContent=t('voiceDesk');vb.innerHTML=`<button class="btn ${cfg.voiceReady?'':'pri '}sm" id="bSetup">${esc(t('setupVoice'))}</button>`+(cfg.voiceReady?`<button class="btn pri sm" id="bVoice">${esc(t(V.proc?'stopVoice':'startVoice'))}</button>`:'');
+  $('#bSetup').onclick=setupVoice;$('#bVoice')&&($('#bVoice').onclick=toggleVoice)}
+ else{$('#voiceHelp').textContent=DICT?t('voiceWeb'):t('voiceNone');vb.innerHTML=''}
+ $('#vDot')&&$('#vDot').classList.toggle('on',!!(V.proc&&V.ready));$('#vStat')&&($('#vStat').textContent=V.proc&&V.ready?t('listening'):inApp&&cfg.voiceReady?t('vOff'):S.cloud?'Synced':'');
+}
+$('#sLang').onchange=e=>{cfg.lang=e.target.value;saveCfg();applyLang();if(deskOn)armDesktop()};
+$('#sName').onchange=e=>{cfg.name=e.target.value.trim();saveCfg();tick()};
+$('#sSpeak').onchange=e=>{cfg.speak=e.target.value;saveCfg()};
+$('#sLead').onchange=e=>{cfg.lead=Math.max(0,+e.target.value||0);saveCfg()};
+$('#sAtt').onchange=e=>{cfg.att=e.target.value;saveCfg()};
+$('#sNag').onchange=e=>{cfg.nag=e.target.checked;saveCfg()};
+$('#sNagEvery').onchange=e=>{cfg.nagEvery=Math.max(.5,+e.target.value||2);saveCfg()};
+$('#sSpeakScold').onchange=e=>{cfg.speakScold=e.target.checked;saveCfg()};
+$('#sVLang').onchange=e=>{cfg.vlang=e.target.value;saveCfg();if(V.proc){stopListener();setTimeout(startListener,600)}};
+$('#sWake').onchange=e=>{cfg.wake=e.target.value;saveCfg();idleCap()};
+$('#copyData').onclick=()=>{navigator.clipboard.writeText(JSON.stringify([...S.items.values()],null,1)).then(()=>toast(t('copied')),()=>toast('Copy failed'))};
+
+/* ---------- boot ---------- */
+saveCfg();applyLang();renderFocus();show(view);idleCap();checkReminders();
+initCloud();initDesktop();
+use('sample').then(s=>{SAMPLE=s});
+use('tts').then(x=>{TTS=x;if(x&&x.onState)x.onState(({state})=>{speaking=state==='speaking';setOrb(speaking?'speaking':'idle');if(!speaking)idleCap()})});
+use('dictation').then(d=>{DICT=d;renderSettings()});
+}
+</script>
+</body>
+</html>

@@ -1,6 +1,10 @@
 // The only things the page can ask of the computer.
 const { contextBridge, ipcRenderer } = require("electron");
 contextBridge.exposeInMainWorld("MidasDesktop", {
+  mac: process.platform === "darwin",
+  setBars: (page, ink) => ipcRenderer.send("bars", page, ink),
+  hide: () => ipcRenderer.send("hide"),
+  quit: () => ipcRenderer.send("quit"),
   canLogin: process.platform !== "linux",
   notify: ({ title, body }) => ipcRenderer.send("notify", { title, body }),
   speak: (what) => ipcRenderer.invoke("speak", what),

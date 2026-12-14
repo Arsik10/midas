@@ -11,6 +11,7 @@ const TEXT = {
   en: { open: "Open Midas", add: "New task…", brief: "What’s my day?", focus: "Focus, 25 min", quit: "Quit" },
   ru: { open: "Открыть Мидаса", add: "Новое дело…", brief: "Что у меня сегодня?", focus: "Фокус, 25 мин", quit: "Выйти" },
 };
+const BAR = 37; // One less than the strip in app.css, so the two never overlap the page.
 let win, tray, quitting = false, lang = "en";
 
 protocol.registerSchemesAsPrivileged([{ scheme: "midas", privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
@@ -49,6 +50,8 @@ function start() {
   const hidden = process.argv.includes("--hidden") || (MAC && app.getLoginItemSettings().wasOpenedAtLogin);
   win = new BrowserWindow({
     width: 1160, height: 780, minWidth: 380, minHeight: 560, show: !hidden && !smoke, title: app.getName(), backgroundColor: "#17171a", autoHideMenuBar: true,
+    // No frame and no name at the top. The system still draws its own three buttons, in the colours of the theme (see "bars").
+    titleBarStyle: MAC ? "hiddenInset" : "hidden", titleBarOverlay: MAC ? undefined : { color: "#17171a", symbolColor: "#f3f3f1", height: BAR },
     icon: path.join(PAGE, "icon.png"),
     // No throttling: reminders have to fire while the window is hidden.
     webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, sandbox: true, nodeIntegration: false, backgroundThrottling: false, autoplayPolicy: "no-user-gesture-required" },
@@ -65,6 +68,11 @@ function start() {
     e.preventDefault();
     win.hide();
   });
+  // The page never learns by itself that it's hidden, because it isn't slowed down then.
+  const tell = () => win.webContents.send("command", win.isVisible() ? "shown" : "hidden");
+  win.on("show", tell);
+  win.on("hide", tell);
+  win.webContents.on("did-finish-load", tell);
   win.loadURL(HOME);
   if (smoke) return void win.webContents.once("did-finish-load", check);
 
@@ -79,6 +87,14 @@ function start() {
   globalShortcut.register("CommandOrControl+Shift+Space", () => show("chat"));
 }
 
+const colour = (c) => (/^#[0-9a-f]{6}$/i.test(c) ? c : "#17171a");
+ipcMain.on("bars", (_, page, ink) => {
+  if (MAC) return;
+  win?.setTitleBarOverlay({ color: colour(page), symbolColor: colour(ink), height: BAR });
+  win?.setBackgroundColor(colour(page));
+});
+ipcMain.on("hide", () => win?.hide());
+ipcMain.on("quit", () => app.quit());
 ipcMain.on("notify", (_, { title, body }) => {
   const n = new Notification({ title: String(title).slice(0, 80), body: String(body).slice(0, 300), icon: MAC ? undefined : path.join(PAGE, "icon.png") });
   n.on("click", () => show());
@@ -155,7 +171,7 @@ async function check() {
     Object.assign(result, await win.webContents.executeJavaScript(`new Promise(r => setTimeout(() => {
       const f = document.querySelector('#v-today [data-composer]'), a = f.querySelector('textarea');
       a.value = 'call the bank tomorrow at 10'; f.requestSubmit();
-      setTimeout(() => r({ bridge: !!window.MidasDesktop, ai: !!window.MidasDirect, reply: document.querySelector('#msgs .assistant')?.textContent || '', saved: (localStorage.getItem('atlas.items') || '').includes('"time":"10:00"') }), 800);
+      setTimeout(() => r({ bridge: !!window.MidasDesktop, frameless: document.documentElement.classList.contains('desk') && outerHeight - innerHeight < 20, exit: !!document.querySelector('[data-exit]'), skin: document.documentElement.dataset.skin, ai: !!window.MidasDirect, reply: document.querySelector('#msgs .assistant')?.textContent || '', saved: (localStorage.getItem('atlas.items') || '').includes('"time":"10:00"') }), 800);
     }, 1500))`));
     // The same call the page makes, for both languages. A build machine may have no Russian voice, so that one is only reported.
     result.voice = {};
@@ -167,7 +183,7 @@ async function check() {
         return { seconds: +b.duration.toFixed(2), male: r.male, sound: Math.max(...b.getChannelData(0).slice(0, b.sampleRate * 2)) > 0.02, state: c.state };
       })()`);
     const spoke = result.voice["en-GB"];
-    result.ok = (process.platform === "linux" || (spoke && spoke.seconds > 1 && spoke.sound)) && result.bridge && result.saved && result.reply.length > 5 && result.tray === 64 && result.ai === (result.name === "Midas Sweat");
+    result.ok = (process.platform === "linux" || (spoke && spoke.seconds > 1 && spoke.sound)) && result.bridge && result.frameless && result.exit && result.saved && result.reply.length > 5 && result.tray === 64 && result.ai === (result.name === "Midas Sweat");
   } catch (e) {
     result.error = String(e);
   }
