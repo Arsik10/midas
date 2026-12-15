@@ -15,6 +15,8 @@ Website and downloads: https://arsik10.github.io/midas/
 
 The apps ask GitHub now and then whether there is a newer version, and install it when you press Update. Nothing about you is sent.
 
+API keys stay on your device and each goes only to its own company. In the computer apps they are also encrypted with the system's own protection (DPAPI on Windows, the Keychain on a Mac, the keyring on Linux), so a copy of Midas's files is no use on another computer or account. On Linux without a keyring, and in a browser, they are stored unencrypted, as before.
+
 Both run on Windows, Mac, Linux and Android, and in any modern browser. On an iPhone, open the web version in Safari and choose Share, then "Add to Home Screen".
 
 The desktop apps aren't signed with paid certificates, so Windows and macOS ask before opening them the first time.

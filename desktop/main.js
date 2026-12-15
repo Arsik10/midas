@@ -1,8 +1,8 @@
 // Midas for Windows, Mac and Linux: the web app in a window that stays by the clock when you close it.
-const { app, BrowserWindow, Menu, Notification, Tray, globalShortcut, ipcMain, nativeImage, net, protocol, session, shell, systemPreferences, utilityProcess } = require("electron");
+const { app, BrowserWindow, Menu, Notification, Tray, globalShortcut, ipcMain, nativeImage, net, protocol, safeStorage, session, shell, systemPreferences, utilityProcess } = require("electron");
 const { spawn } = require("node:child_process");
 const { createHash } = require("node:crypto");
-const { chmodSync, copyFileSync, createWriteStream, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } = require("node:fs");
+const { chmodSync, copyFileSync, createWriteStream, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } = require("node:fs");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 
@@ -61,7 +61,8 @@ function menu() {
 }
 const login = () => (process.platform === "linux" ? false : app.getLoginItemSettings({ args: ["--hidden"] }).openAtLogin);
 
-function start() {
+async function start() {
+  await rebuildStorage();
   protocol.handle("midas", (request) => {
     const file = path.normalize(path.join(PAGE, decodeURIComponent(new URL(request.url).pathname)));
     return file.startsWith(PAGE + path.sep) ? net.fetch(pathToFileURL(file).toString()) : new Response("", { status: 404 });
@@ -130,6 +131,126 @@ ipcMain.on("bars", (_, page, ink) => {
   win?.setTitleBarOverlay({ color: colour(page), symbolColor: colour(ink), height: BAR });
   win?.setBackgroundColor(colour(page));
 });
+/* ---------- API keys ---------- */
+// Locked with the system's own encryption: DPAPI on Windows, the keychain on a Mac, the keyring on Linux. Only this user on this
+// computer can open them; a copy of keys.bin is useless anywhere else.
+const KEYNAMES = ["key", "key.openai", "key.gemini", "key.elevenlabs"], keyFile = () => path.join(app.getPath("userData"), "keys.bin");
+// On Linux without a keyring Electron falls back to a fixed password, which protects nothing. Then the page keeps its old way.
+const canLock = () => safeStorage.isEncryptionAvailable() && (process.platform !== "linux" || !["basic_text", "unknown"].includes(safeStorage.getSelectedStorageBackend()));
+function readKeys() {
+  let saved;
+  try {
+    saved = JSON.parse(readFileSync(keyFile(), "utf8"));
+  } catch {
+    return {};
+  }
+  const keys = {};
+  for (const name of KEYNAMES)
+    if (typeof saved[name] === "string")
+      try {
+        keys[name] = safeStorage.decryptString(Buffer.from(saved[name], "base64"));
+      } catch {
+        // Locked by another computer or account: it can't be opened here.
+      }
+  return keys;
+}
+function writeKeys(keys) {
+  const saved = {}, file = keyFile();
+  for (const name of KEYNAMES) if (keys[name]) saved[name] = safeStorage.encryptString(keys[name]).toString("base64");
+  writeFileSync(file + ".new", JSON.stringify(saved));
+  renameSync(file + ".new", file);
+}
+ipcMain.handle("keys:get", () => (canLock() ? readKeys() : null));
+
+/* Older versions kept keys in the page's storage. Taking them out there leaves their text in Chromium's database files, maybe for
+   months. So when a locked key's text is still found there, the page hands over everything else it keeps (storage-copy.json),
+   Midas restarts, deletes the old database before anything opens it, and the preload puts everything back. */
+const STORE = () => path.join(app.getPath("userData"), "Local Storage"), COPY = () => path.join(app.getPath("userData"), "storage-copy.json");
+const TRIES = () => path.join(app.getPath("userData"), "storage-scrubs");
+let restore = null, restoredNow = false;
+function keysOnDisk() {
+  const keys = Object.values(readKeys()).filter((k) => k.length > 8);
+  const look = (dir) => {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      const file = path.join(dir, e.name);
+      if (e.isDirectory()) {
+        if (look(file)) return true;
+        continue;
+      }
+      let b;
+      try {
+        b = readFileSync(file);
+      } catch {
+        continue;
+      }
+      const text = [b.toString("latin1"), b.toString("utf16le"), b.subarray(1).toString("utf16le")];
+      if (keys.some((k) => text.some((t) => t.includes(k)))) return true;
+    }
+    return false;
+  };
+  try {
+    return keys.length > 0 && look(STORE());
+  } catch {
+    return false;
+  }
+}
+// Before the window opens: if a copy is waiting, the old database goes. Nothing has opened it yet in this run.
+async function rebuildStorage() {
+  if (!existsSync(COPY())) return;
+  try {
+    restore = readFileSync(COPY(), "utf8");
+    JSON.parse(restore);
+  } catch {
+    restore = null;
+    return;
+  }
+  for (let i = 0; i < 10; i++)
+    try {
+      rmSync(STORE(), { recursive: true, force: true });
+      break;
+    } catch {
+      await new Promise((r) => setTimeout(r, 300)); // The previous run may still be letting go of it.
+    }
+  restoredNow = true;
+}
+ipcMain.on("storage:restore", (e) => (e.returnValue = restore));
+ipcMain.handle("keys:leftover", () => {
+  let tries = 0;
+  try {
+    tries = +readFileSync(TRIES(), "utf8") || 0;
+  } catch {}
+  return canLock() && !restoredNow && !existsSync(COPY()) && tries < 3 && keysOnDisk();
+});
+ipcMain.handle("keys:scrub", (_, data) => {
+  const all = JSON.parse(data);
+  if (typeof all !== "object" || !all || Object.values(all).some((v) => typeof v !== "string")) throw new Error("not page storage");
+  if (Object.keys(all).some((k) => /^atlas\.key/.test(k))) throw new Error("keys are still in it");
+  let tries = 0;
+  try {
+    tries = +readFileSync(TRIES(), "utf8") || 0;
+  } catch {}
+  writeFileSync(TRIES(), String(tries + 1));
+  writeFileSync(COPY() + ".new", data);
+  renameSync(COPY() + ".new", COPY());
+  app.relaunch();
+  quitting = true;
+  app.quit();
+});
+// The page has everything back: the copy goes, and with it the old text if the rebuild worked.
+ipcMain.handle("storage:settled", () => {
+  if (!restoredNow) return;
+  rmSync(COPY(), { force: true });
+  if (!keysOnDisk()) rmSync(TRIES(), { force: true });
+});
+ipcMain.handle("keys:set", (_, name, value) => {
+  if (!canLock()) throw new Error("this computer has no lock for keys");
+  if (!KEYNAMES.includes(name) || typeof value !== "string" || value.length > 500) throw new Error("not a key");
+  const keys = readKeys();
+  if (value) keys[name] = value;
+  else delete keys[name];
+  writeKeys(keys);
+});
+
 /* ---------- own voice and ears ---------- */
 // models.json lists the files of the two models with their checksums. They're downloaded once, when the person asks, and kept with the app's data.
 const MODELS = require("./models.json"), KINDS = ["voices", "ears"];
@@ -385,6 +506,17 @@ async function check() {
       a.value = 'call the bank tomorrow at 10'; f.requestSubmit();
       setTimeout(async () => r({ bridge: !!window.MidasDesktop, frameless: document.documentElement.classList.contains('desk') && outerHeight - innerHeight < 20, exit: !!document.querySelector('[data-exit]'), updates: await window.MidasDesktop.checkUpdate().catch(e => 'failed: ' + e.message), skin: document.documentElement.dataset.skin, ai: !!window.MidasDirect, reply: document.querySelector('#msgs .assistant')?.textContent || '', saved: (localStorage.getItem('atlas.items') || '').includes('"time":"10:00"') }), 800);
     }, 1500))`));
+    // Keys: one goes into the lock through the page's own bridge, must not be readable on disk, comes back, and is removed.
+    const fake = "test-not-a-real-key-" + Date.now();
+    result.keys = { locked: canLock(), backend: process.platform === "linux" ? safeStorage.getSelectedStorageBackend() : "system" };
+    if (result.keys.locked) {
+      await win.webContents.executeJavaScript(`MidasDesktop.keys.set("key.gemini", "${fake}")`);
+      result.keys.plainOnDisk = readFileSync(keyFile(), "utf8").includes(fake);
+      result.keys.back = (await win.webContents.executeJavaScript("MidasDesktop.keys.get()"))["key.gemini"] === fake;
+      await win.webContents.executeJavaScript(`MidasDesktop.keys.set("key.gemini", "")`);
+      result.keys.gone = !(await win.webContents.executeJavaScript("MidasDesktop.keys.get()"))["key.gemini"];
+    }
+    const keysOk = result.keys.locked ? result.keys.back && result.keys.gone && !result.keys.plainOnDisk : process.platform === "linux";
     // The same call the page makes, for both languages. A build machine may have no Russian voice, so that one is only reported.
     result.voice = {};
     for (const [lang, text] of [["en-GB", "Good evening. You have things to do."], ["ru-RU", "Добрый вечер. Дела сами себя не сделают."]])
@@ -416,7 +548,7 @@ async function check() {
       writeFileSync(smoke.replace(/[^\\/]*$/, "speech.wav"), wavFile(said.sound, said.rate, 1.5, 12));
     } else result.own = process.platform === "darwin"; // Macs with Intel chips use the system's voice.
     const spoke = result.voice["en-GB"];
-    result.ok = (process.platform === "linux" || (spoke && spoke.seconds > 1 && spoke.sound)) && result.bridge && result.frameless && result.exit && /^(\d+\.\d+\.\d+$|failed: .*GitHub (403|429))/.test(result.updates) /* GitHub limits its own build machines */ && result.saved && result.reply.length > 5 && result.logo === 24 && result.own && result.ai === (result.name === "Midas Sweat");
+    result.ok = (process.platform === "linux" || (spoke && spoke.seconds > 1 && spoke.sound)) && result.bridge && result.frameless && result.exit && /^(\d+\.\d+\.\d+$|failed: .*GitHub (403|429))/.test(result.updates) /* GitHub limits its own build machines */ && result.saved && result.reply.length > 5 && result.logo === 24 && result.own && keysOk && result.ai === (result.name === "Midas Sweat");
   } catch (e) {
     result.error = String(e);
   }

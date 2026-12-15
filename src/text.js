@@ -140,6 +140,8 @@ const TEXT={
  exitT:["You won’t get any reminders until you open it again. If it’s just in the way, hide it: it stays by the clock and keeps reminding you.","Напоминаний не будет, пока не откроешь его снова. Если он просто мешает, спрячь: будет сидеть возле часов и напоминать."],
  exitHide:["Hide","Спрятать"],
  exitQuit:["Switch off","Выключить"],
+ keysLocked:["In this app, saved keys are also locked with your computer’s own encryption.","В этой программе сохранённые ключи ещё и зашифрованы встроенной защитой компьютера."],
+ keyErr:["Couldn’t save the key: {x}","Не получилось сохранить ключ: {x}"],
  clockLeft:["{x} left of today","До конца дня {x}"],
  clockNext:["{x} in {n}","{x} через {n}"],
  clockNow:["{x} now","{x} прямо сейчас"],
