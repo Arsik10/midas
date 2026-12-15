@@ -22,7 +22,8 @@ svg.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.sp{flex:1}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:22px;background:var(--sf2);font-weight:500;text-align:center}
-.btn.pri{background:var(--btn);color:var(--on)}.btn.bad{color:var(--warn);background:none;padding:0 10px}
+.btn.pri{background:var(--btn);color:var(--on)}/* Red buttons sit in a box of their own, so they stand out in every theme. */
+.btn.bad{color:var(--warn);background:var(--sf2);background:color-mix(in srgb,var(--warn) 15%,transparent);box-shadow:inset 0 0 0 1.5px var(--warn);font-weight:600}.btn.bad .i{width:20px;height:20px}
 .ib{width:44px;height:44px;border-radius:22px;display:inline-grid;place-items:center;flex:none;color:var(--mute)}
 .chip{min-height:40px;padding:0 15px;border-radius:20px;background:var(--sf);font-size:15px;white-space:nowrap}
 .chip[aria-pressed=true]{background:var(--btn);color:var(--on)}
@@ -147,6 +148,16 @@ a{color:var(--ac)}
 #bar{display:none}.desk #bar{display:block;position:fixed;inset:0 0 auto;height:38px;-webkit-app-region:drag}
 .desk .nav{padding-top:44px}.desk .view{top:38px;padding-top:14px}
 .desk dialog{-webkit-app-region:no-drag;max-height:min(860px,calc(100dvh - 96px))}
+/* the clock */
+.clock b{font:var(--hw) clamp(44px,4.6vw,60px)/1 var(--hf);letter-spacing:-.03em;font-variant-numeric:tabular-nums;display:block}
+.clock b i{font-style:normal;animation:tick 2s steps(1) infinite}@keyframes tick{50%{opacity:.25}}
+.clock span{color:var(--mute);font-size:15px;display:block;margin-top:6px}.clock span::first-letter{text-transform:uppercase}
+.clock.big{margin-bottom:16px}.clock .ct2{display:flex;flex-direction:column}
+.clock .dayline{height:8px;border-radius:4px;background:var(--sf2);margin:18px 0 8px;overflow:hidden}.clock .dayline i{display:block;height:100%;width:var(--done);background:var(--ac);border-radius:4px}
+.clock p{margin:0;color:var(--mute);font-size:15px}.clock .nx{color:var(--ink);font-weight:600;margin-top:10px}
+.clock.small{display:none}
+@media(max-width:980px){.clock.big{display:none}.clock.small{display:flex;align-items:baseline;gap:14px;grid-column:2;grid-row:1;align-self:end}.clock.small b{font-size:40px}.clock.small span{margin:0}.hero .orb{grid-row:1/3}.hero .tx{grid-column:2;grid-row:2}}
+@media(max-width:720px){.clock.small{display:block;grid-column:2;grid-row:1;align-self:center;justify-self:end;text-align:right}.clock.small b{font-size:44px}.clock.small span{font-size:13px;margin-top:4px}.hero .gear.ib{grid-column:3}}
 #exit,#ask{width:min(480px,calc(100vw - 32px))}
 .nav .out{margin-top:14px;position:relative}.nav .out::before{content:"";position:absolute;inset:-8px 14px auto;border-top:1px solid var(--line)}
 .nav button.new{background:var(--acs);color:var(--ac)}.nav button:disabled{opacity:1;cursor:default}
@@ -160,7 +171,7 @@ a{color:var(--ac)}
  .nav .plus{flex:0 0 54px;width:54px;height:54px;border-radius:27px;margin:0 4px;order:0}.nav .plus span{display:none}
  .view{padding:max(16px,env(safe-area-inset-top)) 16px 28px}.desk .nav{padding-top:6px}.desk .view{padding-top:6px}.desk #notes{top:46px}
  .gear{display:inline-grid;background:var(--sf)}
- .hero{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;margin-bottom:18px}
+ .hero{grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;margin-bottom:18px}
  .hero .orb{width:92px;height:92px;grid-column:1;grid-row:1}.hero .gear{grid-column:2;grid-row:1;align-self:start}
  .hero .tx{grid-column:1/-1}.hero .sum{font-size:16px;margin:4px 0 14px}
  .panel{padding:16px 10px;border-radius:22px}.ph,.days{padding-inline:6px}

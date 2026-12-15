@@ -1,5 +1,5 @@
 {
-const ED="sweat",VER="3.5.1";
+const ED="sweat",VER="3.5.2";
 /* Every word Midas says, as [English, Russian]. The Russian is written as Russian, not translated line by line.
    In it, [a|b] is a man's form and a woman's ("ты сделал", "ты сделала"), chosen in Settings. */
 const TEXT={
@@ -142,6 +142,10 @@ const TEXT={
  exitT:["You won’t get any reminders until you open it again. If it’s just in the way, hide it: it stays by the clock and keeps reminding you.","Напоминаний не будет, пока не откроешь его снова. Если он просто мешает, спрячь: будет сидеть возле часов и напоминать."],
  exitHide:["Hide","Спрятать"],
  exitQuit:["Switch off","Выключить"],
+ clockLeft:["{x} left of today","До конца дня {x}"],
+ clockNext:["{x} in {n}","{x} через {n}"],
+ clockNow:["{x} now","{x} прямо сейчас"],
+ clockFree:["Nothing else planned today","Больше на сегодня ничего"],
  upd:["Updates","Обновления"],
  updGo:["Update to {v}","Обновить до {v}"],
  updCheck:["Checking…","Проверяю…"],
@@ -902,9 +906,21 @@ function cameBack(){Orb.away=false;followClock();if(gone&&Date.now()-gone>20*MIN
  // With the voice on, Sweat also says hello out loud, at most once in three hours.
  if(SWEAT&&(DK||NAT)&&cfg.speak==='always'&&Date.now()-LS.get('hiAt',0)>3*HOUR){LS.set('hiAt',Date.now());sayLater(greeting())}}
 document.addEventListener('visibilitychange',()=>document.hidden?left():cameBack());
+/* ---------- the clock ---------- */
+// On Today: the time, the date, how much of the day is left and how soon the next thing starts. A big card on a wide screen, a small one on a phone.
+let soon=null,clockAt='';
+const span=m=>m>=60?t('h',{n:Math.floor(m/60)})+(m%60?' '+m%60+' '+t('min'):''):m+' '+t('min');
+function drawClock(force){const n=new Date(),key=hm(n)+cfg.lang+(soon?soon.at+soon.x:'');if(!force&&key===clockAt)return;clockAt=key;
+ const date=n.toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long'}),left=24*60-n.getHours()*60-n.getMinutes(),done=(1440-left)/1440;
+ const wait=soon?Math.round((soon.at-n)/MIN):0,next=soon?(wait<=0?t('clockNow',{x:soon.x}):t('clockNext',{x:soon.x,n:span(wait)})):t('clockFree'),time=`<b>${hm(n).replace(':','<i>:</i>')}</b>`;
+ for(const c of $$('[data-clock]'))c.innerHTML=c.classList.contains('big')
+  ?`<div class="ct2">${time}<span>${esc(date)}</span></div><div class="dayline" style="--done:${(done*100).toFixed(1)}%"><i></i></div><p>${esc(t('clockLeft',{x:span(left)}))}</p><p class="nx">${esc(next)}</p>`
+  :`${time}<span>${esc(date)}</span>`}
+setInterval(()=>{if(!document.hidden&&!Orb.away)drawClock()},1000);
 function renderToday(){const n=new Date(),h=n.getHours(),td=today(),od=overdue(),ids=new Set(od.map(x=>x.id));
  $('#greet').textContent=greeting();
  const rest=rows(td).filter(r=>!r.x.done&&!ids.has(r.x.id)&&(r.x.kind!=='event'||at(td,r.x.end||r.tm)>=n)),nx=rest.find(r=>r.tm&&at(td,r.tm)>=n);
+ soon=nx?{x:label(nx.x),at:at(td,nx.tm)}:null;drawClock(true);
  $('#sum').textContent=[od.length?t('sumLate',{n:od.length}):'',rest.length?t('sumLeft',{n:rest.length}):od.length?'':t('sumNone'),nx?t('sumNext',{x:label(nx.x),t:nx.tm}):''].filter(Boolean).join(' ');
  const any=new Set([...all('event').map(e=>e.date),...open().map(x=>x.due||x.at.slice(0,10))]);
  $('#days').innerHTML=[...Array(14)].map((_,i)=>{const s=addDays(td,i-1);return `<button class="day${any.has(s)?' has':''}" data-day="${s}" aria-pressed="${s===day}" aria-label="${esc(fmtLong(s))}"><span>${esc(fmt(s,{weekday:'short'}))}</span><b>${pD(s).getDate()}</b></button>`}).join('');
@@ -995,7 +1011,7 @@ function act(k){const ru=cfg.lang==='ru';if(!aiReady()){ask(t(k),{intent:{aBrief
 
 // The window has no frame, and its X only hides it. This is the way to really switch Midas off.
 function openExit(){const d=$('#exit');if(d.open)return;
- d.innerHTML=head('exT',t('exitH'))+`<div class="db"><p>${esc(t('exitT'))}</p></div><div class="df"><button class="btn bad" data-leave="quit">${esc(t('exitQuit'))}</button><span class="sp"></span><button class="btn" data-close>${esc(t('cancel'))}</button><button class="btn pri" data-leave="hide" autofocus>${esc(t('exitHide'))}</button></div>`;d.showModal()}
+ d.innerHTML=head('exT',t('exitH'))+`<div class="db"><p>${esc(t('exitT'))}</p></div><div class="df"><button class="btn bad" data-leave="quit">${ic('power')}${esc(t('exitQuit'))}</button><span class="sp"></span><button class="btn" data-close>${esc(t('cancel'))}</button><button class="btn pri" data-leave="hide" autofocus>${esc(t('exitHide'))}</button></div>`;d.showModal()}
 
 /* ---------- updates ---------- */
 // The computer app downloads and installs a new version itself; on Android the browser fetches the file. The website is always up to date.
