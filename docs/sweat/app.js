@@ -1,9 +1,10 @@
 {
-const ED="sweat",VER="3.5.3";
+const ED="sweat",VER="3.5.4";
 /* Every word Midas says, as [English, Russian]. The Russian is written as Russian, not translated line by line.
    In it, [a|b] is a man's form and a woman's ("ты сделал", "ты сделала"), chosen in Settings. */
 const TEXT={
  today:["Today","Сегодня"],
+ goHome:["Back to Today","На главный экран"],
  chat:["Chat","Чат"],
  tasks:["Tasks","Дела"],
  projects:["Projects","Проекты"],
@@ -881,10 +882,12 @@ function takeNative(){if(!NAT)return;let a=[];try{a=JSON.parse(NAT.takeActions()
 /* ---------- views ---------- */
 const VIEWS=['today','chat','tasks','focus'];
 let view='today',day=today(),filter='all',pf=null,seg='tasks';
-function nav(){$('#nav').innerHTML=`<div class="brand"><canvas data-mark aria-hidden="true"></canvas>Midas${SWEAT?'<em>Sweat</em>':''}</div>`+['today','chat','+','tasks','focus'].map(v=>v==='+'?`<button class="plus" data-new="task" aria-label="${esc(t('neu'))}">${ic('plus')}<span>${esc(t('neu'))}</span></button>`:`<button data-v="${v}" aria-current="${v===view}">${ic(v)}<span>${esc(t(v))}</span></button>`).join('')+`<button class="setb" data-settings>${ic('settings')}<span>${esc(t('settings'))}</span></button><div class="sp"></div><div class="vstat"><span class="dot" id="vDot"></span><span id="vStat"></span></div><button class="setb hide" id="hideB">${ic('x')}<span>${esc(t('hide'))}</span></button>${DK&&DK.checkUpdate?`<button class="setb" id="updB" data-upd></button>`:''}${DK&&DK.quit?`<button class="setb out" data-exit>${ic('power')}<span>${esc(t('exit'))}</span></button>`:''}`;Orb.look();status();drawUpd()}
+function nav(){$('#nav').innerHTML=`<button class="brand" data-home title="${esc(t('goHome'))}"><canvas data-mark aria-hidden="true"></canvas>Midas${SWEAT?'<em>Sweat</em>':''}</button>`+['today','chat','+','tasks','focus'].map(v=>v==='+'?`<button class="plus" data-new="task" aria-label="${esc(t('neu'))}">${ic('plus')}<span>${esc(t('neu'))}</span></button>`:`<button data-v="${v}" aria-current="${v===view}">${ic(v)}<span>${esc(t(v))}</span></button>`).join('')+`<button class="setb" data-settings>${ic('settings')}<span>${esc(t('settings'))}</span></button><div class="sp"></div><div class="vstat"><span class="dot" id="vDot"></span><span id="vStat"></span></div><button class="setb hide" id="hideB">${ic('x')}<span>${esc(t('hide'))}</span></button>${DK&&DK.checkUpdate?`<button class="setb" id="updB" data-upd></button>`:''}${DK&&DK.quit?`<button class="setb out" data-exit>${ic('power')}<span>${esc(t('exit'))}</span></button>`:''}`;Orb.look();status();drawUpd()}
 function show(v){if(!VIEWS.includes(v))return;view=v;$$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));$$('#nav [data-v]').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));
  // Never the word "settings" here: claude.ai keeps that address for its own window.
  try{history.replaceState(null,'','#'+v)}catch{}if(v==='chat')bottom()}
+// The logo works like a site's logo: back to Today, on today's date, at the top.
+function goHome(){const fresh=day!==today();day=today();if(view!=='today'||fresh){show('today');renderToday()}$('#v-today').scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
 window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
 window.midasBack=()=>{const d=$('dialog[open]');if(d){d.close();return true}if(view!=='today'){show('today');return true}return false};
 const fmt=(s,o)=>pD(s).toLocaleDateString(loc(),o);
@@ -989,6 +992,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-orb
  else if('upd'in d)upd.s==='found'?getUpdate():checkUpdate(true);
  else if(d.leave){$('#exit').close();DK[d.leave]()}
  else if('settings'in d)openSettings();
+ else if('home'in d)goHome();
  else if(d.v)show(d.v);
  else if(d.new){const x={date:view==='today'&&day>=today()?day:''};if(view==='tasks'&&pf)x.project=pf;openSheet(d.new==='task'&&view==='tasks'&&seg==='projects'?'project':d.new,null,d.new==='project'?{}:x)}
  else if(d.edit)openSheet(null,d.edit);
