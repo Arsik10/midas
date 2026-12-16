@@ -2,6 +2,7 @@
    In it, [a|b] is a man's form and a woman's ("ты сделал", "ты сделала"), chosen in Settings. */
 const TEXT={
  today:["Today","Сегодня"],
+ goHome:["Back to Today","На главный экран"],
  chat:["Chat","Чат"],
  tasks:["Tasks","Дела"],
  projects:["Projects","Проекты"],
