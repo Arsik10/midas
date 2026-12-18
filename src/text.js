@@ -414,7 +414,7 @@ const SAY={
   quiet:[["I’ll be silent."],["Хорошо, буду писать молча."]]}
 };
 const SAID={
- who:["I’m Midas. I keep track of your day and give you hell when you slack off. I’m not a big AI, so talk to me about plans, not the meaning of life.","Я Мидас. Слежу за твоими делами и ругаюсь, когда ты на них забиваешь. Я не нейросеть, так что про планы со мной можно, а про смысл жизни лучше с кем-нибудь другим."],
+ who:["I’m Midas. I keep track of your day and remind you on time. I’m not a big AI, so talk to me about plans, not the meaning of life.","Я Мидас. Слежу за твоими делами и вовремя о них напоминаю. Я не нейросеть, так что про планы со мной можно, а про смысл жизни лучше с кем-нибудь другим."],
  help:["Just write it like you’d tell a friend:\n- Call mom tomorrow at 6\n- Remind me in 20 minutes to check the oven\n- Meeting on Friday from 3 to 4\n- Done with the bank\n- Move the dentist to Monday\n- Delete gym\n- What’s on tomorrow?\n- Plan my day\n- Focus 25 minutes\n- Drink water every day\n- Remember that I hate mornings\n- Butler voice","Пиши как есть, я пойму:\n- Завтра в 6 вечера позвонить маме\n- Напомни через 20 минут проверить духовку\n- Встреча в пятницу с 15 до 16\n- Банк готово\n- Перенеси стоматолога на понедельник\n- Удали спортзал\n- Что у меня завтра?\n- Раскидай мой день\n- Фокус 25 минут\n- Пить воду каждый день\n- Запомни, что утром меня лучше не трогать\n- Голос дворецкого"],
  nofind:["I can’t find “{x}” on your list.","Нет у тебя в списке такого: {y}."],
  which:["Which one?","Какое именно?"],

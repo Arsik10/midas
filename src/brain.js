@@ -98,7 +98,7 @@ function read(raw){let s=String(raw).replace(/\s+/g,' ').trim().replace(/^(?:(?:
 const ru=()=>cfg.lang==='ru'?1:0;
 const said=(k,v)=>fill(sexed(SAID[k][ru()]),v&&{...v,y:low(v.x||'')});
 const recent={};
-function line(k,v={}){const a=(SAY[cfg.att]||SAY.savage)[k][ru()];let i=Math.floor(Math.random()*a.length);if(a.length>1&&recent[k]===i)i=(i+1)%a.length;recent[k]=i;return fill(sexed(a[i]),{...v,y:low(v.x||'')})}
+function line(k,v={}){const a=(SAY[cfg.att]||SAY.polite)[k][ru()];let i=Math.floor(Math.random()*a.length);if(a.length>1&&recent[k]===i)i=(i+1)%a.length;recent[k]=i;return fill(sexed(a[i]),{...v,y:low(v.x||'')})}
 const WACC=['в воскресенье','в понедельник','во вторник','в среду','в четверг','в пятницу','в субботу'];
 function sayDay(d){const td=today();if(d===td)return ru()?'сегодня':'today';if(d===addDays(td,1))return ru()?'завтра':'tomorrow';const n=Math.round((pD(d)-pD(td))/864e5),full=fmt(d,{day:'numeric',month:'long'}),wd=pD(d).getDay();return ru()?`${WACC[wd]}${n>6||n<0?', '+full:''}`:`${fmt(d,{weekday:'long'})}${n>6||n<0?', '+full:''}`}
 const sayWhen=w=>!w.date?'':', '+sayDay(w.date)+(w.end?', '+w.time+'–'+w.end:w.time?(ru()?' в ':' at ')+w.time:'');

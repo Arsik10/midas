@@ -1,6 +1,6 @@
 # Midas
 
-**Get your shit together.** Midas keeps track of your day, reminds you on time, and gives you hell when you blow something off. It speaks English and Russian.
+**Turn your plans into gold.** Midas keeps track of your day, reminds you on time, and keeps after you when you put something off. It is polite by default; a blunter, swearing personality is there if you choose it in Settings. It speaks English and Russian.
 
 Website and downloads: https://arsik10.github.io/midas/
 
